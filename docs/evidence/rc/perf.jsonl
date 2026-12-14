@@ -1,16 +1,16 @@
-{"metric":"env","cpu":"Intel(R) Core(TM) i7-6600U CPU @ 2.60GHz","cpus":4,"mem_kb":20328744,"fs":"zfs","kernel":"7.0.0-44-generic","binary":"santa-0.1.0-rc.1-x86_64-linux-musl","binary_bytes":7617168,"profile":"release opt-level=s lto codegen-units=1 strip"}
-{"metric":"idle_rss_30s_median_kb","manage":4496,"serve":2512}
-{"metric":"idle_rss_serve_30s_median_kb","serve":2512}
-{"metric":"import_10k","imports":10000,"seconds":40.29,"per_second":248.2,"p50_ms":3.48,"p95_ms":7.35}
-{"metric":"list_10k","pages":10,"items":10000,"seconds":0.37}
+{"metric":"env","cpu":"Intel(R) Core(TM) i7-6600U CPU @ 2.60GHz","cpus":4,"mem_kb":20328744,"fs":"zfs","kernel":"7.0.0-44-generic","binary":"santa-0.1.0-rc.1-x86_64-linux-musl","binary_bytes":7683856,"profile":"release opt-level=s lto codegen-units=1 strip"}
+{"metric":"idle_rss_30s_median_kb","manage":4544,"serve":2760}
+{"metric":"idle_rss_serve_30s_median_kb","serve":2760}
+{"metric":"import_10k","imports":10000,"seconds":45.07,"per_second":221.9,"p50_ms":3.97,"p95_ms":7.90}
+{"metric":"list_10k","pages":10,"items":10000,"seconds":0.36}
 {"metric":"draft_10k","draft_members":10000,"put_seconds":0.51,"body_bytes":1000035}
-{"metric":"publish_10k","seconds":12.764576000,"manifest_bytes":2656920}
-{"metric":"after_10k_rss_kb","manage":7256,"manage_peak":30328}
-{"metric":"import_512MiB","seconds":8.080675659,"MiB_s":63.361,"manage_peak_rss_kb":30328}
-{"metric":"repeated_identical_imports","repeats":3,"objects_kb_before":583243,"objects_kb_after":583243}
-{"metric":"publish_with_512MiB","seconds":24.149965051,"manage_peak_rss_kb":32888}
-{"metric":"download_64x512MiB","streams":64,"all_hashes_correct":true,"bytes":34359738368,"seconds":159.68,"aggregate_MiB_s":205.2,"p50_s":158.24,"p95_s":159.56,"serve_peak_rss_kb":13744,"serve_rss_after_kb":2900}
-{"metric":"download_128x_small","streams":128,"all_hashes_correct":true,"bytes":2688,"seconds":0.02,"aggregate_MiB_s":0.1,"p50_s":0.01,"p95_s":0.01,"serve_peak_rss_kb":13744}
-{"metric":"storage","private_objects_kb":583243,"catalog_kb":8439,"published_kb":764476,"payload_kb":564288}
-{"metric":"gc_plan","seconds":4.774510864,"items":0}
-{"metric":"final_rss_kb","manage":7300,"manage_peak":32888,"serve":2820,"serve_peak":13744}
+{"metric":"publish_10k","seconds":16.109685851,"manifest_bytes":2656920}
+{"metric":"after_10k_rss_kb","manage":7384,"manage_peak":30432}
+{"metric":"import_512MiB","seconds":7.917417380,"MiB_s":64.667,"manage_peak_rss_kb":30432}
+{"metric":"repeated_identical_imports","repeats":3,"objects_kb_before":575203,"objects_kb_after":583243}
+{"metric":"publish_with_512MiB","seconds":24.842150147,"manage_peak_rss_kb":32736}
+{"metric":"download_64x512MiB","streams":64,"all_hashes_correct":true,"bytes":34359738368,"seconds":143.34,"aggregate_MiB_s":228.6,"p50_s":142.30,"p95_s":143.21,"serve_peak_rss_kb":13476,"serve_rss_after_kb":2992}
+{"metric":"download_128x_small","streams":128,"all_hashes_correct":true,"bytes":2688,"seconds":0.02,"aggregate_MiB_s":0.1,"p50_s":0.00,"p95_s":0.01,"serve_peak_rss_kb":13476}
+{"metric":"storage","private_objects_kb":583243,"catalog_kb":8491,"published_kb":764444,"payload_kb":564288}
+{"metric":"gc_plan","seconds":3.955660801,"items":0}
+{"metric":"final_rss_kb","manage":7424,"manage_peak":32736,"serve":2928,"serve_peak":13476}

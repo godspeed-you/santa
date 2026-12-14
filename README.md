@@ -80,6 +80,11 @@ scripts/build-release.sh x86_64|aarch64                 # static musl release bu
 cargo test --locked --features fault-injection          # unit, integration, e2e, contract, property tests
 tests/clients/matrix.sh debian:12 debian:12 almalinux:9 # real APT/DNF/Zypper against the release binary
 tests/isolation.sh                                      # role separation proof
+tests/diskfull.sh                                       # disk exhaustion on a size-limited tmpfs
+tests/clients/static-export.sh                          # export on nginx + receiving-side activation
+tests/aarch64-smoke.sh                                  # aarch64 binary under qemu user emulation
+tests/perf/perf.sh                                      # RSS / scale / streaming measurements
+scripts/rc-evidence.sh                                  # checksums, SBOMs, RC signature, offline smoke
 cargo +nightly fuzz run deb_parse                       # fuzzing (see fuzz/)
 ```
 

@@ -550,12 +550,22 @@ async fn import(
     })?;
     let m = st.mgr.clone();
     let a2 = actor.clone();
-    let mut staging = blocking(move || m.staging_begin(&a2, declared)).await?;
     let mut body = req.into_body();
+    let mut staging = match blocking(move || m.staging_begin(&a2, declared)).await {
+        Ok(s) => s,
+        Err(e) => {
+            drain(&mut body, st.mgr.cfg.limits.max_artifact_bytes).await;
+            return Err(e);
+        }
+    };
     while let Some(frame) = body.frame().await {
         let frame = frame.map_err(|_| Error::invalid("malformed_request", "upload interrupted"))?;
-        if let Ok(data) = frame.into_data() {
-            tokio::task::block_in_place(|| staging.write(&data))?;
+        if let Ok(data) = frame.into_data()
+            && let Err(e) = tokio::task::block_in_place(|| staging.write(&data))
+        {
+            drop(staging);
+            drain(&mut body, st.mgr.cfg.limits.max_artifact_bytes).await;
+            return Err(e);
         }
     }
     if let Some(n) = declared
@@ -580,6 +590,24 @@ async fn import(
         &v,
         rid,
     ))
+}
+
+/// Discards the rest of a rejected upload from an authenticated publisher so
+/// the client receives the structured error instead of a broken pipe.
+/// Bounded by bytes and time; nothing is stored.
+async fn drain(body: &mut Incoming, max: u64) {
+    let mut n: u64 = 0;
+    let _ = tokio::time::timeout(Duration::from_secs(120), async {
+        while let Some(Ok(f)) = body.frame().await {
+            if let Ok(d) = f.into_data() {
+                n = n.saturating_add(d.len() as u64);
+                if n > max {
+                    break;
+                }
+            }
+        }
+    })
+    .await;
 }
 
 fn http1(limits: &crate::limits::Limits) -> hyper::server::conn::http1::Builder {

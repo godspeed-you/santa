@@ -1,0 +1,38 @@
+PASS: exported trees contain only regular files and directories
+== APT client (debian:13) against nginx-served static export
+client: Debian GNU/Linux 13 (trixie) amd64
+apt 3.0.4 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+== DNF client (almalinux:10) against nginx-served static export
+client: AlmaLinux 10.3 (Mauve Lion) x86_64
+dnf-4.20.0-28.el10.alma.1.noarch
+rpm-4.19.1.1-29.el10_3.alma.1.x86_64
+PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+PASS: scriptlet ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: rpm-6-format signed package installed
+== receiving distribution host: santa activate + santa serve (no catalog, no signing key)
+activated apt/deb/stable (publication pub-e47441d22eaa217c86112a289800bfbf, signer DC30883A2425C9FA0F049F9950D5A552F1550337)
+activated rpm/el/stable (publication pub-7b99cb29137af3d37382159ddacb6a62, signer DC30883A2425C9FA0F049F9950D5A552F1550337)
+PASS: activation with an untrusted key refused
+apt
+rpm
+client: Ubuntu 24.04.5 LTS amd64
+apt 2.8.4 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)

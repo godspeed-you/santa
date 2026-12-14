@@ -1,6 +1,6 @@
-== server debian:12 (debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75), binary sha256 9bbddb027379749e
+== server debian:12 (debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75), binary sha256 41e935b0ff2634fa
 [server] server OS: Debian GNU/Linux 12 (bookworm) (x86_64)
-[server] repository key 8E3C4557C961FD4DCAFDFEF42B9D45653282B5F1
+[server] repository key 532945E1BAF0A4DDC646527DABA9C362198C3D5C
 [server] PASS: import of santa-untrusted-1.0-1.noarch refused
 [server] PASS: import of santa-unsigned-1.0-1.noarch refused
 [server] ready
@@ -19,12 +19,12 @@ PASS: rejected tampered package bytes: Hash Sum mismatch;
     | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/9c859f6cba79f407b4379133737605daa59fa542ac4f6f316aa0443dba7672a3/santa-gz_1.0-1_amd64.deb  Hash Sum mismatch
     | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
 PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
-    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG 2B9D45653282B5F1 Santa matrix test repository key
-    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG 2B9D45653282B5F1 Santa matrix test repository key
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG ABA9C362198C3D5C Santa matrix test repository key
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG ABA9C362198C3D5C Santa matrix test repository key
 PASS: refresh succeeded
-PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY 2B9D45653282B5F1;
-    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 2B9D45653282B5F1
-    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 2B9D45653282B5F1
+PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY ABA9C362198C3D5C;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY ABA9C362198C3D5C
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY ABA9C362198C3D5C
 PASS: refresh succeeded
 PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
     | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 5s). Updates for this repository will not be applied.
@@ -52,9 +52,9 @@ PASS: rejected tampered InRelease: Message has been manipulated;
     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
 PASS: refresh succeeded
-PASS: rejected repository signed by a key other than the Signed-By anchor: Missing key 8E3C4557C961FD4DCAFDFEF42B9D45653282B5F1;
-    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 8E3C4557C961FD4DCAFDFEF42B9D45653282B5F1, which is needed to verify signature.
-    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 8E3C4557C961FD4DCAFDFEF42B9D45653282B5F1, which is needed to verify signature.
+PASS: rejected repository signed by a key other than the Signed-By anchor: Missing key 532945E1BAF0A4DDC646527DABA9C362198C3D5C;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 532945E1BAF0A4DDC646527DABA9C362198C3D5C, which is needed to verify signature.
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 532945E1BAF0A4DDC646527DABA9C362198C3D5C, which is needed to verify signature.
 PASS: refresh succeeded
 PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
     | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 6s). Updates for this repository will not be applied.
@@ -79,15 +79,15 @@ PASS: rejected tampered package bytes: Hash Sum mismatch;
     | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/9c859f6cba79f407b4379133737605daa59fa542ac4f6f316aa0443dba7672a3/santa-gz_1.0-1_amd64.deb  Hash Sum mismatch
     | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
 PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
-    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG 2B9D45653282B5F1 Santa matrix test repository key
-    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG 2B9D45653282B5F1 Santa matrix test repository key
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG ABA9C362198C3D5C Santa matrix test repository key
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG ABA9C362198C3D5C Santa matrix test repository key
 PASS: refresh succeeded
-PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY 2B9D45653282B5F1;
-    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 2B9D45653282B5F1
-    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 2B9D45653282B5F1
+PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY ABA9C362198C3D5C;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY ABA9C362198C3D5C
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY ABA9C362198C3D5C
 PASS: refresh succeeded
 PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
-    | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 7s). Updates for this repository will not be applied.
+    | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 6s). Updates for this repository will not be applied.
 PASS: refresh succeeded
 PASS: installed santa-gz via superseded indexes after a publication switch (retained immutable paths)
 PASS: new generation visible after refresh (santa-common 2.0-1)
@@ -109,15 +109,15 @@ PASS: rejected tampered package bytes: Hash Sum mismatch;
     | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/9c859f6cba79f407b4379133737605daa59fa542ac4f6f316aa0443dba7672a3/santa-gz_1.0-1_amd64.deb  Hash Sum mismatch
     | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
 PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
-    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG 2B9D45653282B5F1 Santa matrix test repository key
-    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG 2B9D45653282B5F1 Santa matrix test repository key
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG ABA9C362198C3D5C Santa matrix test repository key
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG ABA9C362198C3D5C Santa matrix test repository key
 PASS: refresh succeeded
-PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY 2B9D45653282B5F1;
-    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 2B9D45653282B5F1
-    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 2B9D45653282B5F1
+PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY ABA9C362198C3D5C;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY ABA9C362198C3D5C
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY ABA9C362198C3D5C
 PASS: refresh succeeded
 PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
-    | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 7s). Updates for this repository will not be applied.
+    | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 6s). Updates for this repository will not be applied.
 PASS: refresh succeeded
 PASS: installed santa-gz via superseded indexes after a publication switch (retained immutable paths)
 PASS: new generation visible after refresh (santa-common 2.0-1)
@@ -239,8 +239,8 @@ PASS: new generation visible after refresh (santa-common 2.0-1)
 PASS: rollback republished earlier content as a fresh signed generation
 RESULT: opensuse/leap:16.0 passed
 == server logs (tail)
-{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-e0d8a6f3aaaa149153cf502713e28a60","role":"manage","status":200,"ts":"2026-12-14T16:25:44Z"}
-{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-c4413389252f29d769a44a7a0ddfdba0","role":"manage","status":200,"ts":"2026-12-14T16:25:45Z"}
-{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-24e1fc601b28712048f5c5718ec79ed9","role":"manage","status":200,"ts":"2026-12-14T16:25:45Z"}
-{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/repomd.xml.asc","role":"serve","status":200,"ts":"2026-12-14T16:25:44Z"}
-{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-14T16:25:44Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-b5905e70ca0a9a3c231928cab35b903c","role":"manage","status":200,"ts":"2026-12-14T17:19:04Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-243e064ac73b62172924a2f8e53212f4","role":"manage","status":200,"ts":"2026-12-14T17:19:05Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-c3b47fa2281bc60ab94c8bf26b917d17","role":"manage","status":200,"ts":"2026-12-14T17:19:05Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/repomd.xml.asc","role":"serve","status":200,"ts":"2026-12-14T17:19:05Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-14T17:19:05Z"}

@@ -849,3 +849,14 @@ fn api_rejects_malformed_requests() {
         send("GET /v1/artifacts/sha256:../../x HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n");
     assert_eq!(st(&r), "404");
 }
+
+#[test]
+fn oversized_upload_gets_structured_error() {
+    // Declared length above the artifact limit: the CLI must see 413, not a broken pipe.
+    let s = setup("[limits]\nmax_artifact_bytes = 1048576\n");
+    let big = s.env.root().join("big.bin");
+    std::fs::write(&big, vec![7u8; 4 * 1024 * 1024]).unwrap();
+    let o = s.cli(&["artifact", "import", "--format", "generic", "--name", "b", "--pkg-version", "1", "--variant", "x", "--filename", "b.bin", big.to_str().unwrap()]);
+    assert_eq!(o.code, 2, "{}", o.stderr);
+    assert!(o.stderr.contains("413") && o.stderr.contains("artifact_too_large"), "{}", o.stderr);
+}

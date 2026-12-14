@@ -1,6 +1,6 @@
-== server almalinux:9 (almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047), binary sha256 9bbddb027379749e
+== server almalinux:9 (almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047), binary sha256 41e935b0ff2634fa
 [server] server OS: AlmaLinux 9.9 (Chartreuse Bobcat) (x86_64)
-[server] repository key 90C4D574BD73D1DE434256315FB67B681DC4BF99
+[server] repository key 6EC47A77A0178415C964434F845C162348E1DD43
 [server] PASS: import of santa-untrusted-1.0-1.noarch refused
 [server] PASS: import of santa-unsigned-1.0-1.noarch refused
 [server] ready
@@ -23,9 +23,9 @@ PASS: rejected tampered InRelease: Message has been manipulated;
     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
 PASS: refresh succeeded
-PASS: rejected repository signed by a key other than the Signed-By anchor: Missing key 90C4D574BD73D1DE434256315FB67B681DC4BF99;
-    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 90C4D574BD73D1DE434256315FB67B681DC4BF99, which is needed to verify signature.
-    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 90C4D574BD73D1DE434256315FB67B681DC4BF99, which is needed to verify signature.
+PASS: rejected repository signed by a key other than the Signed-By anchor: Missing key 6EC47A77A0178415C964434F845C162348E1DD43;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 6EC47A77A0178415C964434F845C162348E1DD43, which is needed to verify signature.
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 6EC47A77A0178415C964434F845C162348E1DD43, which is needed to verify signature.
 PASS: refresh succeeded
 PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
     | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 6s). Updates for this repository will not be applied.
@@ -94,8 +94,8 @@ PASS: new generation visible after refresh (santa-common 2.0-1)
 PASS: rollback republished earlier content as a fresh signed generation
 RESULT: opensuse/leap:16.0 passed
 == server logs (tail)
-{"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-a6897778d791ab282715d3c2745bc5e8","role":"manage","status":200,"ts":"2026-12-14T16:26:24Z"}
-{"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-0ab6b204bd0eb1cbe334a0d51af81ff2","role":"manage","status":200,"ts":"2026-12-14T16:26:25Z"}
-{"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-1b8d2eca14ae4e75cbd26db23fbc928b","role":"manage","status":200,"ts":"2026-12-14T16:26:25Z"}
-{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/repomd.xml.asc","role":"serve","status":200,"ts":"2026-12-14T16:26:25Z"}
-{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-14T16:26:25Z"}
+{"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-eb3288af32f1cd61b2fb9b9a04a540b0","role":"manage","status":200,"ts":"2026-12-14T17:19:39Z"}
+{"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-d6ffd3deedb1481c47e070ff325e6805","role":"manage","status":200,"ts":"2026-12-14T17:19:40Z"}
+{"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-34f6efab05688b043cc1dc19a176c60d","role":"manage","status":200,"ts":"2026-12-14T17:19:40Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/repomd.xml.asc","role":"serve","status":200,"ts":"2026-12-14T17:19:40Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-14T17:19:40Z"}

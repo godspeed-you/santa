@@ -1,5 +1,5 @@
-PASS: pid 74 (santa) runs as uid 999 (santa-manage), CapEff=0, NoNewPrivs=1
-PASS: pid 75 (santa) runs as uid 998 (santa-serve), CapEff=0, NoNewPrivs=1
+PASS: pid 75 (santa) runs as uid 999 (santa-manage), CapEff=0, NoNewPrivs=1
+PASS: pid 76 (santa) runs as uid 998 (santa-serve), CapEff=0, NoNewPrivs=1
 PASS: manage and serve run under different users
 PASS: serve identity cannot list the private root
 PASS: serve identity cannot read the catalog

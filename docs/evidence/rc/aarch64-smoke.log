@@ -1,15 +1,15 @@
 qemu: qemu-aarch64 version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)
 ELF e_machine: b700 (b700 = aarch64)
 santa 0.1.0-rc.1
-published pub-d2b988451de98f877c5668a68276177c revision 1 (apt/deb/stable/), valid until 2026-12-21T16:35:57Z
-published pub-0d93c8f085ffd9c411ca5f86c2b063b6 revision 1 (rpm/el/stable/), valid until -
+published pub-549d7c6dac9ebcdd844d3a879904f483 revision 1 (apt/deb/stable/), valid until 2026-12-21T17:21:00Z
+published pub-343a2c5ec141515d74c649424cb7155f revision 1 (rpm/el/stable/), valid until -
 PASS: aarch64 manage rejected untrusted RPM signature
-gpgv: Signature made Mon Dec 14 16:35:57 2026 UTC
-gpgv:                using EDDSA key A78960880AE5B1967F56EA157496BD413E09C126
+gpgv: Signature made Mon Dec 14 17:21:00 2026 UTC
+gpgv:                using EDDSA key 1B9A3346036675ECE29B8FC268269F766C0C120A
 gpgv: Good signature from "Santa repository signing key"
 PASS: InRelease served by aarch64 santa verifies with gpgv
-gpgv: Signature made Mon Dec 14 16:35:58 2026 UTC
-gpgv:                using EDDSA key A78960880AE5B1967F56EA157496BD413E09C126
+gpgv: Signature made Mon Dec 14 17:21:01 2026 UTC
+gpgv:                using EDDSA key 1B9A3346036675ECE29B8FC268269F766C0C120A
 gpgv: Good signature from "Santa repository signing key"
 PASS: repomd.xml signature verifies with gpgv
 PASS: arm64 index present

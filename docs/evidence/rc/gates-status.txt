@@ -1,0 +1,9 @@
+matrix-server-debian12 rc=0
+matrix-server-almalinux9 rc=0
+matrix-server-debian13 rc=0
+static-export rc=0
+isolation rc=0
+diskfull rc=1
+aarch64-smoke rc=0
+perf rc=0
+done
