@@ -1,0 +1,17 @@
+# Santa public distribution server configuration (example).
+config_version = 1
+published_root = "/var/lib/santa/published"
+listen = ["0.0.0.0:8080"]
+health_path = "/healthz"
+
+# Optional HTTPS with an operator-supplied certificate (distinct transport key).
+# [tls]
+# listen = "0.0.0.0:8443"
+# cert = "/etc/santa/tls/serve.crt"
+# key = "/etc/santa/tls/serve.key"
+
+[limits]
+max_connections = 128
+max_header_bytes = 16384
+header_timeout_secs = 10
+request_timeout_secs = 3600

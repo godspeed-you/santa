@@ -1,0 +1,8 @@
+# /etc/apt/sources.list.d/santa.sources
+# Obtain the repository key through an authenticated channel and compare its
+# fingerprint (santa keys / your release notes) before installing it here.
+Types: deb
+URIs: https://repo.example.org/apt/deb/stable/
+Suites: stable
+Components: main
+Signed-By: /etc/apt/keyrings/santa-deb.asc

@@ -28,6 +28,9 @@ use crate::http::{self, HttpBody};
 
 pub struct ServeState {
     root: OwnedFd,
+    root_path: PathBuf,
+    /// `openat2(RESOLVE_BENEATH)` is available (Linux >= 5.6, not filtered).
+    beneath: bool,
     health: String,
 }
 
@@ -124,6 +127,46 @@ pub fn cache_control(rel: &str) -> &'static str {
     }
 }
 
+/// Fallback containment when `openat2` is unavailable: canonicalize, require
+/// the result to stay below the canonical root, and open it with O_NOFOLLOW.
+/// The published tree is writable only by the management identity.
+fn open_canonical(root: &Path, rel: &str) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let c = std::fs::canonicalize(root.join(rel))?;
+    if !c.starts_with(root) || c == root {
+        return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
+    }
+    let rest = c
+        .strip_prefix(root)
+        .map_err(|_| std::io::Error::from(std::io::ErrorKind::PermissionDenied))?;
+    if rest.components().any(|x| {
+        x.as_os_str().to_string_lossy().starts_with('.') && !rest.starts_with(".generations")
+    }) {
+        return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
+    }
+    std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(
+            (rustix::fs::OFlags::NOFOLLOW
+                | rustix::fs::OFlags::NONBLOCK
+                | rustix::fs::OFlags::NOCTTY)
+                .bits() as i32,
+        )
+        .open(c)
+}
+
+fn open_contained(st: &ServeState, rel: &str) -> std::io::Result<std::fs::File> {
+    if st.beneath {
+        open_beneath(&st.root, rel)
+    } else {
+        open_canonical(&st.root_path, rel)
+    }
+}
+
+fn openat2_supported(root: &OwnedFd) -> bool {
+    open_beneath(root, ".").is_ok()
+}
+
 fn open_beneath(root: &OwnedFd, rel: &str) -> std::io::Result<std::fs::File> {
     use rustix::fs::{Mode, OFlags, ResolveFlags};
     let fd = rustix::fs::openat2(
@@ -207,7 +250,7 @@ async fn respond(st: &ServeState, req: &Request<Incoming>) -> Response<HttpBody>
     if rel.is_empty() {
         return status(StatusCode::NOT_FOUND);
     }
-    let file = match open_beneath(&st.root, &rel) {
+    let file = match open_contained(st, &rel) {
         Ok(f) => f,
         Err(_) => return status(StatusCode::NOT_FOUND),
     };
@@ -339,8 +382,19 @@ async fn serve_conn<S>(
 
 pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
     let root = check_root(&cfg)?;
+    let fd = open_root(&root)?;
+    let beneath = openat2_supported(&fd);
+    if !beneath {
+        crate::log::warn(
+            "serve",
+            "openat2 unavailable; using canonical-path containment fallback",
+            serde_json::json!({}),
+        );
+    }
     let st = Arc::new(ServeState {
-        root: open_root(&root)?,
+        root: fd,
+        root_path: root.clone(),
+        beneath,
         health: cfg.health_path.clone(),
     });
     let conns = Arc::new(Semaphore::new(cfg.limits.max_connections as usize));
@@ -374,7 +428,7 @@ pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
     crate::log::info(
         "serve",
         "listening",
-        serde_json::json!({"listen": cfg.listen, "tls": cfg.tls.as_ref().map(|t| t.listen.clone()), "root": root.display().to_string()}),
+        serde_json::json!({"listen": cfg.listen, "containment": if beneath { "openat2-resolve-beneath" } else { "canonical-fallback" }, "tls": cfg.tls.as_ref().map(|t| t.listen.clone()), "root": root.display().to_string()}),
     );
     let limits = Arc::new(cfg.limits.clone());
     let mut tasks = Vec::new();
@@ -456,6 +510,50 @@ mod tests {
             "/a/%0a",
         ] {
             assert!(safe_path(bad).is_none(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn containment_both_modes() {
+        let d = tempfile::tempdir().unwrap();
+        let root = std::fs::canonicalize(d.path()).unwrap().join("pub");
+        let outside = root.parent().unwrap().join("secret");
+        std::fs::create_dir_all(root.join(".generations/apt/r/c/g1/dists")).unwrap();
+        std::fs::write(root.join(".generations/apt/r/c/g1/dists/InRelease"), b"ok").unwrap();
+        std::fs::create_dir_all(root.join("apt/r")).unwrap();
+        std::os::unix::fs::symlink("../../.generations/apt/r/c/g1", root.join("apt/r/c")).unwrap();
+        std::fs::write(&outside, b"secret").unwrap();
+        std::os::unix::fs::symlink(&outside, root.join("apt/escape")).unwrap();
+        std::os::unix::fs::symlink("../../secret", root.join("apt/rel-escape")).unwrap();
+        std::fs::create_dir_all(root.join(".staging/g2")).unwrap();
+        std::fs::write(root.join(".staging/g2/x"), b"partial").unwrap();
+        std::os::unix::fs::symlink("../.staging/g2/x", root.join("apt/staged")).unwrap();
+        let fd = open_root(&root).unwrap();
+        for beneath in [true, false] {
+            if beneath && !openat2_supported(&fd) {
+                continue;
+            }
+            let st = ServeState {
+                root: open_root(&root).unwrap(),
+                root_path: root.clone(),
+                beneath,
+                health: String::new(),
+            };
+            let mut f = open_contained(&st, "apt/r/c/dists/InRelease").unwrap();
+            let mut s = String::new();
+            std::io::Read::read_to_string(&mut f, &mut s).unwrap();
+            assert_eq!(s, "ok");
+            assert!(
+                open_contained(&st, "apt/escape").is_err(),
+                "beneath={beneath}"
+            );
+            assert!(
+                open_contained(&st, "apt/rel-escape").is_err(),
+                "beneath={beneath}"
+            );
+            if !beneath {
+                assert!(open_contained(&st, "apt/staged").is_err());
+            }
         }
     }
 

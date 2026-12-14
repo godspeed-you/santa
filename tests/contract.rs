@@ -37,12 +37,12 @@ fn documented() -> BTreeMap<String, Vec<String>> {
             let p = format!("/{}", p.trim_end_matches(':'));
             out.insert(p.clone(), vec![]);
             cur = Some(p);
-        } else if let Some(m) = line.strip_prefix("    ").and_then(|l| l.split(':').next()) {
-            if ["get", "post", "put", "delete", "patch"].contains(&m) {
-                out.get_mut(cur.as_ref().unwrap())
-                    .unwrap()
-                    .push(m.to_uppercase());
-            }
+        } else if let Some(m) = line.strip_prefix("    ").and_then(|l| l.split(':').next())
+            && ["get", "post", "put", "delete", "patch"].contains(&m)
+        {
+            out.get_mut(cur.as_ref().unwrap())
+                .unwrap()
+                .push(m.to_uppercase());
         }
     }
     out

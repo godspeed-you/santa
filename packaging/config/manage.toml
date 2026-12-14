@@ -1,0 +1,40 @@
+# Santa management configuration (example). All paths must be absolute.
+config_version = 1
+
+[paths]
+private_root = "/var/lib/santa/private"      # manage-only (0700)
+published_root = "/var/lib/santa/published"  # serve-readable, manage-writable
+keys_dir = "/etc/santa/keys"                 # repository signing keys <FPR>.key (0600)
+trusted_keys_dir = "/etc/santa/trusted"      # trusted RPM package-signing certificates *.asc
+socket = "/run/santa/manage.sock"
+
+[socket]
+mode = "0660"            # group = santa-admin via the setgid runtime directory
+# admin_uids = [1000]    # narrow: only these UIDs are administrators ...
+# other_scope = "reader" # ... other local peers get this scope (omit = denied)
+
+# Opt-in remote management with mutual TLS.
+# [remote]
+# listen = "0.0.0.0:8443"
+# cert = "/etc/santa/tls/manage.crt"
+# key = "/etc/santa/tls/manage.key"          # 0600, owned by santa-manage
+# client_ca = "/etc/santa/tls/clients-ca.pem"
+# [[remote.clients]]
+# name = "ci-publisher"
+# fingerprint = "sha256:<hex of the client certificate DER>"
+# scope = "publisher"
+
+[limits]
+max_artifact_bytes = 2147483648
+max_metadata_bytes = 33554432
+max_page_size = 1000
+max_concurrent_imports = 4
+max_staging_bytes = 8589934592
+disk_reserve_bytes = 1073741824
+max_header_bytes = 16384
+max_connections = 128
+
+[retention]
+min_days = 14
+client_grace_hours = 24
+gc_grace_hours = 24
