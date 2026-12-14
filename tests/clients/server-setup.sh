@@ -62,9 +62,10 @@ $S draft add deb testing --component main $D >/dev/null
 SNAP_A=$(ex snapshot create deb testing | sed -n 's/.*"id": "\(snap-[0-9a-f]*\)".*/\1/p' | head -1)
 $S promote deb testing stable --snapshot "$SNAP_A" >/dev/null
 $S publish deb stable --snapshot "$SNAP_A" >/dev/null
-# State B: santa-gz removed, santa-common 2.0 added (used for transitions).
+# State B: santa-gz and santa-hello 1.0-1 removed, santa-common 2.0 added (transitions).
 C2=$(dg deb $F/deb/santa-common_2.0-1_all.deb); GZ=$(dg deb $F/deb/santa-gz_1.0-1_amd64.deb)
-$S draft add deb testing --component main "$C2" >/dev/null; $S draft remove deb testing "$GZ" >/dev/null
+H10A=$(dg deb $F/deb/santa-hello_1.0-1_amd64.deb); H10R=$(dg deb $F/deb/santa-hello_1.0-1_arm64.deb)
+$S draft add deb testing --component main "$C2" >/dev/null; $S draft remove deb testing "$GZ" "$H10A" "$H10R" >/dev/null
 SNAP_B=$(ex snapshot create deb testing | sed -n 's/.*"id": "\(snap-[0-9a-f]*\)".*/\1/p' | head -1)
 # RPM
 TR=""; for k in trusted-ed25519 trusted-rsa trusted-rpm6; do TR="$TR --trusted-key $(awk -v n=$k '$1==n{print $2}' $F/keys/FINGERPRINTS)"; done

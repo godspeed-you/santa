@@ -40,12 +40,12 @@ for img in "$@"; do
   srv() { docker exec "$net-srv" sh /santa-tests/clients/server-ctl.sh "$@" || exit 1; }
   cx positive
   if [ $kind = apt ]; then
-    f=$(docker exec "$net-srv" sh -c 'cd /var/lib/santa/published && ls apt/deb/stable/pool/sha256/*/santa-gz_*.deb')
+    f=$(docker exec "$net-srv" sh -c 'cd /var/lib/santa/published && ls apt/deb/stable/pool/sha256/*/santa-predep_*.deb')
     srv tamper-pkg "$f"; cx tampered-package; srv restore-pkg "$f"
     srv tamper-meta apt/deb/stable/dists/stable/InRelease 's/^Label: .*/Label: Tampered/'; cx tampered-metadata; srv restore-meta apt/deb/stable/dists/stable/InRelease
     cx refresh; cx wrong-trust-anchor; cx refresh; cx expired; cx refresh
     # Publication transition during client refresh; then rollback.
-    srv publish-b-apt; cx stale-install santa-gz; cx after-b
+    srv publish-b-apt; cx stale-install santa-hello=1.0-1; cx after-b
     srv rollback-a-apt; cx after-rollback
     srv publish-b-apt
   else

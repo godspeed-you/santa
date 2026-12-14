@@ -30,14 +30,19 @@ positive)
   [ -e /var/tmp/santa-postinst-ran ] && pass "maintainer script ran on the client (never on the server)"
   apt-get install -y --allow-downgrades santa-hello=1.0-1 >/dev/null 2>&1 && [ "$(ver santa-hello)" = 1.0-1 ] && pass "explicitly selected older version 1.0-1" || fail "older version"
   apt-get install -y --only-upgrade santa-hello >/dev/null 2>&1 && [ "$(ver santa-hello)" = 1.1-1 ] && pass "upgraded to 1.1-1" || fail "upgrade"
-  apt-get install -y santa-zst santa-plain santa-predep >/dev/null 2>&1 && pass "zstd/uncompressed archives and Pre-Depends" || fail "compression variants"
+  if [ "$(dpkg --print-architecture)" = amd64 ]; then
+    apt-get install -y santa-zst santa-plain santa-predep >/dev/null 2>&1 && pass "zstd/uncompressed archives and Pre-Depends" || fail "compression variants"
+  else
+    apt-get install -y santa-predep >/dev/null 2>&1 && pass "Pre-Depends (compression-variant fixtures are amd64-only)" || fail "predep"
+  fi
   apt-get install -y santa-epoch >/dev/null 2>&1 && [ "$(ver santa-epoch)" = 1:0.9-1 ] && pass "epoch ordering 1:0.9-1 > 2.0-1" || fail "epoch"
   apt-cache show santa-hello | grep -q '^Breaks: santa-old' && pass "relationship fields preserved (Breaks/Replaces/Provides)" || fail "relationship fields"
   grep -l "by-hash" /var/lib/apt/lists/*InRelease >/dev/null 2>&1 || true
   ls /var/lib/apt/lists/ | grep -q Packages && pass "indexes acquired (Acquire-By-Hash: yes advertised)";;
 tampered-package)
-  apt-get remove -y santa-gz >/dev/null 2>&1 || true; apt-get clean
-  expect_fail "tampered package bytes" apt-get install -y santa-gz;;
+  apt-get remove -y santa-predep >/dev/null 2>&1 || true; apt-get clean
+  expect_fail "tampered package bytes" apt-get install -y santa-predep
+  apt-get install -y santa-predep >/dev/null 2>&1 || true;;
 tampered-metadata)
   expect_fail "tampered InRelease" apt-get update;;
 wrong-trust-anchor)
@@ -51,15 +56,15 @@ refresh)
   apt-get update >/tmp/u.log 2>&1 && ! grep -q '^E:' /tmp/u.log && pass "refresh succeeded" || { cat /tmp/u.log; fail "refresh"; };;
 stale-install)
   # Install using indexes from the previous generation (no refresh).
-  apt-get clean; apt-get install -y "$2" >/tmp/i.log 2>&1 || { cat /tmp/i.log; fail "install $2 from superseded indexes"; }
+  apt-get clean; apt-get install -y --allow-downgrades "$2" >/tmp/i.log 2>&1 || { cat /tmp/i.log; fail "install $2 from superseded indexes"; }
   pass "installed $2 via superseded indexes after a publication switch (retained immutable paths)";;
 after-b)
   apt-get update >/dev/null 2>&1 || fail "update after switch"
   apt-get install -y --only-upgrade santa-common >/dev/null 2>&1; [ "$(ver santa-common)" = 2.0-1 ] && pass "new generation visible after refresh (santa-common 2.0-1)" || fail "new generation"
-  apt-cache madison santa-gz | grep -q stable && fail "removed package still indexed" || pass "removed package absent from new indexes";;
+  apt-cache madison santa-hello | grep -q " 1.0-1 " && fail "removed version still indexed" || pass "removed package version absent from new indexes";;
 after-rollback)
   apt-get update >/dev/null 2>&1 || fail "update after rollback"
-  apt-cache madison santa-gz | grep -q santa-gz && pass "rollback republished earlier content as a fresh signed generation" || fail "rollback content";;
+  apt-cache madison santa-hello | grep -q " 1.0-1 " && pass "rollback republished earlier content as a fresh signed generation" || fail "rollback content";;
 arm64)
   rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*
   mkdir -p /etc/apt/keyrings && cp /work/repo-key.asc /etc/apt/keyrings/santa.asc
