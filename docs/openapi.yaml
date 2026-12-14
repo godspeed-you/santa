@@ -90,6 +90,17 @@ paths:
       responses:
         "200": {description: Deleted}
         "409": {$ref: "#/components/responses/Error"}
+  /v1/repositories/{repo}/signing-key:
+    parameters: [{$ref: "#/components/parameters/repo"}]
+    put:
+      summary: Rotate the repository signing key for future publications (administrator)
+      description: The key must already be provisioned locally and loaded; existing generations are unchanged.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, additionalProperties: false, required: [signing_key], properties: {signing_key: {type: string}}}}}
+      responses:
+        "200": {description: Repository, content: {application/json: {schema: {$ref: "#/components/schemas/Repository"}}}}
+        "422": {$ref: "#/components/responses/Error"}
   /v1/repositories/{repo}/channels:
     parameters: [{$ref: "#/components/parameters/repo"}]
     get:

@@ -361,6 +361,49 @@ impl Manager {
         repo_view(&db, &r)
     }
 
+    /// Key rotation: selects a different loaded signing key for future
+    /// publications (administrator). Existing generations are unchanged;
+    /// clients must trust the new key before the next publish/refresh.
+    pub fn set_signing_key(
+        &self,
+        actor: &Actor,
+        name: &str,
+        fpr: &str,
+    ) -> Result<serde_json::Value> {
+        actor.require(Scope::Administrator)?;
+        let fpr = fpr.to_ascii_uppercase();
+        if !self.has_signing_key(&fpr) {
+            return Err(Error::invalid(
+                "unknown_signing_key",
+                "signing_key is not a loaded repository signing key",
+            ));
+        }
+        {
+            let _w = self.writer();
+            let db = self.db();
+            let r = load_repo(&db, name)?;
+            if r.format == Format::Rpm && r.trusted_keys.contains(&fpr) {
+                return Err(Error::invalid(
+                    "key_separation",
+                    "the repository metadata signing key must not also be a package-signing trust anchor",
+                ));
+            }
+            db.execute(
+                "UPDATE repositories SET signing_key=?1 WHERE id=?2",
+                params![fpr, r.id],
+            )?;
+            self.audit(
+                &db,
+                actor,
+                "repository.rotate_signing_key",
+                name,
+                "success",
+                serde_json::json!({"old": r.signing_key, "new": fpr}),
+            )?;
+        }
+        self.get_repository(name)
+    }
+
     pub fn list_repositories(
         &self,
         limit: u32,

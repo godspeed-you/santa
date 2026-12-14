@@ -206,6 +206,12 @@ pub enum RepoCmd {
     Show {
         name: String,
     },
+    /// Rotate: use another loaded signing key for future publications.
+    SetSigningKey {
+        name: String,
+        #[arg(long)]
+        signing_key: String,
+    },
     Delete {
         name: String,
         #[arg(long)]
@@ -914,6 +920,22 @@ async fn remote(cli: &Cli, json: bool) -> Result<(), CliError> {
                     .await?;
                 out(json, &v, |v| {
                     serde_json::to_string_pretty(v).unwrap_or_default()
+                });
+            }
+            RepoCmd::SetSigningKey { name, signing_key } => {
+                let v = c
+                    .json(
+                        Method::PUT,
+                        &format!("/v1/repositories/{}/signing-key", enc(name)),
+                        Some(serde_json::json!({"signing_key": signing_key})),
+                    )
+                    .await?;
+                out(json, &v, |v| {
+                    format!(
+                        "repository {} now signs with {} (publish or refresh to apply)",
+                        s(&v["name"]),
+                        s(&v["signing_key"])
+                    )
                 });
             }
             RepoCmd::Delete { name, yes } => {

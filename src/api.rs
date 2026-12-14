@@ -252,6 +252,20 @@ async fn route(
             ok(serde_json::json!({"deleted": repo}), rid)
         }
         (["repositories", _], _) => Ok(method_not_allowed("GET, DELETE", rid)),
+        (["repositories", repo, "signing-key"], &M::PUT) => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct B {
+                signing_key: String,
+            }
+            let b: B = read_json(req, max_json, false).await?;
+            let r = repo.to_string();
+            ok(
+                blocking(move || m.set_signing_key(&a, &r, &b.signing_key)).await?,
+                rid,
+            )
+        }
+        (["repositories", _, "signing-key"], _) => Ok(method_not_allowed("PUT", rid)),
         (["repositories", repo, "channels"], &M::GET) => {
             let r = repo.to_string();
             ok(to_value(blocking(move || m.list_channels(&r)).await?), rid)

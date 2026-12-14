@@ -1154,3 +1154,48 @@ fn mutable_entrypoints_get_monotonic_mtime() {
         last = t;
     }
 }
+
+#[test]
+fn signing_key_rotation_applies_to_next_publication() {
+    use std::os::unix::fs::PermissionsExt;
+    let e = env();
+    let k2 = santa::openpgp::SigningKey::generate("rotated", santa::openpgp::KeyProfile::Ed25519)
+        .unwrap();
+    let p = e
+        .cfg
+        .paths
+        .keys_dir
+        .join(format!("{}.key", k2.fingerprint()));
+    fs::write(&p, k2.secret_armored().unwrap()).unwrap();
+    fs::set_permissions(&p, fs::Permissions::from_mode(0o600)).unwrap();
+    let m = e.open();
+    apt_repo(&m, &e);
+    let s = snapshot(&m, "deb", "stable");
+    let p1 = publish(&m, "deb", "stable", &s);
+    assert_eq!(p1["publication"]["signing_key"], e.key.as_str());
+    assert!(m.set_signing_key(&admin(), "deb", "00").is_err());
+    m.set_signing_key(&admin(), "deb", k2.fingerprint())
+        .unwrap();
+    let p2 = m
+        .publish(
+            &admin(),
+            "deb",
+            "stable",
+            PublishKind::Refresh,
+            PublishRequest {
+                refresh: true,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    assert_eq!(p2["publication"]["signing_key"], k2.fingerprint());
+    let mut t = TrustSet::new();
+    t.add_certs(k2.public_armored().unwrap().as_bytes())
+        .unwrap();
+    let ir =
+        fs::read_to_string(e.published().join("apt/deb/stable/dists/stable/InRelease")).unwrap();
+    t.verify_cleartext(&ir, santa::util::now_unix()).unwrap();
+    // Old generation keeps its original signature (exportable with the old key).
+    m.export_prepare(&admin(), p1["publication"]["id"].as_str().unwrap())
+        .unwrap();
+}
