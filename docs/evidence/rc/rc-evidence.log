@@ -10,14 +10,14 @@ gpg: checking the trustdb
 gpg: marginals needed: 3  completes needed: 1  trust model: pgp
 gpg: depth: 0  valid:   1  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 1u
 gpg: next trustdb check due at 2027-01-13
-RC test key fingerprint: CE032582DEB5C75CF26819820E0203F633CD45B7
+RC test key fingerprint: 7D132357A944518204B50D866DB21B15D9B4C512
 == offline install and smoke test (docker --network none)
 santa-0.1.0-rc.1-aarch64-linux-musl: OK
 santa-0.1.0-rc.1-x86_64-linux-musl: OK
 santa-0.1.0-rc.1-aarch64-linux-musl.spdx.json: OK
 santa-0.1.0-rc.1-x86_64-linux-musl.spdx.json: OK
 santa 0.1.0-rc.1
-manifest valid (signer F5EE70F7177C88465A5E35F2515ABF82108EA2E6, expires 2027-01-13T17:17:30Z); artifact tool.bin valid
+manifest valid (signer A4DEC92B216A7D10F56F66B34D13D45D9ED89A00, expires 2027-01-13T18:31:42Z); artifact tool.bin valid
 offline install + smoke: OK (no network interfaces besides loopback: lo )
 == RC signature verification with an independent OpenPGP implementation
 sqv: SHA256SUMS signature valid (sqv 1.3.0 (sequoia-openpgp 2.0.0, using Nettle 3.10 (Cv448: true, OCB: true)))

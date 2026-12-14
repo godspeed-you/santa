@@ -856,7 +856,25 @@ fn oversized_upload_gets_structured_error() {
     let s = setup("[limits]\nmax_artifact_bytes = 1048576\n");
     let big = s.env.root().join("big.bin");
     std::fs::write(&big, vec![7u8; 4 * 1024 * 1024]).unwrap();
-    let o = s.cli(&["artifact", "import", "--format", "generic", "--name", "b", "--pkg-version", "1", "--variant", "x", "--filename", "b.bin", big.to_str().unwrap()]);
+    let o = s.cli(&[
+        "artifact",
+        "import",
+        "--format",
+        "generic",
+        "--name",
+        "b",
+        "--pkg-version",
+        "1",
+        "--variant",
+        "x",
+        "--filename",
+        "b.bin",
+        big.to_str().unwrap(),
+    ]);
     assert_eq!(o.code, 2, "{}", o.stderr);
-    assert!(o.stderr.contains("413") && o.stderr.contains("artifact_too_large"), "{}", o.stderr);
+    assert!(
+        o.stderr.contains("413") && o.stderr.contains("artifact_too_large"),
+        "{}",
+        o.stderr
+    );
 }

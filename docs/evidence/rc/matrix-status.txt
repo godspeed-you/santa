@@ -1,3 +1,0 @@
-debian12 rc=0
-almalinux9 rc=0
-debian13 rc=0

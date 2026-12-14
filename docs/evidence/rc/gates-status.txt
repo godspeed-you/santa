@@ -1,9 +1,12 @@
+rc-evidence rc=0
 matrix-server-debian12 rc=0
 matrix-server-almalinux9 rc=0
 matrix-server-debian13 rc=0
+matrix-arm64-clients rc=0
+matrix-arm64-server rc=0 (rerun with absolute binary path; first attempt failed on a relative path in the pipeline script)
 static-export rc=0
 isolation rc=0
-diskfull rc=1
+diskfull rc=0
 aarch64-smoke rc=0
 perf rc=0
 done

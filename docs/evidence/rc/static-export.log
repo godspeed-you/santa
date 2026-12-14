@@ -21,8 +21,8 @@ PASS: upgraded to 1.1-1
 PASS: epoch ordering 1:0.9-1 > 2.0-1
 PASS: rpm-6-format signed package installed
 == receiving distribution host: santa activate + santa serve (no catalog, no signing key)
-activated apt/deb/stable (publication pub-e47441d22eaa217c86112a289800bfbf, signer DC30883A2425C9FA0F049F9950D5A552F1550337)
-activated rpm/el/stable (publication pub-7b99cb29137af3d37382159ddacb6a62, signer DC30883A2425C9FA0F049F9950D5A552F1550337)
+activated apt/deb/stable (publication pub-15428146d6aad81a635d5757b087d534, signer C84AA5083BD3037FA15A8E033DC38DD6AEF22B5B)
+activated rpm/el/stable (publication pub-1f078f67797b6c63bf3737f86d48bed4, signer C84AA5083BD3037FA15A8E033DC38DD6AEF22B5B)
 PASS: activation with an untrusted key refused
 apt
 rpm

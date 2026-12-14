@@ -1,0 +1,69 @@
+== server debian:12 [linux/arm64] (debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75), binary sha256 64c71cf4da36bddc
+[server] server OS: Debian GNU/Linux 12 (bookworm) (aarch64)
+[server] repository key 05260E5F7DF27DF47783060B80DAAC6D117BBCBE
+[server] PASS: import of santa-untrusted-1.0-1.noarch refused
+[server] PASS: import of santa-unsigned-1.0-1.noarch refused
+[server] ready
+== client debian:12 [linux/arm64] (debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75) kind=apt
+client: Debian GNU/Linux 12 (bookworm) arm64
+apt 2.6.2 (arm64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: Pre-Depends (compression-variant fixtures are amd64-only)
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+PASS: rejected tampered package bytes: Hash Sum mismatch;
+    | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
+    | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG 80DAAC6D117BBCBE Santa matrix test repository key
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG 80DAAC6D117BBCBE Santa matrix test repository key
+PASS: refresh succeeded
+PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY 80DAAC6D117BBCBE;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 80DAAC6D117BBCBE
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 80DAAC6D117BBCBE
+PASS: refresh succeeded
+PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+    | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 46s). Updates for this repository will not be applied.
+PASS: refresh succeeded
+PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: removed package version absent from new indexes
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: debian:12 passed
+== client almalinux:9 [linux/arm64] (almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047) kind=rpm
+client: AlmaLinux 9.9 (Chartreuse Bobcat) aarch64
+dnf-4.14.0-37.el9.alma.1.noarch
+rpm-4.16.1.3-43.el9_9.aarch64
+PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+PASS: scriptlet ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: rpm-6-format signed package installed
+PASS: rejected tampered package bytes: checksum doesn't match;
+    | [FAILED] santa-rsa-1.0-1.noarch.rpm: No more mirrors to try - All mirrors were already tried without success
+    | Error: Error downloading packages:
+PASS: rejected tampered repomd.xml: Bad GPG signature;
+    | Error: Failed to download metadata for repo 'santa': repomd.xml GPG signature verification error: Bad GPG signature
+PASS: refresh succeeded
+PASS: rejected repository metadata signed by a key other than the configured anchor: Bad GPG signature;
+    | Error: Failed to download metadata for repo 'santa-wrongkey': repomd.xml GPG signature verification error: Bad GPG signature
+PASS: rejected package signed by an untrusted key: GPG check FAILED;
+    | Check that the correct key URLs are configured for this repository.. Failing package is: santa-rsa-1.0-1.noarch
+    | Error: GPG check FAILED
+PASS: refresh succeeded
+PASS: refresh succeeded
+PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: almalinux:9 passed
+== server logs (tail)
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-7cd266676ac0da14333386a91b2d5597","role":"manage","status":200,"ts":"2026-12-14T18:51:17Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-f490ef19b59137816d8fe7129210f75a","role":"manage","status":200,"ts":"2026-12-14T18:51:28Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-b7183b712f57210598c6f67c78810dcd","role":"manage","status":200,"ts":"2026-12-14T18:51:29Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-14T18:51:21Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/6f26e913bd7720b0c2afcecb7719296d2d984bfd346dad96c8ac9c420e32d20f-filelists.xml.gz","role":"serve","status":200,"ts":"2026-12-14T18:51:21Z"}

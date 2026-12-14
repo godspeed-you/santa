@@ -19,11 +19,11 @@ Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:
 |---|---|---|
 | 0 Feasibility | G00–G03 | PASS (aarch64 via emulation) |
 | 1 Foundation | G04 | PASS |
-| 2 Backends | G05–G07 | PASS x86_64; arm64/aarch64 client installs BLOCKED (O-02) |
+| 2 Backends | G05–G07 | PASS (x86_64 native; arm64/aarch64 emulated) |
 | 3 Lifecycle | G08–G10 | PASS |
 | 4 Interfaces | G11–G13 | PASS |
 | 5 Security/durability | G14–G16 | PASS |
-| 6 Release readiness | G17–G20 | G18 PASS; G17, G19, G20 BLOCKED on owner items |
+| 6 Release readiness | G17–G20 | G18 PASS; G17 (emulated-arm64 disposition), G19 (independent review), G20 (production signing, publication) BLOCKED on owner items |
 
 ## Decisions (implementation-level, recorded per spec §6)
 
@@ -50,18 +50,19 @@ Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:
 | ID | Decision needed | Status |
 |---|---|---|
 | O-01 | Project license | RESOLVED: Apache-2.0. Dependency policy: permissive only (`deny.toml`). |
-| O-02 | aarch64/arm64 native-client installations (APT arm64, DNF/Zypper aarch64) need arm64 userspace execution: either authorization to register qemu binfmt on the host (host-global change) or access to an arm64 host/VM. | OPEN — blocks G05/G06 arm64 parts and G17. |
+| O-02 | aarch64/arm64 native-client installations need arm64 userspace execution | RESOLVED 2026-12-14: owner authorized registering qemu binfmt on the host. Done via `docker run --privileged --rm tonistiigi/binfmt --install arm64` (host-wide until reboot; remove with `--uninstall qemu-aarch64`). arm64 evidence is **emulated** (qemu user mode), labeled as such; no native arm64 hardware was used. |
 | O-03 | Production release signing identity, key bootstrap/disclosure channel, release signing method | OPEN (G20). RC checksums are signed with an ephemeral test key only. |
 | O-04 | Security contact / private reporting route for `SECURITY.md` | OPEN |
 | O-05 | Independent reviewer | OPEN (G19); handoff ready. |
 | O-06 | RHEL / SLES proper vs. labeled derivatives (AlmaLinux 9/10, openSUSE Leap 16) | OPEN — S-130 requires RHEL evidence for RHEL claims; current evidence is derivative-labeled. |
 | O-07 | Push branch / run CI on the hosting platform | OPEN — not authorized; workflow written, not executed. |
 | O-08 | Publication of v0.1.0 | OPEN (G20) |
+| O-09 | Accept emulated arm64/aarch64 evidence for G17, or provide native arm64 hardware (S-141: emulation is not a native-client result) | OPEN |
 
 ## Risks
 
 - R-01: rPGP does not evaluate revocation/expiry; Santa's policy code is security-relevant (review priority).
-- R-02: aarch64 client coverage depends on O-02.
+- R-02: arm64/aarch64 evidence is emulated (qemu user mode); no native arm64 hardware run.
 - R-03: Clients may straddle generation switches; fail-closed retry behavior is documented (APT partial `InRelease` resume, detached signature mismatch).
 - R-04: Three transitive advisories are ignored with justification (`deny.toml`); revisit when `pgp` moves to elliptic-curve 0.14 / ed25519-dalek 3.
 - R-05: Slow-read clients can occupy serving connections up to the request timeout (bounded, not prevented).

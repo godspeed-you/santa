@@ -1,13 +1,13 @@
 {
  "SPDXID": "SPDXRef-DOCUMENT",
  "creationInfo": {
-  "created": "2026-12-14T17:17:17Z",
+  "created": "2026-12-14T18:31:28Z",
   "creators": [
    "Tool: santa scripts/sbom.py"
   ]
  },
  "dataLicense": "CC0-1.0",
- "documentNamespace": "https://spdx.invalid/santa/0.1.0-rc.1/x86_64-unknown-linux-musl/41e935b0ff2634fa8d23c036ffa2d67a0b1417b39cd622974d36d58dffc59a02",
+ "documentNamespace": "https://spdx.invalid/santa/0.1.0-rc.1/x86_64-unknown-linux-musl/da63ece53b3acab6a8cc0c828ec7330ec59588d9593b4257deecccd28a865a65",
  "hasExtractedLicensingInfos": [
   {
    "extractedText": "SQLite is in the public domain.",
@@ -22,7 +22,7 @@
    "checksums": [
     {
      "algorithm": "SHA256",
-     "checksumValue": "41e935b0ff2634fa8d23c036ffa2d67a0b1417b39cd622974d36d58dffc59a02"
+     "checksumValue": "da63ece53b3acab6a8cc0c828ec7330ec59588d9593b4257deecccd28a865a65"
     }
    ],
    "copyrightText": "NOASSERTION",
@@ -4843,16 +4843,6 @@
    "versionInfo": "1.0.23"
   },
   {
-   "SPDXID": "SPDXRef-c-sqlite",
-   "copyrightText": "NOASSERTION",
-   "downloadLocation": "https://sqlite.org",
-   "filesAnalyzed": false,
-   "licenseConcluded": "NOASSERTION",
-   "licenseDeclared": "LicenseRef-Public-Domain",
-   "name": "SQLite (amalgamation, statically linked)",
-   "versionInfo": "3.55.0"
-  },
-  {
    "SPDXID": "SPDXRef-c-ring",
    "copyrightText": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -4861,6 +4851,16 @@
    "licenseDeclared": "Apache-2.0 AND ISC",
    "name": "ring C and assembly (BoringSSL-derived, statically linked)",
    "versionInfo": "0.17.14"
+  },
+  {
+   "SPDXID": "SPDXRef-c-sqlite",
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://sqlite.org",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "LicenseRef-Public-Domain",
+   "name": "SQLite (amalgamation, statically linked)",
+   "versionInfo": "3.55.0"
   }
  ],
  "relationships": [
@@ -5915,14 +5915,14 @@
    "spdxElementId": "SPDXRef-santa"
   },
   {
-   "relatedSpdxElement": "SPDXRef-c-sqlite",
-   "relationshipType": "CONTAINS",
-   "spdxElementId": "SPDXRef-crate-libsqlite3-sys-0.41.0"
-  },
-  {
    "relatedSpdxElement": "SPDXRef-c-ring",
    "relationshipType": "CONTAINS",
    "spdxElementId": "SPDXRef-crate-ring-0.17.14"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-c-sqlite",
+   "relationshipType": "CONTAINS",
+   "spdxElementId": "SPDXRef-crate-libsqlite3-sys-0.41.0"
   }
  ],
  "spdxVersion": "SPDX-2.3"

@@ -16,10 +16,10 @@ log line `== server/client <image> (<digest>)`).
 | G00 | PASS | Owner files preserved (`LICENSE` Apache-2.0, `.gitignore`, history); branch `implementation-v010`; toolchain pinned (`rust-toolchain.toml` 1.94.0, `Cargo.lock`); §G00 dependency/license assessment; owner decisions in `STATE.md` |
 | G01 | PASS (*spike*) | §G01; `docs/evidence/phase0/apt-*.log` |
 | G02 | PASS (*spike*) | §G02; `docs/evidence/phase0/rpm-*.log`; `tests/backends.rs` |
-| G03 | PASS (x86_64 native; aarch64 emulated) | §G03; `docs/evidence/rc/rc-evidence.log`, `docs/evidence/rc/aarch64-smoke.log` |
+| G03 | PASS (x86_64 native; aarch64 emulated, labeled) | §G03; `rc-evidence.log`, `aarch64-smoke.log`, `matrix-arm64-server.log` |
 | G04 | PASS | `tests/manager.rs` (CAS dedup, limits/quota, concurrent identical imports, interrupted-import recovery, lock exclusivity, unsafe layout), `src/catalog.rs` tests (schema/migration/FK/newer-schema refusal), `tests/crash.rs` (abort after object commit) |
-| G05 | PASS (amd64) / BLOCKED (arm64 install, O-02) | §Client matrix; `docs/evidence/rc/matrix-*.log` |
-| G06 | PASS (x86_64) / BLOCKED (aarch64 install, O-02) | §Client matrix |
+| G05 | PASS (amd64 native; arm64 emulated) | §Client matrix; `docs/evidence/rc/matrix-*.log` |
+| G06 | PASS (x86_64 native; aarch64 emulated) | §Client matrix |
 | G07 | PASS | `src/backend/generic.rs` tests, `santa verify` (`rc-evidence.log`), independent `sqv`/`gpgv` verification of exact bytes (`aarch64-smoke.log`), expired/tampered rejection |
 | G08 | PASS | `tests/manager.rs` (`publish_lifecycle_…`, `coordinate_collision_…`, idempotency replay, deterministic Packages), `tests/e2e.rs` |
 | G09 | PASS | `tests/manager.rs` fault injection at 7 stages, `tests/crash.rs` real aborts before/after pointer switch, matrix transition + stale-install cases, 64×512 MiB concurrent downloads (`perf.jsonl`), export served by nginx (phase0) and activation (`tests/manager.rs`) |
@@ -30,8 +30,8 @@ log line `== server/client <image> (<digest>)`).
 | G14 | PASS | §Security; fuzz smoke `fuzz-smoke.log`; `tests/properties.rs`; parser negative tests |
 | G15 | PASS (identity separation) | `docs/evidence/rc/isolation.log` (23 checks as the serving identity), key rotation test, trust bootstrap docs; systemd sandbox validated offline only |
 | G16 | PASS | `tests/diskfull.sh` (`diskfull.log`), `tests/crash.rs`, tamper detection (scrub, publication verification), no egress (isolation + internal networks), `unsafe-inventory.txt` |
-| G17 | BLOCKED | x86_64 matrix complete (§Client matrix); aarch64/arm64 native-client installs need owner decision O-02; RHEL/SLES proper not tested (derivatives labeled) |
-| G18 | PASS (budgets met) | `docs/evidence/rc/perf.jsonl` (§Resources) |
+| G17 | BLOCKED (owner disposition) | Full declared matrix executed with 0 failures (§RC): x86_64 natively; arm64/aarch64 clients and an aarch64 server under qemu user emulation. S-141 says emulation is not a native-client result, so the arm64 part needs owner acceptance of the emulation evidence or a native arm64 run. EL and openSUSE coverage uses labeled derivatives (AlmaLinux, Leap); no RHEL/SLES claims |
+| G18 | PASS (budgets met) | `docs/evidence/rc/perf.jsonl` (§Resources): binary 7.3/6.4 MiB, idle RSS manage 4.5 MiB / serve 2.7 MiB |
 | G19 | BLOCKED | fmt/clippy/tests/rustdoc/deny/audit/SBOM/reproducibility/secret scan PASS (§Supply chain); **independent review not performed** (handoff `docs/REVIEW-HANDOFF.md`); CI workflow written but not executed on a CI host (no push authorization) |
 | G20 | BLOCKED | Clean-checkout build, checksums, RC-test-key signature, independent offline verification and smoke PASS (§RC); production signing identity, independent review and owner publication authorization outstanding |
 
@@ -112,15 +112,18 @@ generation. Per RPM client: the same plus rich and file dependencies,
 rpm-6-format package, untrusted package-signing key rejection, metadata
 without/with wrong anchor rejection.
 
-| Server (x86_64) | Clients | Result |
-|---|---|---|
-| Debian 12 | Debian 12, Debian 13, Ubuntu 22.04, Ubuntu 24.04, AlmaLinux 9.9, AlmaLinux 10.3, Fedora 43, openSUSE Leap 16.0 | see §RC table |
-| AlmaLinux 9.9 (EL9 derivative) | Debian 13, AlmaLinux 9.9, openSUSE Leap 16.0 | see §RC table |
-| Debian 13 | Ubuntu 24.04, Fedora 43 | see §RC table |
+| Server | Clients | Checks | Log |
+|---|---|---|---|
+| Debian 12 x86_64 | Debian 12 (apt 2.6.2), Debian 13 (3.0.4), Ubuntu 22.04 (2.4.15), Ubuntu 24.04 (2.8.4), AlmaLinux 9.9 (dnf 4.14.0, rpm 4.16.1.3), AlmaLinux 10.3 (dnf 4.20.0, rpm 4.19.1.1), Fedora 43 (dnf5 5.2.18, rpm 6.0.2), openSUSE Leap 16.0 (zypper 1.14.102, rpm 4.20.1), all x86_64 | 140 PASS / 0 FAIL | `matrix-server-debian12.log` |
+| AlmaLinux 9.9 x86_64 (EL9 derivative) | Debian 13, AlmaLinux 9.9, openSUSE Leap 16.0 | 51 / 0 | `matrix-server-almalinux9.log` |
+| Debian 13 x86_64 | Ubuntu 24.04, Fedora 43 | 35 / 0 | `matrix-server-debian13.log` |
+| Debian 12 x86_64 | **arm64 (emulated):** Debian 12, Ubuntu 24.04, AlmaLinux 9.9, Fedora 43, openSUSE Leap 16.0 | 86 / 0 | `matrix-arm64-clients.log` |
+| Debian 12 **aarch64 (emulated)**, aarch64 binary | arm64 (emulated): Debian 12, AlmaLinux 9.9 | 35 / 0 | `matrix-arm64-server.log` |
+| nginx (non-Santa) serving a product export; Santa receiving host via `santa activate` | Debian 13, AlmaLinux 10.3, Ubuntu 24.04 | 24 / 0 | `static-export.log` |
 
 Labels: AlmaLinux = Enterprise Linux derivative (not RHEL); openSUSE Leap
-16.0 = community distribution (not SLES). aarch64/arm64 client installs:
-BLOCKED (O-02).
+16.0 = community distribution (not SLES). arm64/aarch64 rows run under qemu
+user emulation (binfmt registered with owner authorization, O-02).
 
 ## Security (G14–G16)
 
@@ -158,24 +161,53 @@ BLOCKED (O-02).
 
 `tests/perf/perf.sh` (`perf.jsonl`), release profile, ZFS, values in KiB:
 
-| Metric | Budget | Measured |
+| Metric | Budget | Measured (RC binary) |
 |---|---|---|
-| Stripped binary x86_64 / aarch64 | < 20 MiB | see §RC |
-| Idle RSS manage (30 s median) | < 30 MiB | see §RC |
-| Idle RSS serve (30 s median) | < 30 MiB | see §RC |
-| 64 concurrent 512 MiB downloads | correct hashes, bounded memory | see §RC |
-| 10,000 artifact records, pagination, dedup | verified | see §RC |
+| Stripped binary x86_64 / aarch64 | < 20 MiB | 7,687,952 B (7.3 MiB) / 6,671,488 B (6.4 MiB) |
+| Idle RSS manage (30 s median) | < 30 MiB | 4,592 KiB |
+| Idle RSS serve (30 s median) | < 30 MiB | 2,760 KiB |
+| Peak RSS manage (10k publish + 512 MiB import/publish) | not budgeted | 32,816 KiB |
+| 64 concurrent 512 MiB downloads (32 GiB total) | correct hashes, bounded memory | all hashes correct; 223.9 MiB/s aggregate; p50 145.3 s, p95 146.3 s; serve peak 17,304 KiB |
+| 128 concurrent small downloads | correct | all correct, p95 0.01 s |
+| 10,000 generic imports (sequential, socket) | — | 44.3 s, 226/s, p50 3.73 ms, p95 8.45 ms |
+| Pagination over 10,000 records | page ≤ 1000 | 10 pages, 0.38 s |
+| Draft PUT 10,000 members / publish | — | 0.58 s / 16.2 s |
+| 512 MiB streamed import | no proportional memory | 7.7 s (66 MiB/s); manage peak unchanged (30.4 MiB → 30.4 MiB) |
+| 3 repeated identical 512 MiB imports | dedup | object store unchanged (583,243 KiB) |
+| Storage | — | objects 583 MB, catalog 8.5 MB, published 764 MB (published copy of payloads + retained generation; amplification ≈ 2× by design: CAS + published tree) |
+
+Method: `tests/perf/perf.sh` on the static release binary; idle RSS = median
+of 30 one-second `VmRSS` samples after start; peaks = `VmHWM`; loopback
+TCP; no throughput/p95 targets are asserted (S-120). Both roles are within
+budget; no owner disposition needed.
 
 ## Supply chain (G19)
 
 fmt `--check`, `clippy -D warnings` (all targets, fault-injection
 feature), all tests, `RUSTDOCFLAGS=-D warnings cargo doc`, `cargo deny
 check`, `cargo audit` (with the three documented ignores), gitleaks over the
-full history (no leaks), SPDX 2.3 SBOM per artifact (`scripts/sbom.py`),
+full git history (no leaks; working-tree scan: one false positive — the
+public RC test-key fingerprint in `rc-evidence.log` — plus untracked
+build/fuzz outputs only), SPDX 2.3 SBOM per artifact (`scripts/sbom.py`),
 reproducibility via two independent clean-checkout builds (§RC). CI
 workflow `.github/workflows/ci.yml` encodes the same gates; it has not run
 on a CI host. Independent review: not performed (BLOCKED).
 
 ## RC — release candidate evidence
 
-Filled in by the final RC run (see below).
+| Item | Value |
+|---|---|
+| Source commit | `7798997` (code identical to `71f6611`; later commits change tests/docs only) |
+| Toolchain | rustc 1.94.0 (4a4ef493e 2026-03-02), cargo 1.94.0, images `rust-musl-cross` pinned by digest |
+| `santa-0.1.0-rc.1-x86_64-linux-musl` | sha256 `da63ece53b3acab6a8cc0c828ec7330ec59588d9593b4257deecccd28a865a65`, 7,687,952 B, static-pie, no PT_INTERP, 0 DT_NEEDED |
+| `santa-0.1.0-rc.1-aarch64-linux-musl` | sha256 `64c71cf4da36bddc978fb29f2000b014a16d4f25c9fc23d0fd1b0e39a90a0c0f`, 6,671,488 B, static, no PT_INTERP, 0 DT_NEEDED |
+| Reproducibility | two independent clean checkouts and clean target volumes per arch: byte-identical (`reproducibility.txt`) |
+| SBOM | SPDX 2.3 per artifact (`artifacts/*.spdx.json`), 212 packages incl. SQLite 3.55.0 and ring C/asm |
+| Checksums | `artifacts/SHA256SUMS` |
+| RC signature | `artifacts/SHA256SUMS.asc` by an **ephemeral RC test key** `7D132357A944518204B50D866DB21B15D9B4C512` (`artifacts/RC-TEST-SIGNING-KEY.asc`); private key discarded; **not a production identity** |
+| Independent verification | `sqv` 1.3.0 (Sequoia) in `debian:13 --network none`: signature valid; `sha256sum -c` OK |
+| Offline install/smoke | `debian:12 --network none` (only `lo`): init, key generation, manage, generic publish, `santa verify` of manifest + artifact OK |
+| Runtime gates on these binaries | `gates-status.txt`: all rc=0 (matrix ×5, static export, isolation, disk full, aarch64 smoke, perf) |
+
+Not produced (owner-controlled): production signing of release artifacts,
+publication/tag, independent review.

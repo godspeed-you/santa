@@ -1,10 +1,10 @@
-== server debian:13 (debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2), binary sha256 41e935b0ff2634fa
+== server debian:13 [native] (debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2), binary sha256 da63ece53b3acab6
 [server] server OS: Debian GNU/Linux 13 (trixie) (x86_64)
-[server] repository key A5B6240B4C31CFF4D8A29FC7FD1EDB30EA69A677
+[server] repository key 3A9EF28D29A5DB4E41F750D11FD9103130CE9619
 [server] PASS: import of santa-untrusted-1.0-1.noarch refused
 [server] PASS: import of santa-unsigned-1.0-1.noarch refused
 [server] ready
-== client ubuntu:24.04 (ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391) kind=apt
+== client ubuntu:24.04 [native] (ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391) kind=apt
 client: Ubuntu 24.04.5 LTS amd64
 apt 2.8.4 (amd64)
 PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
@@ -16,25 +16,25 @@ PASS: epoch ordering 1:0.9-1 > 2.0-1
 PASS: relationship fields preserved (Breaks/Replaces/Provides)
 PASS: indexes acquired (Acquire-By-Hash: yes advertised)
 PASS: rejected tampered package bytes: Hash Sum mismatch;
-    | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/9c859f6cba79f407b4379133737605daa59fa542ac4f6f316aa0443dba7672a3/santa-gz_1.0-1_amd64.deb  Hash Sum mismatch
+    | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
     | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
 PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
-    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG FD1EDB30EA69A677 Santa matrix test repository key
-    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG FD1EDB30EA69A677 Santa matrix test repository key
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG 1FD9103130CE9619 Santa matrix test repository key
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG 1FD9103130CE9619 Santa matrix test repository key
 PASS: refresh succeeded
-PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY FD1EDB30EA69A677;
-    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY FD1EDB30EA69A677
-    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY FD1EDB30EA69A677
+PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY 1FD9103130CE9619;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 1FD9103130CE9619
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 1FD9103130CE9619
 PASS: refresh succeeded
 PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
     | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 6s). Updates for this repository will not be applied.
 PASS: refresh succeeded
-PASS: installed santa-gz via superseded indexes after a publication switch (retained immutable paths)
+PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
 PASS: new generation visible after refresh (santa-common 2.0-1)
-PASS: removed package absent from new indexes
+PASS: removed package version absent from new indexes
 PASS: rollback republished earlier content as a fresh signed generation
 RESULT: ubuntu:24.04 passed
-== client fedora:43 (fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5) kind=rpm
+== client fedora:43 [native] (fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5) kind=rpm
 client: Fedora Linux 43 (Container Image) x86_64
 package dnf is not installed
 rpm-6.0.2-1.fc43.x86_64
@@ -66,8 +66,8 @@ PASS: new generation visible after refresh (santa-common 2.0-1)
 PASS: rollback republished earlier content as a fresh signed generation
 RESULT: fedora:43 passed
 == server logs (tail)
-{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-11f8c669c272b9a23b4fb9aa25bceee5","role":"manage","status":200,"ts":"2026-12-14T17:19:57Z"}
-{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-f8dfe2c8afcfa955a82e32d757e8c153","role":"manage","status":200,"ts":"2026-12-14T17:19:58Z"}
-{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-e0a1f9f447fb012bf2606794de370958","role":"manage","status":200,"ts":"2026-12-14T17:19:58Z"}
-{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/repomd.xml.asc","role":"serve","status":200,"ts":"2026-12-14T17:19:58Z"}
-{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-14T17:19:58Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-f3e0ad62b5f6e6bbf025f6a0cdcd99c4","role":"manage","status":200,"ts":"2026-12-14T18:33:53Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-b9f7bd5411706509800c4ef98369f889","role":"manage","status":200,"ts":"2026-12-14T18:33:53Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-4b0827802c2945ba98fe7ba596a29279","role":"manage","status":200,"ts":"2026-12-14T18:33:53Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/repomd.xml.asc","role":"serve","status":200,"ts":"2026-12-14T18:33:53Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-14T18:33:53Z"}

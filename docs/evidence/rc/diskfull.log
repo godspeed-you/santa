@@ -1,3 +1,12 @@
 PASS: baseline publication
 tmpfs              65536  2412     63124   4% /data
-FAIL: big import: rc=5 santa: request failed: error writing a body to connection
+PASS: import larger than free space refused explicitly (rc=1: santa: 507 (insufficient_storage): insufficient free space (configured disk reserve would be violated) [request req-3f05)
+PASS: staging cleaned after refused import
+tmpfs              65536 64512      1024  99% /data
+PASS: import refused when the disk reserve would be violated (rc=1: santa: 507 (insufficient_storage): insufficient free space (configured disk reserve would be violate)
+PASS: publication refused under disk exhaustion (rc=1: santa: 507 (insufficient_storage): insufficient free space (configured disk reserve would be violate)
+PASS: last valid publication unchanged
+PASS: no partial staging left in the published tree
+PASS: management still healthy
+PASS: publication succeeds after space is freed
+PASS: import succeeds after space is freed
