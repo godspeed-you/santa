@@ -17,18 +17,19 @@ esac
 target=$arch-unknown-linux-musl
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$here/Cargo.toml" | head -1)
 epoch=${SOURCE_DATE_EPOCH:-$(git -C "$here" log -1 --format=%ct 2>/dev/null || echo 0)}
+vol=${SANTA_TARGET_VOLUME:-santa-target-$arch}
 mkdir -p "$out"
 docker run --rm \
   -v "$here:/build/santa:ro" -v "santa-cargo-registry:/root/.cargo/registry" \
-  -v "santa-target-$arch:/build/target" \
+  -v "$vol:/build/target" \
   -e SOURCE_DATE_EPOCH="$epoch" -e CARGO_TARGET_DIR=/build/target -e CARGO_INCREMENTAL=0 \
   -e "RUSTFLAGS=-C target-feature=+crt-static --remap-path-prefix=/build/santa=/santa --remap-path-prefix=/root/.cargo=/cargo --remap-path-prefix=/root/.rustup=/rustup" \
   -w /build/santa "$image" sh -euc "
     rustup show active-toolchain >/dev/null 2>&1 || rustup toolchain install \$(sed -n 's/^channel = \"\(.*\)\"/\1/p' rust-toolchain.toml) --profile minimal
     rustup target add $target >/dev/null 2>&1
-    cargo --version
+    rustc --version; cargo --version
     cargo build --release --locked --target $target --bin santa
   "
-docker run --rm --platform linux/amd64 -v "santa-target-$arch:/t:ro" -v "$out:/o" busybox:musl \
+docker run --rm --platform linux/amd64 -v "$vol:/t:ro" -v "$out:/o" busybox:musl \
   sh -c "cp /t/$target/release/santa /o/santa-$version-$arch-linux-musl && chown $(id -u):$(id -g) /o/santa-$version-$arch-linux-musl"
 sha256sum "$out/santa-$version-$arch-linux-musl"
