@@ -1,3 +1,7 @@
+//! `santa` executable: management service, distribution server and CLI.
+
 fn main() {
-    println!("santa {}", env!("CARGO_PKG_VERSION"));
+    use clap::Parser;
+    let cli = santa::cli::Cli::parse();
+    std::process::exit(santa::cli::run(cli));
 }
