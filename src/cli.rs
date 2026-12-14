@@ -117,12 +117,12 @@ pub enum Cmd {
     /// Public fingerprints of signing and trusted package keys.
     Keys,
     // ---- Local-only operations ----
-    /// [local] Create the directory layout for a management configuration.
+    /// (local-only) Create the directory layout for a management configuration.
     Init {
         #[arg(long)]
         config: PathBuf,
     },
-    /// [local] Validate a configuration file.
+    /// (local-only) Validate a configuration file.
     ConfigCheck {
         #[arg(long)]
         config: PathBuf,
@@ -132,25 +132,25 @@ pub enum Cmd {
     },
     #[command(subcommand)]
     Key(KeyCmd),
-    /// [local] Verify a generic manifest and optionally an artifact (consumer side).
+    /// (local-only) Verify a generic manifest and optionally an artifact (consumer side).
     Verify(VerifyArgs),
-    /// [local] Consistent backup of a quiesced management root.
+    /// (local-only) Consistent backup of a quiesced management root.
     Backup {
         #[arg(long)]
         config: PathBuf,
         #[arg(long)]
         output: PathBuf,
     },
-    /// [local] Verify a backup directory (dry run).
+    /// (local-only) Verify a backup directory (dry run).
     BackupVerify { dir: PathBuf },
-    /// [local] Restore a backup into an empty management root.
+    /// (local-only) Restore a backup into an empty management root.
     Restore {
         #[arg(long)]
         config: PathBuf,
         #[arg(long)]
         from: PathBuf,
     },
-    /// [local] Activate a verified publication bundle on a distribution host.
+    /// (local-only) Activate a verified publication bundle on a distribution host.
     Activate {
         #[arg(long)]
         bundle: PathBuf,
@@ -163,7 +163,7 @@ pub enum Cmd {
         #[arg(long, default_value_t = 14)]
         retain_days: u32,
     },
-    /// [local] Integrity check of a stopped management root (catalog + objects).
+    /// (local-only) Integrity check of a stopped management root (catalog + objects).
     Check {
         #[arg(long)]
         config: PathBuf,
@@ -336,7 +336,7 @@ pub enum GcCmd {
 
 #[derive(Subcommand, Debug)]
 pub enum KeyCmd {
-    /// [local] Generate a repository signing key into a directory (0600).
+    /// (local-only) Generate a repository signing key into a directory (0600).
     Generate {
         #[arg(long)]
         out_dir: PathBuf,
@@ -345,9 +345,9 @@ pub enum KeyCmd {
         #[arg(long, default_value = "ed25519")]
         profile: String,
     },
-    /// [local] Show the fingerprint of a public or secret key file.
+    /// (local-only) Show the fingerprint of a public or secret key file.
     Show { file: PathBuf },
-    /// [local] Export the public certificate of a secret key file.
+    /// (local-only) Export the public certificate of a secret key file.
     Public {
         file: PathBuf,
         #[arg(long)]

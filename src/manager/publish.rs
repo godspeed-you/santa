@@ -647,6 +647,8 @@ impl Manager {
         issued_at: i64,
         key: &SigningKey,
     ) -> Result<Built> {
+        // Refuse to start a publication that would eat into the disk reserve.
+        self.reserve_check(0)?;
         let staging_root = self.published_root().join(".staging");
         let dir = staging_root.join(gname);
         fs::create_dir(&dir).map_err(|e| Error::io("create staging generation", e))?;

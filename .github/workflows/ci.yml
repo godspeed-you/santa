@@ -1,0 +1,76 @@
+# Santa CI. Mandatory gates run on every push/PR; nothing is allowed to fail.
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain (pinned by rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets --features fault-injection -- -D warnings
+      - run: cargo test --locked --features fault-injection
+      - run: RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
+      - name: Dependency policy and advisories
+        run: |
+          cargo install --locked cargo-deny@0.20.2
+          cargo deny check
+      - name: Secret scan
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.28.0 detect --source /repo --no-banner --redact
+
+  fuzz-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install nightly --profile minimal && cargo install --locked cargo-fuzz@0.13.1
+      - name: Bounded fuzz smoke (60 s per target)
+        run: |
+          cd fuzz
+          for t in deb_parse rpm_parse control_parse serve_path manifest_inventory; do
+            mkdir -p corpus/$t
+            cargo +nightly fuzz run -O $t corpus/$t -- -max_total_time=60 -seed=1 -rss_limit_mb=2048
+          done
+
+  release-build:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/build-release.sh ${{ matrix.arch }}
+      - name: Static linkage inspection
+        run: |
+          f=$(ls dist/santa-*-${{ matrix.arch }}-linux-musl)
+          file "$f"
+          ! readelf -l "$f" | grep -q INTERP
+          ! readelf -d "$f" | grep -q NEEDED
+      - run: python3 -I scripts/sbom.py ${{ matrix.arch }}-unknown-linux-musl dist/santa-*-${{ matrix.arch }}-linux-musl > dist/santa-${{ matrix.arch }}.spdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: santa-${{ matrix.arch }}
+          path: dist/
+
+  native-clients:
+    needs: release-build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: santa-x86_64, path: dist}
+      - run: chmod +x dist/santa-*
+      - name: Real APT / DNF / Zypper against the release binary
+        run: tests/clients/matrix.sh debian:12 debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 almalinux:9 almalinux:10 fedora:43 opensuse/leap:16.0
+      - run: tests/isolation.sh
+      - run: tests/diskfull.sh
+      - name: aarch64 functional smoke (qemu user-mode)
+        uses: actions/download-artifact@v4
+        with: {name: santa-aarch64, path: dist}
+      - run: chmod +x dist/santa-* && tests/aarch64-smoke.sh

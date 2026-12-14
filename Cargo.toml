@@ -68,3 +68,7 @@ all = { level = "deny", priority = -1 }
 [[test]]
 name = "manager"
 required-features = ["fault-injection"]
+
+[[test]]
+name = "crash"
+required-features = ["fault-injection"]
