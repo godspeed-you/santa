@@ -10,13 +10,14 @@ set -eu
 server=$1; shift
 here=$(cd "$(dirname "$0")/../.." && pwd)
 bin=${SANTA_BIN:-$(ls "$here"/dist/santa-*-x86_64-linux-musl | head -1)}
-platform=${SANTA_PLATFORM:-}
+platform=${SANTA_PLATFORM:-}            # server container platform (e.g. linux/arm64)
+cplatform=${SANTA_CLIENT_PLATFORM:-}    # client container platform
 work=$(mktemp -d /tmp/santa-matrix.XXXXXX)
 net=santa-mx-$$
 trap 'docker exec "$net-srv" rm -rf /exchange/pkgkeys /exchange/state /exchange/ready /exchange/repo-key.asc >/dev/null 2>&1; docker rm -f "$net-srv" >/dev/null 2>&1; for c in $(docker ps -aq --filter name=$net-cli); do docker rm -f $c >/dev/null; done; docker network rm "$net" >/dev/null 2>&1; rm -rf "$work"' EXIT
 mkdir -p "$work/exchange"; chmod 777 "$work/exchange"
 docker network create --internal "$net" >/dev/null
-echo "== server $server ($(docker image inspect --format '{{index .RepoDigests 0}}' "$server" 2>/dev/null || echo "$server")), binary sha256 $(sha256sum "$bin" | cut -c1-16)"
+echo "== server $server [${platform:-native}] ($(docker image inspect --format '{{index .RepoDigests 0}}' "$server" 2>/dev/null || echo "$server")), binary sha256 $(sha256sum "$bin" | cut -c1-16)"
 docker run -d --name "$net-srv" --network "$net" --network-alias repo ${platform:+--platform $platform} \
   -v "$bin:/usr/local/bin/santa:ro" -v "$here/tests:/santa-tests:ro" -v "$work/exchange:/exchange" "$server" sleep 7200 >/dev/null
 # Minimal server prerequisites only (users/setpriv); no Santa runtime dependencies.
@@ -29,11 +30,11 @@ srv() { docker exec "$net-srv" sh /santa-tests/clients/server-ctl.sh "$@"; }
 failed=""
 for img in "$@"; do
   name=$net-cli-$(echo "$img" | tr ':/.' '___')
-  if docker run --rm --entrypoint sh "$img" -c 'command -v apt-get' >/dev/null 2>&1; then kind=apt; url=http://repo:8080/apt/deb/stable/; else kind=rpm; url=http://repo:8080/rpm/el/stable/; fi
+  if docker run --rm ${cplatform:+--platform $cplatform} --entrypoint sh "$img" -c 'command -v apt-get' >/dev/null 2>&1; then kind=apt; url=http://repo:8080/apt/deb/stable/; else kind=rpm; url=http://repo:8080/rpm/el/stable/; fi
   if ! (
   set -e
-  echo "== client $img ($(docker image inspect --format '{{index .RepoDigests 0}}' "$img" 2>/dev/null || echo local)) kind=$kind"
-  docker run -d --name "$name" --network "$net" -e REPO_URL=$url -v "$work/exchange:/work:ro" -v "$here/tests/clients:/c:ro" "$img" sleep 3600 >/dev/null || exit 1
+  echo "== client $img [${cplatform:-native}] ($(docker image inspect --format '{{index .RepoDigests 0}}' "$img" 2>/dev/null || echo local)) kind=$kind"
+  docker run -d --name "$name" --network "$net" ${cplatform:+--platform $cplatform} -e REPO_URL=$url -v "$work/exchange:/work:ro" -v "$here/tests/clients:/c:ro" "$img" sleep 3600 >/dev/null || exit 1
   # set -e is ignored inside `if ! ( ... )`, so failures exit explicitly.
   cx() { docker exec -e REPO_URL=$url "$name" sh /c/client-$kind.sh "$@" || exit 1; }
   srv() { docker exec "$net-srv" sh /santa-tests/clients/server-ctl.sh "$@" || exit 1; }
