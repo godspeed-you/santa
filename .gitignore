@@ -25,3 +25,6 @@ rustc-ice-*.txt
 
 # Release build outputs
 /dist
+fuzz/target
+fuzz/corpus
+fuzz/artifacts

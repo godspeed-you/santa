@@ -1,0 +1,73 @@
+== server debian:13 (debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2), binary sha256 9bbddb027379749e
+[server] server OS: Debian GNU/Linux 13 (trixie) (x86_64)
+[server] repository key 636213FB74FA5171C36B187EB64C0C956168B994
+[server] PASS: import of santa-untrusted-1.0-1.noarch refused
+[server] PASS: import of santa-unsigned-1.0-1.noarch refused
+[server] ready
+== client ubuntu:24.04 (ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391) kind=apt
+client: Ubuntu 24.04.5 LTS amd64
+apt 2.8.4 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+PASS: rejected tampered package bytes: Hash Sum mismatch;
+    | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/9c859f6cba79f407b4379133737605daa59fa542ac4f6f316aa0443dba7672a3/santa-gz_1.0-1_amd64.deb  Hash Sum mismatch
+    | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG B64C0C956168B994 Santa matrix test repository key
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG B64C0C956168B994 Santa matrix test repository key
+PASS: refresh succeeded
+PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY B64C0C956168B994;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY B64C0C956168B994
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY B64C0C956168B994
+PASS: refresh succeeded
+PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+    | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 7s). Updates for this repository will not be applied.
+PASS: refresh succeeded
+PASS: installed santa-gz via superseded indexes after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: removed package absent from new indexes
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: ubuntu:24.04 passed
+== client fedora:43 (fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5) kind=rpm
+client: Fedora Linux 43 (Container Image) x86_64
+package dnf is not installed
+rpm-6.0.2-1.fc43.x86_64
+dnf5-5.2.18.0-5.fc43.x86_64
+rpm-6.0.2-1.fc43.x86_64
+PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+PASS: scriptlet ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: rpm-6-format signed package installed
+PASS: rejected tampered package bytes: checksum doesn't match;
+    | Failed to download packages
+    |  Librepo error: Cannot download packages/sha256/d0f7dbf2cb3e30f9614a0617c41d1d26a4f1b45197e8aff622144b976dcd40f3/santa-rsa-1.0-1.noarch.rpm: All mirrors were tried
+PASS: rejected tampered repomd.xml: Bad PGP signature;
+    | >>> repomd.xml GPG signature verification error: Bad PGP signature              
+    | Failed to download metadata (baseurl: "http://repo:8080/rpm/el/stable/") for repository "santa": repomd.xml GPG signature verification error: Bad PGP signature
+PASS: refresh succeeded
+PASS: rejected repository metadata signed by a key other than the configured anchor: Signing key not found;
+    | >>> repomd.xml GPG signature verification error: Signing key not found          
+    | >>> repomd.xml GPG signature verification error: Signing key not found          
+PASS: rejected package signed by an untrusted key: Signature verification failed;
+    | Transaction failed: Signature verification failed.
+    | OpenPGP check for package "santa-rsa-1.0-1.noarch" (/var/cache/libdnf5/santa-45b6b3a613794b29/packages/santa-rsa-1.0-1.noarch.rpm) from repo "santa" has failed: Import of the key didn't help, wrong key?
+PASS: refresh succeeded
+PASS: refresh succeeded
+PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: fedora:43 passed
+== server logs (tail)
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-ebe279a877a8f5b499d5ef6996c40602","role":"manage","status":200,"ts":"2026-12-14T16:26:43Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-7024e59fab1088d6895a8a8046689c27","role":"manage","status":200,"ts":"2026-12-14T16:26:44Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-98d8fe851a9ff72adb9a2a63449aa307","role":"manage","status":200,"ts":"2026-12-14T16:26:44Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/repomd.xml.asc","role":"serve","status":200,"ts":"2026-12-14T16:26:44Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-14T16:26:44Z"}

@@ -1,0 +1,52 @@
+[package]
+name = "santa-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+serde_json = "1"
+santa = { path = ".." }
+
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "deb_parse"
+path = "fuzz_targets/deb_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "rpm_parse"
+path = "fuzz_targets/rpm_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "control_parse"
+path = "fuzz_targets/control_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "serve_path"
+path = "fuzz_targets/serve_path.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "manifest_inventory"
+path = "fuzz_targets/manifest_inventory.rs"
+test = false
+doc = false
+bench = false

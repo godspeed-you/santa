@@ -1,0 +1,20 @@
+== deb_parse (60s, seed=1)
+#524288	pulse  cov: 3651 ft: 8718 corp: 779/1088Kb lim: 22996 exec/s: 11650 rss: 459Mb
+#733711	DONE   cov: 3734 ft: 8967 corp: 861/1300Kb lim: 24522 exec/s: 12028 rss: 459Mb
+Done 733711 runs in 61 second(s)
+== rpm_parse (60s, seed=1)
+#524288	pulse  cov: 3231 ft: 6682 corp: 241/1484Kb lim: 10577 exec/s: 12192 rss: 415Mb
+#735509	DONE   cov: 3300 ft: 6814 corp: 264/1636Kb lim: 12215 exec/s: 12057 rss: 417Mb
+Done 735509 runs in 61 second(s)
+== control_parse (60s, seed=1)
+#2097152	pulse  cov: 752 ft: 2775 corp: 1005/111Kb lim: 6233 exec/s: 41943 rss: 498Mb
+#2512398	DONE   cov: 760 ft: 2842 corp: 1038/117Kb lim: 8057 exec/s: 41186 rss: 507Mb
+Done 2512398 runs in 61 second(s)
+== serve_path (60s, seed=1)
+#2097152	pulse  cov: 373 ft: 1379 corp: 440/33Kb lim: 12978 exec/s: 45590 rss: 538Mb
+#2835465	DONE   cov: 375 ft: 1400 corp: 456/34Kb lim: 18274 exec/s: 46483 rss: 538Mb
+Done 2835465 runs in 61 second(s)
+== manifest_inventory (60s, seed=1)
+#262144	pulse  cov: 7017 ft: 14177 corp: 1655/561Kb lim: 1335 exec/s: 7281 rss: 468Mb
+#462764	DONE   cov: 8041 ft: 17460 corp: 2064/676Kb lim: 1335 exec/s: 7586 rss: 494Mb
+Done 462764 runs in 61 second(s)

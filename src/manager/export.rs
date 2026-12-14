@@ -236,6 +236,7 @@ pub fn activate_bundle(
     max_manifest: u64,
 ) -> Result<serde_json::Value> {
     let vfail = |m: &str| Error::verification("bundle_invalid", m.to_string());
+    super::set_publish_umask();
     let root = fsutil::canonical_dir(root, "published root")?;
     for d in [".staging", ".generations"] {
         let p = root.join(d);
@@ -380,6 +381,17 @@ pub fn activate_bundle(
         }
     }
     new_inv.files.sort_by(|a, b| a.path.cmp(&b.path));
+    // Monotonic Last-Modified for mutable entrypoints relative to the active generation.
+    let link_now = root
+        .join(&inv.format)
+        .join(&inv.repository)
+        .join(&inv.channel);
+    if let Ok(active) = fs::canonicalize(&link_now) {
+        for f in new_inv.files.iter().filter(|f| !f.immutable) {
+            super::publish::monotonic_mtime(&staging.join(&f.path), &active.join(&f.path))
+                .map_err(cleanup)?;
+        }
+    }
     fsutil::write_new(&staging.join(INVENTORY), &new_inv.to_bytes(), 0o644).map_err(cleanup)?;
     verify_tree(&staging, &new_inv, format, trust, now, true).map_err(cleanup)?;
     fsutil::sync_tree(&staging).map_err(cleanup)?;

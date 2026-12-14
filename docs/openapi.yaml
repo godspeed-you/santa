@@ -1,0 +1,487 @@
+openapi: 3.1.0
+info:
+  title: Santa management API
+  version: v1
+  summary: Management API of the Santa package repository manager.
+  description: |
+    Served by `santa manage` on a local Unix domain socket (OS permissions are
+    the authorization boundary; peer UID/GID are recorded) and, when
+    configured, on HTTPS with mutual TLS. Client certificate SHA-256
+    fingerprints map to the scopes `reader` < `publisher` < `administrator`.
+    The public distribution server (`santa serve`) never exposes this API.
+
+    All responses are UTF-8 JSON except streamed artifact uploads and export
+    downloads. Every response carries `X-Request-Id`. Errors use the `Error`
+    schema. Status codes: 400 malformed request, 403 insufficient scope or
+    unmapped identity, 404 unknown resource, 405 method not allowed (with
+    `Allow`), 409 revision/coordinate/state conflict, 413 body or artifact too
+    large, 415 wrong content type, 422 validation or verification failure,
+    429 concurrency limit (with `Retry-After`), 500 internal error, 503
+    unavailable (e.g. signing key not loaded), 507 insufficient storage.
+    TLS-level failures (no/invalid client certificate) never reach HTTP.
+  license:
+    name: Apache-2.0
+servers:
+  - url: http://localhost
+    description: Unix socket transport (e.g. /run/santa/manage.sock)
+  - url: https://{host}:{port}
+    description: Optional remote listener with mutual TLS
+    variables:
+      host: {default: repo-admin.example.org}
+      port: {default: "8443"}
+x-santa-scopes:
+  reader: all GET endpoints except /v1/audit
+  publisher: artifact import, draft, snapshot create/pin, promote, publish, rollback, export
+  administrator: repository/channel create and delete, snapshot delete, gc, audit
+paths:
+  /v1/health:
+    get:
+      summary: Management readiness
+      responses:
+        "200": {description: Ready, content: {application/json: {schema: {type: object, properties: {status: {const: ready}}}}}}
+  /v1/version:
+    get:
+      summary: Version, capabilities and caller identity
+      responses:
+        "200": {description: Version, content: {application/json: {schema: {$ref: "#/components/schemas/Version"}}}}
+  /v1/status:
+    get:
+      summary: Operational status (metadata expiry warnings, capacity)
+      responses:
+        "200": {description: Status, content: {application/json: {schema: {type: object}}}}
+  /v1/keys:
+    get:
+      summary: Public fingerprints and trust purpose only
+      responses:
+        "200": {description: Keys, content: {application/json: {schema: {$ref: "#/components/schemas/Keys"}}}}
+  /v1/audit:
+    get:
+      summary: Paginated audit history (newest first, administrator)
+      parameters: [{$ref: "#/components/parameters/limit"}, {$ref: "#/components/parameters/cursor"}]
+      responses:
+        "200": {description: Page of audit events, content: {application/json: {schema: {$ref: "#/components/schemas/Page"}}}}
+        "403": {$ref: "#/components/responses/Error"}
+  /v1/repositories:
+    get:
+      summary: List repositories
+      parameters: [{$ref: "#/components/parameters/limit"}, {$ref: "#/components/parameters/cursor"}]
+      responses:
+        "200": {description: Page of repositories, content: {application/json: {schema: {$ref: "#/components/schemas/Page"}}}}
+    post:
+      summary: Create a repository (administrator)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/CreateRepository"}}}
+      responses:
+        "201": {description: Created, content: {application/json: {schema: {$ref: "#/components/schemas/Repository"}}}}
+        "409": {$ref: "#/components/responses/Error"}
+        "422": {$ref: "#/components/responses/Error"}
+  /v1/repositories/{repo}:
+    parameters: [{$ref: "#/components/parameters/repo"}]
+    get:
+      summary: Inspect a repository
+      responses:
+        "200": {description: Repository, content: {application/json: {schema: {$ref: "#/components/schemas/Repository"}}}}
+        "404": {$ref: "#/components/responses/Error"}
+    delete:
+      summary: Delete a never-published repository without snapshots (administrator)
+      parameters:
+        - {name: confirm, in: query, required: true, description: Must equal the repository name, schema: {type: string}}
+      responses:
+        "200": {description: Deleted}
+        "409": {$ref: "#/components/responses/Error"}
+  /v1/repositories/{repo}/channels:
+    parameters: [{$ref: "#/components/parameters/repo"}]
+    get:
+      summary: List channels
+      responses:
+        "200": {description: Channels, content: {application/json: {schema: {$ref: "#/components/schemas/Page"}}}}
+    post:
+      summary: Create a channel (administrator)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, additionalProperties: false, required: [name], properties: {name: {$ref: "#/components/schemas/Name"}}}}}
+      responses:
+        "201": {description: Created, content: {application/json: {schema: {$ref: "#/components/schemas/Channel"}}}}
+  /v1/repositories/{repo}/channels/{channel}:
+    parameters: [{$ref: "#/components/parameters/repo"}, {$ref: "#/components/parameters/channel"}]
+    get:
+      summary: Draft revision, current publication and expiry
+      responses:
+        "200": {description: Channel, content: {application/json: {schema: {$ref: "#/components/schemas/Channel"}}}}
+  /v1/repositories/{repo}/channels/{channel}/draft:
+    parameters: [{$ref: "#/components/parameters/repo"}, {$ref: "#/components/parameters/channel"}]
+    get:
+      summary: Inspect the draft
+      responses:
+        "200": {description: Draft, content: {application/json: {schema: {$ref: "#/components/schemas/Draft"}}}}
+    put:
+      summary: Replace the draft (publisher; revision-checked)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/PutDraft"}}}
+      responses:
+        "200": {description: New draft, content: {application/json: {schema: {$ref: "#/components/schemas/Draft"}}}}
+        "409": {$ref: "#/components/responses/Error"}
+        "422": {$ref: "#/components/responses/Error"}
+  /v1/repositories/{repo}/channels/{channel}/promote:
+    parameters: [{$ref: "#/components/parameters/repo"}, {$ref: "#/components/parameters/channel"}]
+    post:
+      summary: Copy an immutable snapshot's membership into this channel's draft (publisher)
+      description: Does not sign or publish. Cross-repository promotion is not supported in v0.1.0.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, additionalProperties: false, required: [snapshot, expected_revision], properties: {snapshot: {type: string}, expected_revision: {type: integer}}}}}
+      responses:
+        "200": {description: New draft, content: {application/json: {schema: {$ref: "#/components/schemas/Draft"}}}}
+        "409": {$ref: "#/components/responses/Error"}
+  /v1/repositories/{repo}/channels/{channel}/publish:
+    parameters: [{$ref: "#/components/parameters/repo"}, {$ref: "#/components/parameters/channel"}]
+    post:
+      summary: Publish an explicit snapshot, or refresh the current one (publisher)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/PublishRequest"}}}
+      responses:
+        "200": {description: Committed publication (or replayed operation), content: {application/json: {schema: {$ref: "#/components/schemas/PublishResult"}}}}
+        "409": {$ref: "#/components/responses/Error"}
+        "422": {$ref: "#/components/responses/Error"}
+        "503": {$ref: "#/components/responses/Error"}
+  /v1/repositories/{repo}/channels/{channel}/rollback:
+    parameters: [{$ref: "#/components/parameters/repo"}, {$ref: "#/components/parameters/channel"}]
+    post:
+      summary: Republish a previously published snapshot as a fresh generation (publisher)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/PublishRequest"}}}
+      responses:
+        "200": {description: Committed publication, content: {application/json: {schema: {$ref: "#/components/schemas/PublishResult"}}}}
+        "422": {$ref: "#/components/responses/Error"}
+  /v1/repositories/{repo}/channels/{channel}/publications:
+    parameters: [{$ref: "#/components/parameters/repo"}, {$ref: "#/components/parameters/channel"}]
+    get:
+      summary: Publication history (newest first)
+      responses:
+        "200": {description: Publications, content: {application/json: {schema: {$ref: "#/components/schemas/Page"}}}}
+  /v1/repositories/{repo}/snapshots:
+    parameters: [{$ref: "#/components/parameters/repo"}]
+    get:
+      summary: List snapshots
+      parameters: [{$ref: "#/components/parameters/limit"}, {$ref: "#/components/parameters/cursor"}]
+      responses:
+        "200": {description: Snapshots, content: {application/json: {schema: {$ref: "#/components/schemas/Page"}}}}
+    post:
+      summary: Freeze a channel draft into an immutable snapshot (publisher)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, additionalProperties: false, required: [channel], properties: {channel: {type: string}, expected_revision: {type: [integer, "null"]}, pinned: {type: boolean, default: false}}}}}
+      responses:
+        "201": {description: Snapshot, content: {application/json: {schema: {$ref: "#/components/schemas/Snapshot"}}}}
+        "409": {$ref: "#/components/responses/Error"}
+  /v1/repositories/{repo}/snapshots/{snapshot}:
+    parameters: [{$ref: "#/components/parameters/repo"}, {$ref: "#/components/parameters/snapshot"}]
+    get:
+      summary: Inspect a snapshot and its canonical membership
+      responses:
+        "200": {description: Snapshot, content: {application/json: {schema: {$ref: "#/components/schemas/Snapshot"}}}}
+    delete:
+      summary: Remove an unpinned snapshot without publication history (administrator)
+      parameters:
+        - {name: confirm, in: query, required: true, schema: {const: "true"}}
+      responses:
+        "200": {description: Deleted}
+        "409": {$ref: "#/components/responses/Error"}
+  /v1/repositories/{repo}/snapshots/{snapshot}/pin:
+    parameters: [{$ref: "#/components/parameters/repo"}, {$ref: "#/components/parameters/snapshot"}]
+    post:
+      summary: Pin or unpin a snapshot (publisher)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, additionalProperties: false, required: [pinned], properties: {pinned: {type: boolean}}}}}
+      responses:
+        "200": {description: Snapshot, content: {application/json: {schema: {$ref: "#/components/schemas/Snapshot"}}}}
+  /v1/artifacts:
+    get:
+      summary: List artifacts
+      parameters:
+        - {$ref: "#/components/parameters/limit"}
+        - {$ref: "#/components/parameters/cursor"}
+        - {name: format, in: query, schema: {enum: [deb, rpm, generic]}}
+      responses:
+        "200": {description: Page of artifacts, content: {application/json: {schema: {$ref: "#/components/schemas/Page"}}}}
+    post:
+      summary: Streamed binary import (publisher)
+      description: |
+        The body is the raw artifact (`application/octet-stream`), streamed to
+        bounded staging while hashing. The complete file is validated (DEB
+        structure; RPM header signature by a trusted key, header digest and
+        payload digest; generic size/digest) before it can join a draft.
+        Identical bytes deduplicate (200, `created: false`).
+      parameters:
+        - {name: format, in: query, required: true, schema: {enum: [deb, rpm, generic]}}
+        - {name: display_name, in: query, schema: {type: string, maxLength: 255}}
+        - {name: expected_sha256, in: query, schema: {$ref: "#/components/schemas/Digest"}}
+        - {name: name, in: query, description: generic only, schema: {type: string}}
+        - {name: version, in: query, description: generic only, schema: {type: string}}
+        - {name: variant, in: query, description: generic only, schema: {type: string}}
+        - {name: filename, in: query, description: generic only, schema: {type: string}}
+      requestBody:
+        required: true
+        content: {application/octet-stream: {schema: {type: string, format: binary}}}
+      responses:
+        "201": {description: Imported, content: {application/json: {schema: {$ref: "#/components/schemas/Artifact"}}}}
+        "200": {description: Already present (idempotent), content: {application/json: {schema: {$ref: "#/components/schemas/Artifact"}}}}
+        "409": {$ref: "#/components/responses/Error"}
+        "413": {$ref: "#/components/responses/Error"}
+        "415": {$ref: "#/components/responses/Error"}
+        "422": {$ref: "#/components/responses/Error"}
+        "429": {$ref: "#/components/responses/Error"}
+        "507": {$ref: "#/components/responses/Error"}
+  /v1/artifacts/{sha256}:
+    parameters:
+      - {name: sha256, in: path, required: true, schema: {$ref: "#/components/schemas/Digest"}}
+    get:
+      summary: Artifact metadata and verification result
+      responses:
+        "200": {description: Artifact, content: {application/json: {schema: {$ref: "#/components/schemas/Artifact"}}}}
+        "404": {$ref: "#/components/responses/Error"}
+  /v1/operations/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      summary: Durable operation result / recovery state
+      responses:
+        "200": {description: Operation, content: {application/json: {schema: {$ref: "#/components/schemas/Operation"}}}}
+  /v1/publications/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      summary: Publication details
+      responses:
+        "200": {description: Publication, content: {application/json: {schema: {$ref: "#/components/schemas/Publication"}}}}
+  /v1/publications/{id}/export:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    post:
+      summary: Prepare a portable signed publication bundle in a server-owned location (publisher)
+      responses:
+        "201": {description: Bundle metadata, content: {application/json: {schema: {$ref: "#/components/schemas/Export"}}}}
+    get:
+      summary: Download the prepared bundle (tar), or its metadata with metadata=true (publisher)
+      parameters: [{name: metadata, in: query, schema: {type: boolean}}]
+      responses:
+        "200": {description: Bundle, content: {application/x-tar: {schema: {type: string, format: binary}}, application/json: {schema: {$ref: "#/components/schemas/Export"}}}}
+        "404": {$ref: "#/components/responses/Error"}
+  /v1/gc/plan:
+    post:
+      summary: Non-destructive GC plan (administrator)
+      responses:
+        "200": {description: Plan, content: {application/json: {schema: {$ref: "#/components/schemas/GcPlan"}}}}
+  /v1/gc/apply:
+    post:
+      summary: Apply an explicit plan after revalidation (administrator)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, additionalProperties: false, required: [plan, confirm], properties: {plan: {type: string}, confirm: {const: true}}}}}
+      responses:
+        "200": {description: Result, content: {application/json: {schema: {type: object}}}}
+        "409": {$ref: "#/components/responses/Error"}
+components:
+  parameters:
+    repo: {name: repo, in: path, required: true, schema: {$ref: "#/components/schemas/Name"}}
+    channel: {name: channel, in: path, required: true, schema: {$ref: "#/components/schemas/Name"}}
+    snapshot: {name: snapshot, in: path, required: true, schema: {type: string, pattern: "^snap-[0-9a-f]{32}$"}}
+    limit: {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 1000, default: 100}}
+    cursor: {name: cursor, in: query, description: Opaque cursor from next_cursor, schema: {type: string}}
+  responses:
+    Error:
+      description: Structured error
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+  schemas:
+    Name: {type: string, pattern: "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"}
+    Digest: {type: string, pattern: "^sha256:[0-9a-f]{64}$"}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code: {type: string, description: Stable machine-readable code}
+            message: {type: string}
+            request_id: {type: string}
+            details: {type: object, description: Optional safe details such as operation_id}
+    Page:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items: {type: array, items: {type: object}}
+        next_cursor: {type: [string, "null"]}
+    Version:
+      type: object
+      properties:
+        name: {const: santa}
+        version: {type: string}
+        api: {const: v1}
+        formats: {type: array, items: {type: string}}
+        capabilities: {type: array, items: {type: string}}
+        identity: {type: object, properties: {id: {type: string}, scope: {enum: [reader, publisher, administrator]}}}
+    Keys:
+      type: object
+      properties:
+        signing_keys: {type: array, items: {type: object, properties: {fingerprint: {type: string}, purpose: {const: repository-signing}, public_path: {type: string}}}}
+        trusted_package_keys: {type: array, items: {type: object, properties: {fingerprint: {type: string}, purpose: {const: rpm-package-trust}}}}
+    CreateRepository:
+      type: object
+      additionalProperties: false
+      required: [name, format, signing_key]
+      properties:
+        name: {$ref: "#/components/schemas/Name"}
+        format: {enum: [apt, rpm, generic]}
+        signing_key: {type: string, description: Fingerprint of a provisioned repository signing key}
+        settings: {oneOf: [{$ref: "#/components/schemas/AptSettings"}, {$ref: "#/components/schemas/RpmSettings"}, {$ref: "#/components/schemas/GenericSettings"}]}
+        trusted_keys: {type: array, description: RPM only; fingerprints from trusted_keys_dir, items: {type: string}}
+    AptSettings:
+      type: object
+      additionalProperties: false
+      required: [origin, label, suite, codename, components, architectures]
+      properties:
+        origin: {type: string}
+        label: {type: string}
+        suite: {type: string}
+        codename: {type: string}
+        components: {type: array, items: {type: string}}
+        architectures: {type: array, items: {type: string}}
+        valid_days: {type: integer, minimum: 1, maximum: 3650, default: 7}
+    RpmSettings:
+      type: object
+      additionalProperties: false
+      required: [architectures]
+      properties:
+        architectures: {type: array, items: {type: string}}
+        include_noarch: {type: boolean, default: true}
+    GenericSettings:
+      type: object
+      additionalProperties: false
+      properties:
+        valid_days: {type: integer, minimum: 1, maximum: 3650, default: 30}
+    Repository:
+      type: object
+      properties:
+        name: {type: string}
+        format: {type: string}
+        settings: {type: object}
+        signing_key: {type: string}
+        trusted_keys: {type: array, items: {type: string}}
+        public_key_path: {type: string}
+        created_at: {type: string, format: date-time}
+        channels: {type: array, items: {type: string}}
+    Channel:
+      type: object
+      properties:
+        repository: {type: string}
+        name: {type: string}
+        path: {type: string, description: Public path relative to the published root}
+        draft_revision: {type: integer}
+        draft_members: {type: integer}
+        publish_revision: {type: integer}
+        current_publication: {type: [object, "null"]}
+    Member:
+      type: object
+      additionalProperties: false
+      required: [sha256]
+      properties:
+        sha256: {$ref: "#/components/schemas/Digest"}
+        placement: {type: string, description: APT component; empty for RPM and generic}
+    PutDraft:
+      type: object
+      additionalProperties: false
+      required: [expected_revision, members]
+      properties:
+        expected_revision: {type: integer}
+        members: {type: array, items: {$ref: "#/components/schemas/Member"}}
+    Draft:
+      type: object
+      properties:
+        repository: {type: string}
+        channel: {type: string}
+        revision: {type: integer}
+        members: {type: array, items: {type: object}}
+    Snapshot:
+      type: object
+      properties:
+        id: {type: string}
+        repository: {type: string}
+        source_channel: {type: [string, "null"]}
+        content_digest: {$ref: "#/components/schemas/Digest"}
+        member_count: {type: integer}
+        pinned: {type: boolean}
+        created_at: {type: string, format: date-time}
+        members: {type: array, items: {type: object}}
+    PublishRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        snapshot: {type: [string, "null"]}
+        refresh: {type: boolean, default: false}
+        expected_publish_revision: {type: [integer, "null"]}
+        idempotency_key: {type: [string, "null"], maxLength: 128}
+    PublishResult:
+      type: object
+      properties:
+        operation: {type: object}
+        publication: {$ref: "#/components/schemas/Publication"}
+        replayed: {type: boolean}
+    Publication:
+      type: object
+      properties:
+        id: {type: string}
+        repository: {type: string}
+        channel: {type: string}
+        snapshot: {type: string}
+        revision: {type: integer}
+        kind: {enum: [publish, refresh, rollback]}
+        generation: {type: string}
+        state: {enum: [staging, committed, superseded, failed, removed]}
+        signing_key: {type: string}
+        issued_at: {type: string, format: date-time}
+        valid_until: {type: [string, "null"], format: date-time}
+        inventory_sha256: {type: [string, "null"]}
+        entrypoints: {type: object}
+        retain_until: {type: [string, "null"], format: date-time}
+        operation_id: {type: string}
+        path: {type: string}
+    Operation:
+      type: object
+      properties:
+        id: {type: string}
+        kind: {type: string}
+        state: {enum: [pending, running, succeeded, failed, interrupted]}
+        target: {type: string}
+        result: {type: [object, "null"]}
+        error: {type: [string, "null"]}
+    Artifact:
+      type: object
+      properties:
+        sha256: {$ref: "#/components/schemas/Digest"}
+        size: {type: integer}
+        format: {enum: [deb, rpm, generic]}
+        display_name: {type: string}
+        coordinate: {type: string}
+        signer: {type: [string, "null"]}
+        metadata: {type: object}
+        verification: {type: object}
+        created: {type: boolean}
+    Export:
+      type: object
+      properties:
+        publication: {type: string}
+        sha256: {$ref: "#/components/schemas/Digest"}
+        size: {type: integer}
+        created_at: {type: string, format: date-time}
+        download: {type: string}
+    GcPlan:
+      type: object
+      properties:
+        id: {type: string}
+        epoch: {type: integer}
+        items: {type: array, items: {type: object}}
+        reclaimable_bytes: {type: integer}

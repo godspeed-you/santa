@@ -452,6 +452,11 @@ async fn route(
             )
         }
         (["gc", _], _) => Ok(method_not_allowed("POST", rid)),
+        (["version" | "status" | "keys" | "audit"], _)
+        | (["artifacts", _], _)
+        | (["operations", _], _)
+        | (["publications", _], _) => Ok(method_not_allowed("GET", rid)),
+        (["repositories", _, "snapshots", _, "pin"], _) => Ok(method_not_allowed("POST", rid)),
         _ => Err(Error::not_found("not_found", "no such API resource")),
     }
 }

@@ -277,6 +277,25 @@ impl Build<'_> {
     }
 }
 
+/// Ensures `new` has an mtime (whole seconds) greater than `old`'s.
+pub(crate) fn monotonic_mtime(new: &Path, old: &Path) -> Result<()> {
+    use std::os::unix::fs::MetadataExt;
+    let Ok(om) = fs::metadata(old) else {
+        return Ok(());
+    };
+    let nm = fs::metadata(new).map_err(|e| Error::io("stat", e))?;
+    if nm.mtime() <= om.mtime() {
+        let t = std::time::UNIX_EPOCH
+            + std::time::Duration::from_secs(u64::try_from(om.mtime() + 1).unwrap_or(0));
+        let f = fs::OpenOptions::new()
+            .write(true)
+            .open(new)
+            .map_err(|e| Error::io("open", e))?;
+        f.set_modified(t).map_err(|e| Error::io("set mtime", e))?;
+    }
+    Ok(())
+}
+
 fn read_inventory(dir: &Path) -> Option<Inventory> {
     let b = fs::read(dir.join(INVENTORY)).ok()?;
     Inventory::from_bytes(&b).ok()
@@ -803,6 +822,16 @@ impl Manager {
                     b.put(f)?;
                 }
                 valid_until = Some(vu);
+            }
+        }
+        // Mutable entrypoints get a Last-Modified strictly newer than the
+        // active generation's, so second-granularity If-Modified-Since
+        // revalidation can never mistake a new generation for the old one.
+        if let Some((adir, _)) = active {
+            for (path, immutable) in &b.written {
+                if !*immutable {
+                    monotonic_mtime(&dir.join(path), &adir.join(path))?;
+                }
             }
         }
         // Carry over immutable paths still referenced by retained generations.

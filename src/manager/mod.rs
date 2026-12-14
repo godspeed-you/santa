@@ -104,6 +104,13 @@ pub fn acquire_root_lock(private_root: &Path) -> Result<fs::File> {
     Ok(f)
 }
 
+/// Published files must be readable by the separate serving identity, so the
+/// management process uses umask 022. Every private path (catalog, objects,
+/// staging, exports, keys) is created with an explicit restrictive mode.
+pub fn set_publish_umask() {
+    rustix::process::umask(rustix::fs::Mode::from_raw_mode(0o022));
+}
+
 /// Creates the private and published directory layout if missing, with
 /// restrictive modes. Existing directories are validated, not modified.
 pub fn init_layout(cfg: &ManageConfig) -> Result<()> {
@@ -225,6 +232,7 @@ impl Manager {
     /// opens and migrates the catalog, loads keys and reconciles state.
     pub fn open(cfg: ManageConfig) -> Result<Arc<Self>> {
         cfg.validate()?;
+        set_publish_umask();
         let (private, published) = validate_layout(&cfg)?;
         let lock = acquire_root_lock(&private)?;
         let mut db = catalog::open(&private.join("catalog.sqlite3"))?;

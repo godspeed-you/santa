@@ -1134,3 +1134,23 @@ fn backup_restore_roundtrip() {
     fs::write(&o, b).unwrap();
     assert!(santa::backup::verify(&bdir).is_err());
 }
+
+#[test]
+fn mutable_entrypoints_get_monotonic_mtime() {
+    use std::os::unix::fs::MetadataExt;
+    let e = env();
+    let m = e.open();
+    apt_repo(&m, &e);
+    let s = snapshot(&m, "deb", "stable");
+    let ir = e.published().join("apt/deb/stable/dists/stable/InRelease");
+    let mut last = 0i64;
+    for _ in 0..3 {
+        publish(&m, "deb", "stable", &s);
+        let t = fs::metadata(&ir).unwrap().mtime();
+        assert!(
+            t > last,
+            "Last-Modified must strictly increase across generations"
+        );
+        last = t;
+    }
+}
