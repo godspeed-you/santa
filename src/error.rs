@@ -38,6 +38,8 @@ pub struct Error {
     pub kind: Kind,
     pub code: &'static str,
     pub message: String,
+    /// Optional safe structured details (e.g. an operation ID).
+    pub details: Option<serde_json::Value>,
 }
 
 pub type Result<T, E = Error> = std::result::Result<T, E>;
@@ -48,7 +50,12 @@ impl Error {
             kind,
             code,
             message: message.into(),
+            details: None,
         }
+    }
+    pub fn with_details(mut self, d: serde_json::Value) -> Self {
+        self.details = Some(d);
+        self
     }
     pub fn invalid(code: &'static str, message: impl Into<String>) -> Self {
         Self::new(Kind::Invalid, code, message)
