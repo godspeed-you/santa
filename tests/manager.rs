@@ -1199,3 +1199,60 @@ fn signing_key_rotation_applies_to_next_publication() {
     m.export_prepare(&admin(), p1["publication"]["id"].as_str().unwrap())
         .unwrap();
 }
+
+#[test]
+fn export_excludes_retained_files_of_older_generations() {
+    let e = env();
+    let m = e.open();
+    apt_repo(&m, &e);
+    let h10 = import_fixture(&m, "deb/santa-hello_1.0-1_amd64.deb");
+    let h11 = import_fixture(&m, "deb/santa-hello_1.1-1_amd64.deb");
+    set_draft(&m, "deb", "stable", vec![(&h10, "main")]);
+    let s1 = snapshot(&m, "deb", "stable");
+    publish(&m, "deb", "stable", &s1);
+    set_draft(&m, "deb", "stable", vec![(&h11, "main")]);
+    let s2 = snapshot(&m, "deb", "stable");
+    let p2 = publish(&m, "deb", "stable", &s2);
+    let gname = p2["publication"]["generation"].as_str().unwrap();
+    let inv: serde_json::Value = serde_json::from_slice(
+        &fs::read(
+            e.published()
+                .join(".generations/apt/deb/stable")
+                .join(gname)
+                .join(".santa-inventory.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let retained: Vec<_> = inv["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| f["retained"] == true)
+        .collect();
+    assert!(
+        retained
+            .iter()
+            .any(|f| f["path"].as_str().unwrap().contains("santa-hello_1.0-1")),
+        "old payload carried for superseded metadata"
+    );
+    let pid = p2["publication"]["id"].as_str().unwrap();
+    m.export_prepare(&admin(), pid).unwrap();
+    let (bundle, _) = m.export_file(pid).unwrap();
+    let mut ar = tar::Archive::new(fs::File::open(&bundle).unwrap());
+    let names: Vec<String> = ar
+        .entries()
+        .unwrap()
+        .map(|x| x.unwrap().path().unwrap().to_string_lossy().to_string())
+        .collect();
+    assert!(names.iter().any(|n| n.contains("santa-hello_1.1-1")));
+    assert!(
+        !names.iter().any(|n| n.contains("santa-hello_1.0-1")),
+        "export must not contain files that are not part of the publication"
+    );
+    // The bundle still activates and verifies on its own.
+    let mut trust = TrustSet::new();
+    trust.add_certs(e.key_public.as_bytes()).unwrap();
+    let recv = tempfile::tempdir().unwrap();
+    santa::manager::export::activate_bundle(&bundle, recv.path(), &trust, 14, 1 << 26).unwrap();
+}

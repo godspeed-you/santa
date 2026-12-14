@@ -72,9 +72,14 @@ impl Manager {
             super::repos::load_repo(&db, &repo_name)?
         };
         let gdir = super::publish::generation_dir(self.published_root(), &repo, &channel, &gname);
-        let inv_bytes =
-            fs::read(gdir.join(INVENTORY)).map_err(|e| Error::io("read inventory", e))?;
-        let inv = Inventory::from_bytes(&inv_bytes)?;
+        let gen_inv = Inventory::from_bytes(
+            &fs::read(gdir.join(INVENTORY)).map_err(|e| Error::io("read inventory", e))?,
+        )?;
+        // The bundle holds only this publication's own files; paths carried
+        // over for older (superseded) metadata are not part of it.
+        let mut inv = gen_inv;
+        inv.files.retain(|f| !f.retained);
+        let inv_bytes = inv.to_bytes();
         let key = self.signing_key(&signing_key)?;
         let sig = key.sign_detached(&inv_bytes)?;
         let prefix = format!("{}/{}/{}", repo.format.as_str(), repo.name, channel);
@@ -374,7 +379,9 @@ pub fn activate_bundle(
                     .unwrap_or(false)
                     && fsutil::link_or_copy(&src, &staging.join(&f.path)).is_ok()
                 {
-                    new_inv.files.push(f.clone());
+                    let mut c = f.clone();
+                    c.retained = true;
+                    new_inv.files.push(c);
                     carried += 1;
                 }
             }

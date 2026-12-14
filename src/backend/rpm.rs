@@ -160,6 +160,11 @@ impl<'a> Header<'a> {
         }
         let store = &blob[idx_end..];
         let mut entries = Vec::with_capacity(nindex);
+        // Work budget: entries may legally overlap, but the total bytes
+        // spanned must stay proportional to the header size (CPU bound
+        // against many entries pointing at one large region).
+        let budget = store.len().saturating_mul(4).saturating_add(1 << 20);
+        let mut spanned: usize = 0;
         for i in 0..nindex {
             let o = 16 + i * 16;
             let e = Entry {
@@ -168,7 +173,10 @@ impl<'a> Header<'a> {
                 offset: be32(blob, o + 8),
                 count: be32(blob, o + 12),
             };
-            validate_entry(&e, store)?;
+            spanned = spanned.saturating_add(validate_entry(&e, store)?);
+            if spanned > budget {
+                return Err(bad("RPM header entries overlap excessively"));
+            }
             entries.push(e);
         }
         let mut tags: Vec<u32> = entries.iter().map(|e| e.tag).collect();
@@ -287,16 +295,17 @@ impl<'a> Header<'a> {
     }
 }
 
-fn validate_entry(e: &Entry, store: &[u8]) -> Result<()> {
+/// Validates bounds/alignment/termination; returns the number of store bytes spanned.
+fn validate_entry(e: &Entry, store: &[u8]) -> Result<usize> {
     let off = e.offset as usize;
     let count = e.count as usize;
     if e.ty == 0 {
-        return Ok(());
+        return Ok(0);
     }
     if count == 0 || off > store.len() {
         return Err(bad("header entry out of bounds"));
     }
-    let fixed = |size: usize, align: usize| -> Result<()> {
+    let fixed = |size: usize, align: usize| -> Result<usize> {
         if !off.is_multiple_of(align) {
             return Err(bad("misaligned header entry"));
         }
@@ -309,7 +318,7 @@ fn validate_entry(e: &Entry, store: &[u8]) -> Result<()> {
         if end > store.len() {
             return Err(bad("header entry out of bounds"));
         }
-        Ok(())
+        Ok(len)
     };
     match e.ty {
         T_CHAR | T_INT8 | T_BIN => fixed(1, 1),
@@ -334,7 +343,7 @@ fn validate_entry(e: &Entry, store: &[u8]) -> Result<()> {
                     .ok_or_else(|| bad("unterminated string"))?;
                 pos = pos + nul + 1;
             }
-            Ok(())
+            Ok(pos - off)
         }
         _ => Err(bad("unknown header entry type")),
     }
@@ -855,6 +864,20 @@ mod tests {
         let mut long = ok.clone();
         long.push(0);
         assert!(Header::parse(&long).is_err());
+    }
+
+    #[test]
+    fn overlapping_entries_bounded() {
+        // 4096 STRING_ARRAY entries all spanning the same 64 KiB region.
+        let mut store = vec![b'a'; 65536];
+        store.push(0);
+        let entries: Vec<(u32, u32, u32, u32)> = (0..4096)
+            .map(|i| (2000 + i, T_STRING_ARRAY, 0, 1))
+            .collect();
+        assert!(Header::parse(&blob(&entries, &store)).is_err());
+        let few: Vec<(u32, u32, u32, u32)> =
+            (0..4).map(|i| (2000 + i, T_STRING_ARRAY, 0, 1)).collect();
+        assert!(Header::parse(&blob(&few, &store)).is_ok());
     }
 
     #[test]

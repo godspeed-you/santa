@@ -76,6 +76,11 @@ pub struct InventoryFile {
     pub size: u64,
     pub sha256: String,
     pub immutable: bool,
+    /// Carried over from an older retained generation (still referenced by
+    /// superseded metadata); not part of this publication's own content and
+    /// therefore not exported.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub retained: bool,
 }
 
 /// Versioned integrity inventory of one generation (also the export inventory).
@@ -837,6 +842,7 @@ impl Manager {
             }
         }
         // Carry over immutable paths still referenced by retained generations.
+        let mut carried: BTreeSet<String> = BTreeSet::new();
         for (gdir, inv) in &retained {
             for f in inv.files.iter().filter(|f| f.immutable) {
                 if b.written.contains_key(&f.path) {
@@ -849,6 +855,7 @@ impl Manager {
                 {
                     fsutil::link_or_copy(&src, &dir.join(&f.path))?;
                     b.written.insert(f.path.clone(), true);
+                    carried.insert(f.path.clone());
                 }
             }
         }
@@ -861,6 +868,7 @@ impl Manager {
                 size: n,
                 sha256: d.hex(),
                 immutable: *immutable,
+                retained: carried.contains(path),
             });
         }
         let inventory = Inventory {
