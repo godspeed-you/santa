@@ -1,0 +1,30 @@
+== client ubuntu:24.04 (repo key F4058AB14FBFD3C6A1F5207E7409E7E034B7B4E5)
+client: Ubuntu 24.04.5 LTS
+apt 2.8.4 (amd64)
+Get:2 http://repo stable/main amd64 Packages [1007 B]
+Fetched 1975 B in 0s (24.0 kB/s)
+Reading package lists...
+PASS: installed newest santa-hello 1.1-1 with dependency santa-common
+PASS: dependency santa-common (Architecture: all) installed
+PASS: client-side maintainer script ran on client
+PASS: explicit older version selected
+PASS: upgrade to 1.1-1
+PASS: zstd/gzip/uncompressed packages and Pre-Depends install
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+verification: default
+PASS: rejected tampered package bytes: Hash Sum mismatch;
+    | Err:1 http://repo stable/main amd64 santa-zst amd64 1.0-1
+    | E: Failed to fetch http://repo/pool/sha256/f50abbffcba626dbbd9c942adfbf91a9597bc8f4959db39b5f8a2c45ee5f5d50/santa-zst_1.0-1_amd64.deb  Hash Sum mismatch
+    | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
+    | Err:1 http://repo stable InRelease
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo stable InRelease: The following signatures were invalid: BADSIG 7409E7E034B7B4E5 Santa feasibility test key
+    | W: Failed to fetch http://repo/dists/stable/InRelease  The following signatures were invalid: BADSIG 7409E7E034B7B4E5 Santa feasibility test key
+    | W: Some index files failed to download. They have been ignored, or old ones used instead.
+PASS: rejected metadata signed by untrusted key: NO_PUBKEY 39909DF915B40D95;
+    | Err:1 http://repo stable InRelease
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 39909DF915B40D95
+    | W: Failed to fetch http://repo/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 39909DF915B40D95
+    | W: Some index files failed to download. They have been ignored, or old ones used instead.
+PASS: rejected expired metadata (Valid-Until in the past): expired;
+    | E: Release file for http://repo/dists/stable/InRelease is expired (invalid since 3d 0h 0min 0s). Updates for this repository will not be applied.

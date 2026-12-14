@@ -1,0 +1,61 @@
+[package]
+name = "santa"
+version = "0.1.0-rc.1"
+edition = "2024"
+rust-version = "1.94"
+license = "Apache-2.0"
+description = "Minimal universal package repository manager: APT, RPM-MD and generic artifacts from one self-contained binary"
+readme = "README.md"
+publish = false
+
+[[bin]]
+name = "santa"
+path = "src/main.rs"
+
+[lib]
+name = "santa"
+path = "src/lib.rs"
+
+[dependencies]
+pgp = { version = "=0.22.1", default-features = false }
+rand = "0.8.6"
+sha2 = "0.10.9"
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+lzma-rs = "0.3.0"
+ruzstd = "0.8"
+tar = { version = "0.4.44", default-features = false }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = { version = "0.9", default-features = false, features = ["parse", "serde", "std"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "fs", "time", "sync", "signal", "macros"] }
+hyper = { version = "1", features = ["http1", "server", "client"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rustls-pki-types = "1"
+clap = { version = "4.5", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+rustix = { version = "1", features = ["fs", "process", "net"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+smallvec = "1"
+base64 = "0.22"
+
+[dev-dependencies]
+tempfile = "3"
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+debug = false
+incremental = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }

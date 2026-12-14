@@ -1,0 +1,33 @@
+== client almalinux:10 (repo key AEDD354E0E99429C10409DA93032B8098E19658A)
+client: AlmaLinux 10.3 (Mauve Lion)
+dnf-4.20.0-28.el10.alma.1.noarch
+rpm-4.19.1.1-29.el10_3.alma.1.x86_64
+santa                                           216 kB/s | 1.6 kB     00:00    
+Metadata cache created.
+PASS: installed newest santa-hello 1.1-1 (rich + file dependency on santa-common)
+PASS: noarch dependency installed
+PASS: scriptlet ran on client
+PASS: explicit older version selected
+PASS: upgrade to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: RSA-signed and rpm6-signed packages installed
+gpg-pubkey-c2a1e572-668fe8ef AlmaLinux OS 10 <packager@almalinux.org> public key
+gpg-pubkey-8e19658a-6b20084a Santa feasibility test key public key
+gpg-pubkey-ea2a5274-6b20068d Santa Fixture Trusted Ed25519 <trusted-ed25519@example.invalid> public key
+gpg-pubkey-12e73144-6b2006ab Santa Fixture Trusted rpm6 <trusted-rpm6@example.invalid> public key
+gpg-pubkey-451ae02c-6b20068d Santa Fixture Trusted RSA <trusted-rsa@example.invalid> public key
+PASS: rejected tampered-metadata: GPG signature verification error;
+    | santa                                           423 kB/s | 433  B     00:00    
+    | santa                                           1.3 MB/s | 1.3 kB     00:00    
+    | santa                                            73 kB/s | 228  B     00:00    
+    | Error: Failed to download metadata for repo 'santa': repomd.xml GPG signature verification error: Bad PGP signature
+PASS: rejected tampered-package: Downloading successful, but checksum doesn't match;
+    | The downloaded packages were saved in cache until the next successful transaction.
+    | You can remove cached packages by executing 'dnf clean packages'.
+    | Error: Error downloading packages:
+    |   santa-rsa-1.0-1.noarch: Cannot download, all mirrors were already tried without success
+PASS: rejected wrong-key: GPG signature verification error;
+    | santa                                           423 kB/s | 433  B     00:00    
+    | santa                                           1.3 MB/s | 1.3 kB     00:00    
+    | santa                                            78 kB/s | 228  B     00:00    
+    | Error: Failed to download metadata for repo 'santa': repomd.xml GPG signature verification error: Signing key not found

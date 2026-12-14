@@ -1,0 +1,35 @@
+== client fedora:43 (repo key EDA78DBB0B532C44AFBB5B87E0C7D9C7E855C6FB)
+client: Fedora Linux 43 (Container Image)
+package dnf is not installed
+rpm-6.0.2-1.fc43.x86_64
+dnf5-5.2.18.0-5.fc43.x86_64
+rpm-6.0.2-1.fc43.x86_64
+Repositories loaded.
+Metadata cache created.
+PASS: installed newest santa-hello 1.1-1 (rich + file dependency on santa-common)
+PASS: noarch dependency installed
+PASS: scriptlet ran on client
+PASS: explicit older version selected
+PASS: upgrade to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: RSA-signed and rpm6-signed packages installed
+gpg-pubkey-c6e7f081cf80e13146676e88829b606631645531-66b6dccf Fedora (43) <fedora-43-primary@fedoraproject.org> public key
+gpg-pubkey-eda78dbb0b532c44afbb5b87e0c7d9c7e855c6fb-6b200833 Santa feasibility test key public key
+gpg-pubkey-548bdd4ded267b5442f54c41d95d045eea2a5274-6b20068d Santa Fixture Trusted Ed25519 <trusted-ed25519@example.invalid> public key
+gpg-pubkey-24ef8bae7b3e5e78167b3138209f268912e73144-6b2006ab Santa Fixture Trusted rpm6 <trusted-rpm6@example.invalid> public key
+gpg-pubkey-30b30aabde2022fcdc2d8271f0dbf843451ae02c-6b20068d Santa Fixture Trusted RSA <trusted-rsa@example.invalid> public key
+PASS: rejected tampered-metadata: GPG signature verification error;
+    | Updating and loading repositories:
+    |  santa                                  100% | 575.8 KiB/s |   1.7 KiB |  00m00s
+    | >>> repomd.xml GPG signature verification error: Bad PGP signature              
+    | Failed to download metadata (baseurl: "http://repo/") for repository "santa": repomd.xml GPG signature verification error: Bad PGP signature
+PASS: rejected tampered-package: Downloading successful, but checksum doesn't match;
+    | --------------------------------------------------------------------------------
+    | [1/1] Total                             100% | 890.1 KiB/s |   7.1 KiB |  00m00s
+    | Failed to download packages
+    |  Librepo error: Cannot download packages/sha256/d0f7dbf2cb3e30f9614a0617c41d1d26a4f1b45197e8aff622144b976dcd40f3/santa-rsa-1.0-1.noarch.rpm: All mirrors were tried
+PASS: rejected wrong-key: GPG signature verification error;
+    | >>> repomd.xml GPG signature verification error: Signing key not found          
+    |  santa                                  100% | 575.8 KiB/s |   1.7 KiB |  00m00s
+    | >>> repomd.xml GPG signature verification error: Signing key not found          
+    | Failed to download metadata (baseurl: "http://repo/") for repository "santa": repomd.xml GPG signature verification error: Signing key not found

@@ -1,0 +1,38 @@
+== client opensuse/leap:16.0 (repo key B7E77AC08AD5D5D382C72ABD8A8EC0C57D38152F)
+client: openSUSE Leap 16.0
+zypper-1.14.102-160000.1.1.x86_64
+rpm-4.20.1-160000.4.1.x86_64
+Building repository 'santa' cache [....done]
+All repositories have been refreshed.
+PASS: installed newest santa-hello 1.1-1 (rich + file dependency on santa-common)
+PASS: noarch dependency installed
+PASS: scriptlet ran on client
+PASS: explicit older version selected
+PASS: upgrade to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: RSA-signed and rpm6-signed packages installed
+gpg-pubkey-29b700a4-6a17fa38 openSUSE Project Signing Key <opensuse@opensuse.org> public key
+gpg-pubkey-7d38152f-6b20083a Santa feasibility test key public key
+gpg-pubkey-3fa1d6ce-67c856ee SUSE Package Signing Key <build@suse.de> public key
+gpg-pubkey-451ae02c-6b20068d Santa Fixture Trusted RSA <trusted-rsa@example.invalid> public key
+gpg-pubkey-09d9ea69-68595a8c SUSE 16 Package Signing Key <build-suse16@suse.de> public key
+gpg-pubkey-25db7ae0-645bae34 openSUSE:Backports OBS Project <openSUSE:Backports@build.opensuse.org> public key
+gpg-pubkey-287a0027-682477e3 openSUSE Backports for SUSE Linux 16 <sle-backports-202500514@opensuse.org> public key
+gpg-pubkey-ea2a5274-6b20068d Santa Fixture Trusted Ed25519 <trusted-ed25519@example.invalid> public key
+gpg-pubkey-12e73144-6b2006ab Santa Fixture Trusted rpm6 <trusted-rpm6@example.invalid> public key
+gpg-pubkey-39db7c82-66c5d91a SuSE Package Signing Key <build@suse.de> public key
+PASS: rejected tampered-metadata: Signature verification failed for file 'repomd;Signature verification failed for repomd;
+    |  - Signature verification failed for repomd.xml
+    | Please check if the URIs defined for this repository are pointing to a valid repository.
+    | Skipping repository 'santa' because of the above error.
+    | Could not refresh the repositories because of errors.
+PASS: rejected tampered-package: Signature verification failed [2-Signature does not verify];
+    | Abort, retry, ignore? [a/r/i] (a): a
+    | Problem occurred during or after installation or removal of packages:
+    | Installation has been aborted as directed.
+    | Please see the above error message for a hint.
+PASS: rejected wrong-key: Signature verification failed for repomd;
+    |  - Signature verification failed for repomd.xml
+    | Please check if the URIs defined for this repository are pointing to a valid repository.
+    | Skipping repository 'santa' because of the above error.
+    | Could not refresh the repositories because of errors.
