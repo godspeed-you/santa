@@ -16,8 +16,15 @@ case $1 in
     printf "\\$(printf %03o $(( (b + 1) % 256 )))" | dd of="$f" bs=1 seek=$off conv=notrunc 2>/dev/null
     cmp -s "$f" /tmp/orig && { echo "tamper failed"; exit 1; } || true ;;
   restore-pkg) f=$(ls $P/$2); cat /tmp/orig > "$f" ;;
-  tamper-meta) f=$P/$2; cp "$f" /tmp/orig-meta; sed -i "$3" "$f" ;;
-  restore-meta) cat /tmp/orig-meta > $P/$2 ;;
+  # The tampered file must be *newer* than the original (as a replaced file
+  # would be): mutable files of rapidly published generations can carry
+  # mtimes ahead of the clock, and a tampered copy with an older mtime is
+  # answered 304 — the client then keeps its verified copy and never sees
+  # the tampered bytes, so the negative test would prove nothing.
+  tamper-meta) f=$P/$2; cp "$f" /tmp/orig-meta; t=$(stat -c %Y "$f"); echo "$t" > /tmp/orig-meta.mtime
+    sed -i "$3" "$f"; n=$(date +%s); [ "$n" -gt "$t" ] || n=$((t + 1)); touch -d "@$n" "$f" ;;
+  restore-meta) f=$P/$2; cat /tmp/orig-meta > "$f"; t=$(cat /tmp/orig-meta.mtime); n=$(date +%s)
+    [ "$n" -gt "$((t + 1))" ] || n=$((t + 2)); touch -d "@$n" "$f" ;;
   stop-manage) kill "$(cat /run/santa-manage.pid)"; sleep 1; ! kill -0 "$(cat /run/santa-manage.pid)" 2>/dev/null ;;
   *) echo "unknown action $1"; exit 2 ;;
 esac

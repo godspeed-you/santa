@@ -70,6 +70,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 | O-12 | Catalog schema incompatibility between pre-releases | **ACCEPTED 2026-12-15:** catalogs of rc.1/rc.2 are migrated to schema v2 automatically (pre-migration backup kept); older binaries refuse v2; downgrade only by restoring the backup. Stated in the release notes. |
 | O-13 | RP-01 (LOW, CLI): `santa artifact show sha256:<hex>` answers 404 | **DECIDED 2026-12-15:** no production-code change in v0.1.0; documented workaround (bare 64-hex digest) as known issue; fix planned for v0.1.1. |
 | O-14 | RP-02 (production defect found by hosted CI on 2026-12-15): intermittent 404 from `openat2` EAGAIN | FIXED in `0.1.0-rc.4` (`src/serve.rs` `open_beneath`: bounded retry, containment unchanged). Material production-code change after the reviewed rc.3 → **targeted independent re-verification required** before the final release (task instruction); G19 approval covers rc.3 only until then. |
+| O-15 | RP-03 (LOW, pre-existing since D-11): after more than one publication per second, mutable files carry mtimes ahead of the clock and `santa serve` sends a `Last-Modified` later than `Date` (RFC 9110 MUST NOT). No security impact (clients verify signatures; a 304 only keeps the client's verified copy) and no observed client failure; surfaced as a false negative of the tamper test harness (hosted CI run 49631544237, fixed in the harness) | **OPEN — owner decision:** fix in v0.1.0 (production change, targeted re-verification) or document and fix in v0.1.1 |
 
 ## Risks
 
