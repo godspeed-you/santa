@@ -159,7 +159,7 @@ fn open_contained(st: &ServeState, rel: &str) -> std::io::Result<std::fs::File> 
         // dot component other than the leading `.generations` (e.g. an
         // in-tree link into `.staging`). Fails closed if it cannot be read.
         use std::os::fd::AsRawFd;
-        let resolved = std::fs::read_link(format!("/proc/self/fd/{}", f.as_raw_fd()))?;
+        let resolved = std::fs::read_link(format!("{PROC_FD}/{}", f.as_raw_fd()))?;
         let rest = resolved
             .strip_prefix(&st.root_path)
             .map_err(|_| std::io::Error::from(std::io::ErrorKind::PermissionDenied))?;
@@ -169,6 +169,35 @@ fn open_contained(st: &ServeState, rel: &str) -> std::io::Result<std::fs::File> 
         Ok(f)
     } else {
         open_canonical(&st.root_path, rel)
+    }
+}
+
+/// Where the kernel exposes the resolved path of open descriptors. Linux
+/// runtime requirement in `openat2` mode (review N-03).
+const PROC_FD: &str = "/proc/self/fd";
+
+/// Startup check for the `openat2` containment mode: the resolved path of
+/// the root descriptor must be readable through `proc_fd` and equal the
+/// configured root. Without it every request would fail closed (404), so
+/// `santa serve` refuses to start instead of serving nothing silently.
+fn check_fd_resolution(root: &OwnedFd, root_path: &Path, proc_fd: &str) -> Result<()> {
+    use std::os::fd::AsRawFd;
+    match std::fs::read_link(format!("{proc_fd}/{}", root.as_raw_fd())) {
+        Ok(p) if p == root_path => Ok(()),
+        Ok(p) => Err(Error::invalid(
+            "containment_unverifiable",
+            format!(
+                "{proc_fd} resolves the published root to {} instead of {}",
+                p.display(),
+                root_path.display()
+            ),
+        )),
+        Err(e) => Err(Error::invalid(
+            "containment_unverifiable",
+            format!(
+                "{proc_fd} is required to verify served paths in openat2 mode and is not readable ({e}); provide /proc (procfs) to santa serve"
+            ),
+        )),
     }
 }
 
@@ -396,18 +425,28 @@ fn refuse(s: &tokio::net::TcpStream) {
 }
 
 fn registry(l: &crate::limits::Limits) -> Arc<crate::conn::Registry> {
-    crate::conn::Registry::new(
+    crate::conn::Registry::with_queue(
         l.max_connections as usize,
         l.max_connections_per_ip as usize,
         Duration::from_secs(l.idle_timeout_secs),
         Duration::from_secs(l.evict_idle_secs),
+        l.max_pending_connections as usize,
     )
+}
+
+/// Back-off after a failed `accept` (e.g. EMFILE), so that descriptor
+/// exhaustion does not turn the accept loop into a busy loop.
+pub(crate) async fn accept_backoff() {
+    tokio::time::sleep(Duration::from_millis(50)).await;
 }
 
 pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
     let root = check_root(&cfg)?;
     let fd = open_root(&root)?;
     let beneath = openat2_supported(&fd);
+    if beneath {
+        check_fd_resolution(&fd, &root, PROC_FD)?;
+    }
     if !beneath {
         crate::log::warn(
             "serve",
@@ -462,17 +501,35 @@ pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
         tasks.push(tokio::spawn(async move {
             loop {
                 let Ok((s, peer)) = l.accept().await else {
+                    accept_backoff().await;
                     continue;
                 };
-                let wait = Duration::from_secs(limits.header_timeout_secs);
-                let crate::conn::Admit::Ok(ticket) = conns.admit(Some(peer.ip()), wait).await
-                else {
-                    refuse(&s);
-                    continue;
+                // Admission never waits here (review N-02): admitted now,
+                // refused now, or resolved by a bounded waiter task.
+                let pending = match conns.try_admit(Some(peer.ip())) {
+                    crate::conn::TryAdmit::Ready(t) => Ok(t),
+                    crate::conn::TryAdmit::Wait(w) => Err(w),
+                    crate::conn::TryAdmit::Refused => {
+                        refuse(&s);
+                        continue;
+                    }
                 };
                 let _ = s.set_nodelay(true);
                 let (st, limits, conns) = (st.clone(), limits.clone(), conns.clone());
                 tokio::spawn(async move {
+                    let ticket = match pending {
+                        Ok(t) => t,
+                        Err(w) => match w
+                            .wait(Duration::from_secs(limits.admission_wait_secs))
+                            .await
+                        {
+                            Some(t) => t,
+                            None => {
+                                refuse(&s);
+                                return;
+                            }
+                        },
+                    };
                     let io = conns.guard(s, &ticket);
                     serve_conn(st, io, &limits).await;
                     drop(ticket);
@@ -485,17 +542,32 @@ pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
         tasks.push(tokio::spawn(async move {
             loop {
                 let Ok((s, peer)) = l.accept().await else {
+                    accept_backoff().await;
                     continue;
                 };
-                let wait = Duration::from_secs(limits.header_timeout_secs);
-                let crate::conn::Admit::Ok(ticket) = conns.admit(Some(peer.ip()), wait).await
-                else {
-                    drop(s);
-                    continue;
+                let pending = match conns.try_admit(Some(peer.ip())) {
+                    crate::conn::TryAdmit::Ready(t) => Ok(t),
+                    crate::conn::TryAdmit::Wait(w) => Err(w),
+                    crate::conn::TryAdmit::Refused => {
+                        drop(s);
+                        continue;
+                    }
                 };
                 let (st, limits, acc, conns) =
                     (st.clone(), limits.clone(), acc.clone(), conns.clone());
                 tokio::spawn(async move {
+                    let ticket = match pending {
+                        Ok(t) => t,
+                        Err(w) => {
+                            match w
+                                .wait(Duration::from_secs(limits.admission_wait_secs))
+                                .await
+                            {
+                                Some(t) => t,
+                                None => return,
+                            }
+                        }
+                    };
                     let io = conns.guard(s, &ticket);
                     if let Ok(Ok(t)) = tokio::time::timeout(
                         Duration::from_secs(limits.header_timeout_secs),
@@ -549,6 +621,19 @@ mod tests {
         ] {
             assert!(safe_path(bad).is_none(), "{bad}");
         }
+    }
+
+    #[test]
+    fn fd_resolution_is_required_in_openat2_mode() {
+        let d = tempfile::tempdir().unwrap();
+        let root = std::fs::canonicalize(d.path()).unwrap();
+        let fd = open_root(&root).unwrap();
+        check_fd_resolution(&fd, &root, PROC_FD).unwrap();
+        let e = check_fd_resolution(&fd, &root, "/nonexistent-proc/self/fd").unwrap_err();
+        assert_eq!(e.code, "containment_unverifiable");
+        let other = tempfile::tempdir().unwrap();
+        let e = check_fd_resolution(&fd, other.path(), PROC_FD).unwrap_err();
+        assert_eq!(e.code, "containment_unverifiable");
     }
 
     #[test]

@@ -56,6 +56,14 @@ pub struct Limits {
     pub evict_idle_secs: u64,
     /// Deadline for receiving a complete JSON request body (default 30).
     pub body_timeout_secs: u64,
+    /// Connections that may wait for a slot when all `max_connections` are
+    /// busy (default 64; 0 = refuse immediately). Waiting connections count
+    /// against `max_connections_per_ip`.
+    pub max_pending_connections: u32,
+    /// How long one waiting connection waits for a slot before it is
+    /// refused with 503 (default 10 s). Waiting is per connection and never
+    /// delays the acceptance of other connections.
+    pub admission_wait_secs: u64,
 }
 
 impl Default for Limits {
@@ -81,6 +89,8 @@ impl Default for Limits {
             max_connections_per_ip: 32,
             evict_idle_secs: 5,
             body_timeout_secs: 30,
+            max_pending_connections: 64,
+            admission_wait_secs: 10,
         }
     }
 }
@@ -107,6 +117,7 @@ impl Limits {
             || self.request_timeout_secs == 0
             || self.evict_idle_secs == 0
             || self.body_timeout_secs == 0
+            || self.admission_wait_secs == 0
         {
             return bad("timeouts must be positive");
         }

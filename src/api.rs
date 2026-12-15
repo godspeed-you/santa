@@ -789,11 +789,12 @@ pub async fn run_manage(cfg: ManageConfig) -> Result<()> {
     // Independent capacity: remote clients can never take the slots that
     // local administration needs (R-03).
     let mk = |per_ip: u32| {
-        crate::conn::Registry::new(
+        crate::conn::Registry::with_queue(
             limits.max_connections as usize,
             per_ip as usize,
             Duration::from_secs(limits.idle_timeout_secs),
             Duration::from_secs(limits.evict_idle_secs),
+            limits.max_pending_connections as usize,
         )
     };
     let local_reg = mk(0);
@@ -809,13 +810,14 @@ pub async fn run_manage(cfg: ManageConfig) -> Result<()> {
         tasks.push(tokio::spawn(async move {
             loop {
                 let Ok((stream, _)) = unix.accept().await else {
+                    crate::serve::accept_backoff().await;
                     continue;
                 };
-                let crate::conn::Admit::Ok(ticket) = reg
-                    .admit(None, Duration::from_secs(limits.header_timeout_secs))
-                    .await
-                else {
-                    continue;
+                // Never wait in the accept loop (review N-02).
+                let pending = match reg.try_admit(None) {
+                    crate::conn::TryAdmit::Ready(t) => Ok(t),
+                    crate::conn::TryAdmit::Wait(w) => Err(w),
+                    crate::conn::TryAdmit::Refused => continue,
                 };
                 let cred = stream.peer_cred().ok();
                 let ident = local_identity(
@@ -825,6 +827,18 @@ pub async fn run_manage(cfg: ManageConfig) -> Result<()> {
                 );
                 let (st, limits, reg) = (st.clone(), limits.clone(), reg.clone());
                 tokio::spawn(async move {
+                    let ticket = match pending {
+                        Ok(t) => t,
+                        Err(w) => {
+                            match w
+                                .wait(Duration::from_secs(limits.admission_wait_secs))
+                                .await
+                            {
+                                Some(t) => t,
+                                None => return,
+                            }
+                        }
+                    };
                     let io = reg.guard(stream, &ticket);
                     let svc = hyper::service::service_fn(move |req| {
                         let st = st.clone();
@@ -866,17 +880,16 @@ pub async fn run_manage(cfg: ManageConfig) -> Result<()> {
         tasks.push(tokio::spawn(async move {
             loop {
                 let Ok((stream, peer)) = l.accept().await else {
+                    crate::serve::accept_backoff().await;
                     continue;
                 };
-                let crate::conn::Admit::Ok(ticket) = reg
-                    .admit(
-                        Some(peer.ip()),
-                        Duration::from_secs(limits.header_timeout_secs),
-                    )
-                    .await
-                else {
-                    drop(stream);
-                    continue;
+                let pending = match reg.try_admit(Some(peer.ip())) {
+                    crate::conn::TryAdmit::Ready(t) => Ok(t),
+                    crate::conn::TryAdmit::Wait(w) => Err(w),
+                    crate::conn::TryAdmit::Refused => {
+                        drop(stream);
+                        continue;
+                    }
                 };
                 let (acc, map, st, limits, reg) = (
                     acc.clone(),
@@ -886,6 +899,18 @@ pub async fn run_manage(cfg: ManageConfig) -> Result<()> {
                     reg.clone(),
                 );
                 tokio::spawn(async move {
+                    let ticket = match pending {
+                        Ok(t) => t,
+                        Err(w) => {
+                            match w
+                                .wait(Duration::from_secs(limits.admission_wait_secs))
+                                .await
+                            {
+                                Some(t) => t,
+                                None => return,
+                            }
+                        }
+                    };
                     let io = reg.guard(stream, &ticket);
                     let Ok(Ok(tls)) = tokio::time::timeout(
                         Duration::from_secs(limits.header_timeout_secs),

@@ -35,6 +35,14 @@ boundaries of Santa v0.1.0. The normative product contract is
   path containment; older kernels or seccomp filters use a logged
   canonical-path fallback). Any POSIX filesystem; the published tree must be a
   single filesystem (atomic `rename(2)` of the channel pointer).
+* `santa serve` in `openat2` mode needs **procfs at `/proc`**: every opened
+  file's resolved location is read from `/proc/self/fd` to refuse files
+  reached through in-tree links into dot directories. `santa serve` checks
+  this at startup and refuses to start (`containment_unverifiable`) if it
+  cannot read it; it never serves without the check. The shipped unit's
+  `ProtectProc=invisible` and `ProcSubset=pid` keep `/proc/self` available;
+  do not hide `/proc` from the serving process (unusual chroots, LSM or
+  seccomp policies).
 * No runtime dependencies: one static executable. No reprepro, aptly,
   createrepo_c, dpkg, rpm, GnuPG, Python, database server or web server.
 
@@ -396,29 +404,82 @@ refused (no downgrade); migrations write a consistent backup first.
 | staging quota | 8 GiB; disk reserve 1 GiB (507 when violated) |
 | JSON request body | 4 MiB |
 | HTTP header budget | 16 KiB |
-| connections per listener class | 128 (public; management Unix socket and remote mTLS each have their own 128) |
-| connections per peer address | 32 (`max_connections_per_ip`, 0 = unlimited; public and remote management) |
+| connections per listener class | 128 (`max_connections`; public; management Unix socket and remote mTLS each have their own 128) |
+| connections per peer address | 32 (`max_connections_per_ip`, 0 = unlimited; public and remote management; IPv4 per address, IPv6 per /64 prefix, IPv4-mapped IPv6 counts as IPv4; admitted and waiting connections both count) |
+| waiting connections | 64 (`max_pending_connections`, 0 = refuse at once when all slots are busy) |
+| admission wait | 10 s (`admission_wait_secs`): how long one waiting connection waits for a free or reclaimed slot before `503` |
 | header / idle-keep-alive timeout | 10 s (`header_timeout_secs`) |
 | no-progress deadline | 30 s (`idle_timeout_secs`): a pending response write or an upload body that makes no progress for this long ends the connection |
-| reclaim under pressure | when all slots are taken, the connection with no progress for the longest time (≥ `evict_idle_secs`, 5 s) is closed for the new one |
+| reclaim under pressure | when all slots are taken, the connection with no progress for the longest time (≥ `evict_idle_secs`, 5 s) is closed for a waiting one |
 | JSON body deadline | 30 s (`body_timeout_secs`) |
 | management connection lifetime | 3600 s (`request_timeout_secs`); the public server has no total-duration limit |
 
-**Availability model and its limits.** The public server distinguishes
-stalled from progressing clients: transfers that keep making progress,
-however slowly and however long, are never cut; stalled, idle and
-half-open connections are ended by the no-progress and header deadlines and
-are reclaimed first when capacity is exhausted. The per-address cap keeps one
-host from holding all slots; size it generously when many clients share a
-NAT gateway or proxy (a refused connection gets `503` with `Retry-After`).
-Management authorization is decided from method and path **before** any
-request body is read, and local Unix-socket administration has capacity and
-import slots of its own, so remote clients cannot lock out local
-recovery. These are application-level protections only: they do not
-withstand volumetric or widely distributed denial of service, and an
-attacker with many addresses that keeps reading slowly can still consume
-capacity (size `max_connections`, put a filtering proxy or network
-controls in front for hostile environments).
+**Availability model.** The public server distinguishes stalled from
+progressing clients: transfers that keep making progress, however slowly
+and however long, are never cut (no minimum download rate); stalled, idle
+and half-open connections are ended by the no-progress and header deadlines
+and are reclaimed first when capacity is exhausted.
+
+Admission is decided without delaying the accept loop:
+
+1. a free slot → the connection is served at once;
+2. the peer already holds `max_connections_per_ip` (admitted + waiting) →
+   immediate `503 Service Unavailable` with `Retry-After: 5`;
+3. all slots busy → the connection waits in a bounded queue
+   (`max_pending_connections`) for at most `admission_wait_secs`, while
+   stalled connections are reclaimed; it then gets a slot or `503`;
+4. queue full → immediate `503`.
+
+Every waiting connection waits independently: a burst of new clients is
+answered within `admission_wait_secs` each, not one after another. At most
+`max_connections` + `max_pending_connections` client sockets are held (plus
+one open file per serving connection); TLS connections that cannot be
+admitted are closed without a response.
+
+**Sizing and deployment guidance.**
+
+* *Package-manager concurrency.* APT uses one connection per host by
+  default; DNF/dnf5 download in parallel (`max_parallel_downloads`, default
+  3); Zypper's concurrency was not measured. A single host therefore needs
+  few slots; 32 per address leaves room for about ten concurrent DNF
+  clients behind one address.
+* *NAT gateways and shared egress.* All clients behind one public IPv4
+  address (or one IPv6 /64) share `max_connections_per_ip`. Raise it, or set
+  0, when a large site updates through one gateway; `max_connections` then
+  remains the global bound.
+* *Reverse proxies and load balancers.* Behind a proxy every request
+  arrives from the proxy's address, so the per-address cap would limit the
+  whole proxy: set `max_connections_per_ip = 0` and enforce per-client
+  limits in the proxy. Santa does not evaluate `X-Forwarded-For`.
+* *Overload responses.* Refusals are `503` with `Retry-After: 5` and
+  `Connection: close`. Package managers retry failed downloads only a
+  limited number of times (APT: `Acquire::Retries`; DNF/dnf5: per download)
+  and can fail an operation when requests keep being refused (measured in
+  `docs/evidence/remediation-rc3/overload-*.log`). `Retry-After` does **not**
+  guarantee that a package manager recovers. A 503 never weakens
+  verification: a refused `repomd.xml.asc` makes DNF fail closed.
+* *Sizing.* Each serving connection costs a socket, an open file and some
+  buffer memory (measured: 18–19 MiB serve peak RSS in total at 64
+  concurrent 512 MiB downloads); raise `max_connections` (and the process's open-file limit)
+  for large fleets, and keep `max_pending_connections` at least as large as
+  the expected burst of simultaneous new clients.
+* *Disabling.* `max_connections_per_ip = 0` disables the per-address cap;
+  `max_pending_connections = 0` disables waiting (immediate `503` when
+  full). `max_connections` cannot be disabled.
+
+**Inherent limits.** Capacity is finite. Clients that keep reading — even
+slowly — are legitimate by this model and are never cut, so enough such
+clients (for example 128 connections from four addresses, or from four IPv6
+/64 prefixes, each reading about 32 KiB/s) can hold every slot; new clients
+then get `503` after `admission_wait_secs`. The per-address cap and the
+progress model raise the cost of such an attack (sustained bandwidth and
+several addresses) but are **not a complete denial-of-service defense**:
+they do not withstand volumetric or widely distributed attacks. For hostile
+environments size `max_connections`, and put network controls or a
+filtering proxy in front. Management authorization is decided from method
+and path **before** any request body is read, and local Unix-socket
+administration has capacity, a wait queue and import slots of its own, so
+remote clients cannot lock out local recovery.
 
 ## 12. Security boundaries and residual risks
 

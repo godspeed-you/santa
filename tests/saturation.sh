@@ -15,7 +15,8 @@ set -eu
 bin=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 n=${2:-128} addrs=${3:-4} chunk=${4:-4096} period=${5:-0.125} victims=${6:-6}
 here=$(cd "$(dirname "$0")/.." && pwd)
-img=python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b   # python:3.12-slim
+SANTA_IMAGES_LOCK=$here/tests/images.lock; . "$here/tests/lib/images.sh"
+img=$(image_ref python:3.12-slim)
 W=$(mktemp -d /tmp/santa-sat.XXXXXX); R=$W/root; mkdir -p $R/run
 trap 'kill $MP 2>/dev/null || true; rm -rf "$W"' EXIT
 echo "# binary under test: $(basename "$bin") sha256 $(sha256sum "$bin" | cut -c1-64) ($("$bin" --version))"

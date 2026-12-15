@@ -1,5 +1,6 @@
 //! Availability regression tests for review findings R-03, R-04 and R-10
-//! (docs/REMEDIATION-V010-RC2.md). Run against the real executable.
+//! (docs/REMEDIATION-V010-RC2.md) and re-review finding N-02
+//! (docs/REMEDIATION-V010-RC3.md). Run against the real executable.
 
 mod common;
 
@@ -239,7 +240,7 @@ fn per_ip_connection_cap() {
 #[test]
 fn bounded_fds_and_memory_under_stalled_clients() {
     let (_d, p, port, _) = serve_with(
-        "max_connections = 8\nmax_connections_per_ip = 0\nevict_idle_secs = 1\nidle_timeout_secs = 5\n",
+        "max_connections = 8\nmax_connections_per_ip = 0\nevict_idle_secs = 1\nidle_timeout_secs = 5\nmax_pending_connections = 4\n",
     );
     let pid = p.0.id();
     let fds = || {
@@ -267,8 +268,9 @@ fn bounded_fds_and_memory_under_stalled_clients() {
         }
     }
     std::thread::sleep(Duration::from_secs(2));
-    // Each admitted connection holds a socket and an open file: <= 2 per slot.
-    assert!(fds() <= base + 2 * 8 + 2, "fds {} (base {base})", fds());
+    // Each admitted connection holds a socket and an open file (<= 2 per
+    // slot); each waiting connection holds its socket (<= queue size).
+    assert!(fds() <= base + 2 * 8 + 4 + 2, "fds {} (base {base})", fds());
     assert!(rss() < 64 * 1024, "rss {} KiB", rss());
     drop(held);
     std::thread::sleep(Duration::from_secs(1));
@@ -277,6 +279,102 @@ fn bounded_fds_and_memory_under_stalled_clients() {
             .unwrap()
             .contains("200")
     );
+}
+
+// ---------------------------------------------------------------------------
+// N-02: bounded, non-serialized admission
+// ---------------------------------------------------------------------------
+
+/// Status line and latency of one request (None = no response at all).
+fn timed_status(port: u16, timeout: Duration) -> (Option<String>, Duration) {
+    let t = Instant::now();
+    (get_status(port, "/healthz", timeout), t.elapsed())
+}
+
+/// All slots held by connections that cannot be reclaimed (they are not
+/// stalled long enough; `evict_idle_secs` = 600 models progressing
+/// clients). Concurrent new clients each wait at most
+/// `admission_wait_secs` and are refused at about the same time: waiting
+/// no longer accumulates across clients (rc.2: 10, 20, 30 … s).
+#[test]
+fn concurrent_admission_waits_do_not_accumulate() {
+    let (_d, _p, port, _) = serve_with(
+        "max_connections = 4\nmax_connections_per_ip = 0\nevict_idle_secs = 600\nadmission_wait_secs = 2\nmax_pending_connections = 16\n",
+    );
+    let _held: Vec<_> = (0..4).map(|_| stalled_reader(port)).collect();
+    let hs: Vec<_> = (0..8)
+        .map(|_| std::thread::spawn(move || timed_status(port, Duration::from_secs(30))))
+        .collect();
+    let res: Vec<_> = hs.into_iter().map(|h| h.join().unwrap()).collect();
+    for (st, el) in &res {
+        let st = st.as_deref().unwrap_or("no response");
+        assert!(st.contains("503"), "{st}");
+        assert!(
+            *el >= Duration::from_millis(1500) && *el < Duration::from_secs(5),
+            "refused after {el:?}, expected about 2 s for every client"
+        );
+    }
+}
+
+/// When the bounded wait queue is full, further clients are refused at
+/// once instead of piling up tasks and descriptors.
+#[test]
+fn full_wait_queue_refuses_immediately() {
+    let (_d, p, port, _) = serve_with(
+        "max_connections = 4\nmax_connections_per_ip = 0\nevict_idle_secs = 600\nadmission_wait_secs = 5\nmax_pending_connections = 2\n",
+    );
+    let pid = p.0.id();
+    let fds = || {
+        std::fs::read_dir(format!("/proc/{pid}/fd"))
+            .unwrap()
+            .count()
+    };
+    let base = fds();
+    let _held: Vec<_> = (0..4).map(|_| stalled_reader(port)).collect();
+    // Two waiters occupy the queue.
+    let waiters: Vec<_> = (0..2)
+        .map(|_| std::thread::spawn(move || timed_status(port, Duration::from_secs(30))))
+        .collect();
+    std::thread::sleep(Duration::from_millis(500));
+    for _ in 0..6 {
+        let (st, el) = timed_status(port, Duration::from_secs(30));
+        assert!(st.as_deref().unwrap_or("").contains("503"), "{st:?}");
+        assert!(el < Duration::from_secs(1), "refused after {el:?}");
+    }
+    assert!(fds() <= base + 2 * 4 + 2 + 2, "fds {} (base {base})", fds());
+    for w in waiters {
+        let (st, el) = w.join().unwrap();
+        assert!(st.unwrap().contains("503"));
+        assert!(
+            el >= Duration::from_secs(4) && el < Duration::from_secs(8),
+            "{el:?}"
+        );
+    }
+}
+
+/// A waiting client gets the slot freed by a disconnecting client, and
+/// capacity is fully available again after the holders disconnect.
+#[test]
+fn waiting_client_receives_freed_slot() {
+    let (_d, _p, port, _) = serve_with(
+        "max_connections = 2\nmax_connections_per_ip = 0\nevict_idle_secs = 600\nadmission_wait_secs = 10\n",
+    );
+    let mut held: Vec<_> = (0..2).map(|_| stalled_reader(port)).collect();
+    let w = std::thread::spawn(move || timed_status(port, Duration::from_secs(30)));
+    std::thread::sleep(Duration::from_secs(1));
+    drop(held.pop());
+    let (st, el) = w.join().unwrap();
+    assert!(st.unwrap().contains("200"));
+    assert!(el < Duration::from_secs(5), "{el:?}");
+    drop(held);
+    std::thread::sleep(Duration::from_millis(300));
+    for _ in 0..2 {
+        assert!(
+            get_status(port, "/healthz", Duration::from_secs(5))
+                .unwrap()
+                .contains("200")
+        );
+    }
 }
 
 // ---------------------------------------------------------------------------
