@@ -1,5 +1,6 @@
 # Santa CI. Mandatory gates run on every push/PR; nothing is allowed to fail.
-# Third-party actions and images are pinned by commit SHA / digest.
+# Third-party actions and images are pinned by commit SHA / digest. The
+# repository uses the SHA-256 object format, so it is cloned with plain git.
 name: ci
 on:
   push:
@@ -13,8 +14,12 @@ jobs:
   checks:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with: {fetch-depth: 0}
+      - name: Checkout (full history; SHA-256 object format, which actions/checkout cannot clone)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse --show-object-format)" = sha256
+          git log -1 --format='tested commit %H tree %T'
       - name: Toolchain (pinned by rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
       - run: cargo fmt --check
@@ -40,7 +45,12 @@ jobs:
   fuzz-smoke:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Checkout (full history; SHA-256 object format, which actions/checkout cannot clone)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse --show-object-format)" = sha256
+          git log -1 --format='tested commit %H tree %T'
       - run: rustup toolchain install "$FUZZ_NIGHTLY" --profile minimal && cargo install --locked cargo-fuzz@0.13.1
       - name: Bounded fuzz smoke from the committed seed corpus (60 s per target)
         run: |
@@ -53,8 +63,12 @@ jobs:
   release-candidate:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with: {fetch-depth: 0}
+      - name: Checkout (full history; SHA-256 object format, which actions/checkout cannot clone)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse --show-object-format)" = sha256
+          git log -1 --format='tested commit %H tree %T'
       - name: Double build from fresh clones, provenance, SBOM, test signature, verification
         run: scripts/release-candidate.sh dist
       - name: Provenance negative tests
@@ -69,7 +83,12 @@ jobs:
     needs: release-candidate
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Checkout (full history; SHA-256 object format, which actions/checkout cannot clone)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse --show-object-format)" = sha256
+          git log -1 --format='tested commit %H tree %T'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: {name: release-candidate, path: dist}
       - run: chmod +x dist/santa-*-linux-musl
@@ -96,7 +115,12 @@ jobs:
     needs: release-candidate
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Checkout (full history; SHA-256 object format, which actions/checkout cannot clone)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse --show-object-format)" = sha256
+          git log -1 --format='tested commit %H tree %T'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: {name: release-candidate, path: dist}
       - run: chmod +x dist/santa-*-linux-musl
