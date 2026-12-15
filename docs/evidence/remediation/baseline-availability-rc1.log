@@ -1,0 +1,8 @@
+# binary sha256 da63ece53b3acab6a8cc0c828ec7330ec59588d9593b4257deecccd28a865a65 (santa 0.1.0-rc.1)
+# R-04: 4 stalled readers vs. a fresh /healthz request (reviewer script tests/review/slow_clients.py)
+{"test": "slow-read", "slow_clients": 4, "victim": "TIMEOUT (no response in 20 s)", "elapsed_s": 20.0}
+{"test": "idle-keepalive", "closed_by_server": true, "after_s": 10.0, "configured_idle_timeout_secs": 30}
+# R-03: 4 reader-scope slow-body mTLS clients vs. local administration (tests/review/mgmt_slowbody.py)
+{"test": "mgmt-reader-slow-body", "reader_connections": 4, "local_admin_status": "TIMEOUT after 60 s", "elapsed_s": 60.0}
+# R-03 (pre-auth): 4 unauthenticated TCP holders vs. local administration (tests/review/mgmt_preauth.py)
+{"test": "mgmt-preauth-exhaustion", "unauthenticated_tcp_holders": 4, "local_admin_status": "exit 0", "elapsed_s": 8.5}

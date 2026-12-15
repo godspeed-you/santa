@@ -1,0 +1,16 @@
+test certify_only_primary_key_cannot_sign ... FAILED
+test expired_data_signature_is_rejected ... FAILED
+test rsa_1024_signer_is_rejected ... FAILED
+test revoked_certificate_is_rejected ... ok
+test withdrawn_package_signing_key_blocks_membership ... FAILED
+test activation_retains_superseded_generation_after_switch ... FAILED
+test successive_activations_succeed ... FAILED
+test activation_rejects_older_publication_than_active ... FAILED
+thread 'certify_only_primary_key_cannot_sign' (833088) panicked at tests/review_v010.rs:129:5:
+thread 'expired_data_signature_is_rejected' (833089) panicked at tests/review_v010.rs:87:5:
+thread 'rsa_1024_signer_is_rejected' (833091) panicked at tests/review_v010.rs:67:5:
+thread 'withdrawn_package_signing_key_blocks_membership' (833094) panicked at tests/review_v010.rs:195:5:
+thread 'activation_retains_superseded_generation_after_switch' (833087) panicked at tests/review_v010.rs:344:5:
+thread 'successive_activations_succeed' (833093) panicked at tests/review_v010.rs:415:5:
+thread 'activation_rejects_older_publication_than_active' (833086) panicked at tests/review_v010.rs:381:5:
+test result: FAILED. 1 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
