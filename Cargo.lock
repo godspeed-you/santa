@@ -1881,6 +1881,7 @@ dependencies = [
  "flate2",
  "futures-util",
  "http-body-util",
+ "httparse",
  "hyper",
  "hyper-util",
  "lzma-rs",

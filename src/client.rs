@@ -84,6 +84,147 @@ pub struct Client {
 }
 
 trait Io: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send {}
+
+const MAX_RESPONSE: usize = 64 * 1024 * 1024;
+
+/// Reads one response head (bounded). Returns (status, head length, content length).
+async fn read_head(
+    io: &mut Box<dyn Io>,
+    buf: &mut Vec<u8>,
+) -> Result<(u16, usize, Option<usize>), CliError> {
+    use tokio::io::AsyncReadExt;
+    let bad = || CliError::new(exit::UNAVAILABLE, "malformed response from server");
+    loop {
+        let mut headers = [httparse::EMPTY_HEADER; 64];
+        let mut r = httparse::Response::new(&mut headers);
+        if let httparse::Status::Complete(n) = r.parse(buf).map_err(|_| bad())? {
+            let code = r.code.ok_or_else(bad)?;
+            let cl = r
+                .headers
+                .iter()
+                .find(|h| h.name.eq_ignore_ascii_case("content-length"))
+                .and_then(|h| std::str::from_utf8(h.value).ok()?.trim().parse().ok());
+            return Ok((code, n, cl));
+        }
+        if buf.len() > 64 * 1024 {
+            return Err(bad());
+        }
+        let mut chunk = [0u8; 8192];
+        let k = io
+            .read(&mut chunk)
+            .await
+            .map_err(|e| CliError::new(exit::UNAVAILABLE, format!("connection lost: {e}")))?;
+        if k == 0 {
+            return Err(CliError::new(
+                exit::UNAVAILABLE,
+                "connection closed before a response was received",
+            ));
+        }
+        buf.extend_from_slice(&chunk[..k]);
+    }
+}
+
+/// Reads a final response (head + bounded body) after `buf` holds its start.
+async fn read_final(
+    io: &mut Box<dyn Io>,
+    mut buf: Vec<u8>,
+) -> Result<(StatusCode, Vec<u8>), CliError> {
+    use tokio::io::AsyncReadExt;
+    loop {
+        let (code, n, cl) = read_head(io, &mut buf).await?;
+        if (100..200).contains(&code) {
+            buf.drain(..n);
+            continue;
+        }
+        let mut body = buf.split_off(n);
+        match cl {
+            Some(len) if len <= MAX_RESPONSE => {
+                while body.len() < len {
+                    let mut chunk = vec![0u8; (len - body.len()).min(65536)];
+                    let k = io.read(&mut chunk).await.map_err(|e| {
+                        CliError::new(exit::UNAVAILABLE, format!("connection lost: {e}"))
+                    })?;
+                    if k == 0 {
+                        break;
+                    }
+                    body.extend_from_slice(&chunk[..k]);
+                }
+                body.truncate(len);
+            }
+            _ => {
+                let mut rest = Vec::new();
+                let _ = (&mut *io)
+                    .take(MAX_RESPONSE as u64)
+                    .read_to_end(&mut rest)
+                    .await;
+                body.extend_from_slice(&rest);
+            }
+        }
+        let st = StatusCode::from_u16(code)
+            .map_err(|_| CliError::new(exit::UNAVAILABLE, "invalid status code"))?;
+        return Ok((st, body));
+    }
+}
+
+/// Streamed upload with `Expect: 100-continue` (RFC 9110 §10.1.1): the body
+/// is sent only after the server accepted the request (authorization,
+/// limits, capacity). An early final response (e.g. 413, 403, 429, 507) is
+/// read and reported instead of failing on a broken pipe (review R-14).
+async fn upload_expect_continue(
+    mut io: Box<dyn Io>,
+    host: &str,
+    path: &str,
+    mut f: tokio::fs::File,
+    len: u64,
+) -> Result<(StatusCode, Vec<u8>), CliError> {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let head = format!(
+        "POST {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: santa-cli/{}\r\nContent-Type: application/octet-stream\r\nContent-Length: {len}\r\nExpect: 100-continue\r\nConnection: close\r\n\r\n",
+        env!("CARGO_PKG_VERSION")
+    );
+    io.write_all(head.as_bytes())
+        .await
+        .map_err(|e| CliError::new(exit::UNAVAILABLE, format!("request failed: {e}")))?;
+    io.flush()
+        .await
+        .map_err(|e| CliError::new(exit::UNAVAILABLE, format!("request failed: {e}")))?;
+    let mut buf = Vec::new();
+    // Servers that ignore Expect get the body after a short wait.
+    match tokio::time::timeout(
+        std::time::Duration::from_secs(5),
+        read_head(&mut io, &mut buf),
+    )
+    .await
+    {
+        Ok(Ok((100, n, _))) => {
+            buf.drain(..n);
+        }
+        Ok(Ok(_)) => return read_final(&mut io, buf).await,
+        Ok(Err(e)) => return Err(e),
+        Err(_) => {}
+    }
+    let mut chunk = vec![0u8; 64 * 1024];
+    let mut sent: u64 = 0;
+    while sent < len {
+        let k = f
+            .read(&mut chunk)
+            .await
+            .map_err(|e| CliError::new(exit::INVALID, format!("cannot read file: {e}")))?;
+        if k == 0 {
+            return Err(CliError::new(
+                exit::INVALID,
+                "file changed size during upload",
+            ));
+        }
+        if io.write_all(&chunk[..k]).await.is_err() {
+            // The server ended the exchange early: report its response if any.
+            return read_final(&mut io, buf).await;
+        }
+        sent += k as u64;
+    }
+    let _ = io.flush().await;
+    read_final(&mut io, buf).await
+}
 impl<T: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send> Io for T {}
 
 /// Parses `https://host:port` (no path, no plain HTTP).
@@ -196,8 +337,12 @@ impl Client {
             .await
             .map_err(|_| CliError::new(exit::UNAVAILABLE, "failed to read response"))?
             .to_bytes();
-        let v: serde_json::Value = serde_json::from_slice(&body)
-            .unwrap_or_else(|_| serde_json::json!({"raw": String::from_utf8_lossy(&body)}));
+        Self::interpret(status, &body)
+    }
+
+    fn interpret(status: StatusCode, body: &[u8]) -> Result<serde_json::Value, CliError> {
+        let v: serde_json::Value = serde_json::from_slice(body)
+            .unwrap_or_else(|_| serde_json::json!({"raw": String::from_utf8_lossy(body)}));
         if status.is_success() {
             Ok(v)
         } else {
@@ -252,13 +397,23 @@ impl Client {
                 )
             })?
             .len();
-        let req = self
-            .builder(Method::POST, path)
-            .header("content-type", "application/octet-stream")
-            .header("content-length", len)
-            .body(BodyExt::boxed(http::FileBody::new(f, len)))
-            .map_err(|_| CliError::new(exit::INVALID, "invalid request"))?;
-        Self::read_json(self.send(req).await?).await
+        let host = match &self.ep {
+            Endpoint::Unix(_) => "localhost".to_string(),
+            Endpoint::Tls { host, port, .. } => format!("{host}:{port}"),
+        };
+        let fut = async {
+            let io = self.connect().await?;
+            upload_expect_continue(io, &host, path, f, len).await
+        };
+        let (status, body) = tokio::time::timeout(self.timeout, fut)
+            .await
+            .map_err(|_| {
+                CliError::new(
+                    exit::UNAVAILABLE,
+                    "request timed out (the operation may still complete; check its status)",
+                )
+            })??;
+        Self::interpret(status, &body)
     }
 
     /// Streams a response body into `out` (temporary file + rename).

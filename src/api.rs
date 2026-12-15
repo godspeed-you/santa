@@ -638,7 +638,7 @@ async fn import(
     let mut staging = match blocking(move || m.staging_begin(&a2, declared)).await {
         Ok(s) => s,
         Err(e) => {
-            drain(&mut body, st.mgr.cfg.limits.max_artifact_bytes).await;
+            drain(&mut body, 8 * 1024 * 1024).await;
             return Err(e);
         }
     };
@@ -661,7 +661,7 @@ async fn import(
             && let Err(e) = tokio::task::block_in_place(|| staging.write(&data))
         {
             drop(staging);
-            drain(&mut body, st.mgr.cfg.limits.max_artifact_bytes).await;
+            drain(&mut body, 8 * 1024 * 1024).await;
             return Err(e);
         }
     }
@@ -694,7 +694,7 @@ async fn import(
 /// Bounded by bytes and time; nothing is stored.
 async fn drain(body: &mut Incoming, max: u64) {
     let mut n: u64 = 0;
-    let _ = tokio::time::timeout(Duration::from_secs(120), async {
+    let _ = tokio::time::timeout(Duration::from_secs(10), async {
         while let Some(Ok(f)) = body.frame().await {
             if let Ok(d) = f.into_data() {
                 n = n.saturating_add(d.len() as u64);

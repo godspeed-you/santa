@@ -1,0 +1,4 @@
+R-14 sequential: pass=100 fail=0
+R-14 concurrent (10 rounds x 8 parallel):      80 P 
+R-14 single CPU with 4 CPU hogs (taskset -c 0), 30 runs:      30 P 
+R-14 ulimit -n 256, 30 runs:      30 P 

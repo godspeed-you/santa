@@ -878,3 +878,34 @@ fn oversized_upload_gets_structured_error() {
         o.stderr
     );
 }
+
+/// R-14 companion: a rejected upload (insufficient scope) always yields the
+/// structured error and its stable exit code, never a transport error.
+#[test]
+fn rejected_large_upload_is_deterministic() {
+    let s = setup("[socket]\nadmin_uids = [0]\nother_scope = \"reader\"\n");
+    if rustix::process::geteuid().as_raw() == 0 {
+        return;
+    }
+    let big = s.env.root().join("big.bin");
+    std::fs::write(&big, vec![7u8; 8 * 1024 * 1024]).unwrap();
+    for _ in 0..20 {
+        let o = s.cli(&[
+            "artifact",
+            "import",
+            "--format",
+            "generic",
+            "--name",
+            "b",
+            "--pkg-version",
+            "1",
+            "--variant",
+            "x",
+            "--filename",
+            "b.bin",
+            big.to_str().unwrap(),
+        ]);
+        assert_eq!(o.code, 3, "{}", o.stderr);
+        assert!(o.stderr.contains("403"), "{}", o.stderr);
+    }
+}

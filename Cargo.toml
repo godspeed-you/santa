@@ -45,6 +45,7 @@ rustix = { version = "1", features = ["fs", "process", "net"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 smallvec = "1"
 base64 = "0.22"
+httparse = "1"
 # Only for reading RSA public key sizes (verification policy); same version as pgp uses.
 rsa = { version = "=0.9.10", default-features = false }
 
