@@ -1,0 +1,19 @@
+# R-03 / R-14 re-run against the rc.2 binary 52e03795d7658198c5ba9adcadb151937d7c73e1be956d635191573b124c43e1, 2026-12-15T10:51:45Z
+# manage: remote mTLS enabled, [limits] max_connections=4 max_artifact_bytes=1048576
+== R-03 original reproduction: 4 reader-scope mTLS clients send POST bodies at 1 B / 5 s
+{"test": "mgmt-reader-slow-body", "reader_connections": 4, "local_admin_status": "exit 0", "elapsed_s": 0.0}
+== R-03 pre-auth: 12 unauthenticated TCP holders
+{"test": "mgmt-preauth-exhaustion", "unauthenticated_tcp_holders": 12, "local_admin_status": "exit 0", "elapsed_s": 0.0}
+== R-03 early rejection and body deadline
+{"test": "reader POST, body withheld", "response": "HTTP/1.1 403 Forbidden", "after_s": 0.0}
+{"test": "publisher slow JSON body (1 B / 2 s)", "response": "HTTP/1.1 400 Bad Request", "after_s": 30.0}
+== R-14: 100 sequential oversized (4 MiB > 1 MiB) CLI uploads over the Unix socket (expect exit 2 + 413 artifact_too_large)
+    100 ok
+== R-14: 10 rounds x 8 concurrent
+     80 ok
+== R-14: 20 oversized over mTLS (publisher)
+     20 ok
+== R-14: example error line
+santa: 413 (artifact_too_large): artifact exceeds the configured size limit [request req-af85f2e446b1b93f11b67aa3a1ca1f2e]
+== R-14: 30 runs, CLI pinned to CPU 0, 4 busy-loop CPU hogs on the host, ulimit -n 64
+     30 ok

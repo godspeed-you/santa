@@ -1,0 +1,15 @@
+# Independent rebuild of rc.2 (scripts/build-release.sh from a fresh 'git clone --no-local' at 39e09b9, fresh volumes), 2026-12-15
+== x86_64 10:30:17
+52e03795d7658198c5ba9adcadb151937d7c73e1be956d635191573b124c43e1  /tmp/santa-rc2-rebuild/out/santa-0.1.0-rc.2-x86_64-linux-musl
+rc=0
+== aarch64 10:34:12
+5c53d28ba9ca260db93424cfd40833cb49c5d9c35b43713cb15998bff0befbc6  /tmp/santa-rc2-rebuild/out/santa-0.1.0-rc.2-aarch64-linux-musl
+rc=0
+DONE
+== comparison with reported dist/
+x86_64 rebuilt=52e03795d7658198c5ba9adcadb151937d7c73e1be956d635191573b124c43e1 reported=52e03795d7658198c5ba9adcadb151937d7c73e1be956d635191573b124c43e1
+aarch64 rebuilt=5c53d28ba9ca260db93424cfd40833cb49c5d9c35b43713cb15998bff0befbc6 reported=5c53d28ba9ca260db93424cfd40833cb49c5d9c35b43713cb15998bff0befbc6
+x86_64: byte-identical
+x86_64: build-info identical
+aarch64: byte-identical
+aarch64: build-info identical

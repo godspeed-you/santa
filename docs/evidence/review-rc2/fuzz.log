@@ -1,0 +1,9 @@
+# Targeted seeded fuzzing on a clean clone of 39e09b9 (cargo +nightly fuzz run -O, seed 11, 240 s each); corpora copied from the committed fuzz/seeds/ into /tmp; last line = number of crash/leak/timeout artifacts
+== rpm_extract seeded from fuzz/seeds/rpm_extract (13 files), 240 s, seed=11
+#618207	DONE   cov: 4397 ft: 9978 corp: 1075/5869Kb lim: 7614 exec/s: 2565 rss: 336Mb
+Done 618207 runs in 241 second(s)
+== rpm_parse seeded from fuzz/seeds/rpm_parse (12 files), 240 s, seed=11
+#2894033	DONE   cov: 4048 ft: 8093 corp: 440/2821Kb lim: 7614 exec/s: 12008 rss: 465Mb
+Done 2894033 runs in 241 second(s)
+0
+finished

@@ -1,0 +1,5 @@
+== independent gpgv (gpgv (GnuPG) 2.4.4) on rc.2 output (LC_ALL=C)
+InRelease: gpgv: Good signature from "Santa repository signing key"
+Release.gpg: gpgv: Good signature from "Santa repository signing key"
+repomd.xml.asc: gpgv: Good signature from "Santa repository signing key"
+digest algo 10 sigclass 0x00 

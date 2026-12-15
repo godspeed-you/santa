@@ -1,0 +1,17 @@
+# cargo test --locked --features fault-injection --test review_v010 --test review_rc2 -- --include-ignored (production source = 39e09b9; HEAD 27ddabe differs only in docs/evidence/perf tooling)
+     Running tests/review_rc2.rs (target/debug/deps/review_rc2-2fdac38f20193752)
+test revoked_signing_subkey_blocks_previously_imported_rpm ... FAILED
+test subkey_signed_rpm_import_policy ... ok
+thread 'revoked_signing_subkey_blocks_previously_imported_rpm' (1169418) panicked at tests/review_rc2.rs:125:5:
+RPM signed by a revoked signing subkey was admitted to a draft
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+     Running tests/review_v010.rs (target/debug/deps/review_v010-73be464ebaf24b6b)
+test expired_data_signature_is_rejected ... ok
+test certify_only_primary_key_cannot_sign ... ok
+test rsa_1024_signer_is_rejected ... ok
+test revoked_certificate_is_rejected ... ok
+test withdrawn_package_signing_key_blocks_membership ... ok
+test activation_rejects_older_publication_than_active ... ok
+test activation_retains_superseded_generation_after_switch ... ok
+test successive_activations_succeed ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.56s

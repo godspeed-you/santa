@@ -1,0 +1,4 @@
+# R-04 re-run against the rc.2 binary 52e03795d7658198c5ba9adcadb151937d7c73e1be956d635191573b124c43e1, 2026-12-15T10:52:43Z
+== original R-04 reproduction (serve max_connections=4, 4 stalled readers), rc.2 binary:
+{"test": "slow-read", "slow_clients": 4, "victim": "HTTP/1.1 200 OK", "elapsed_s": 5.0}
+{"test": "idle-keepalive", "closed_by_server": true, "after_s": 10.0, "configured_idle_timeout_secs": 30}

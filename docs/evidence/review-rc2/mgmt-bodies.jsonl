@@ -1,0 +1,2 @@
+{"test": "reader POST, body withheld", "response": "HTTP/1.1 403 Forbidden", "after_s": 0.0}
+{"test": "publisher slow JSON body (1 B / 2 s)", "response": "HTTP/1.1 400 Bad Request", "after_s": 30.0}

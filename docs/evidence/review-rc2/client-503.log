@@ -1,0 +1,13 @@
+# Client behaviour on 503 per-address refusals (serve max_connections_per_ip=1, rc.2 binary)
+== dnf5 (max_parallel_downloads default) against max_connections_per_ip=1
+makecache rc=0
+install rc=1
+>>> Status code: 503 for http://127.0.0.1:18095/rpm/el/stable/repodata/repomd.xm
+>>> repomd.xml GPG signature verification error: Signing key not found          
+>>> Status code: 503 for http://127.0.0.1:18095/rpm/el/stable/repodata/repomd.xm
+>>> Status code: 503 for http://127.0.0.1:18095/rpm/el/stable/packages/sha256/d4
+>>> Status code: 503 for http://127.0.0.1:18095/rpm/el/stable/packages/sha256/d4
+>>> Status code: 503 for http://127.0.0.1:18095/rpm/el/stable/packages/sha256/d4
+== apt against max_connections_per_ip=1
+update rc=0
+install rc=0

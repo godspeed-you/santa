@@ -1,0 +1,42 @@
+# Run 1 of tests/review/native_clients_rc2.sh is INVALID: a reviewer harness defect (read-only backup file) restored wrong content into published files after the first negative case; results after that point are not attributable to Santa. Kept for completeness.
+== APT client debian:12 (debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75) apt 2.6.2 (amd64)
+PASS: apt-get update (signed InRelease, Signed-By)
+PASS: install santa-hello with dependency santa-common
+PASS: rejected tampered package bytes: Hash Sum mismatch;
+cp: reguläre Datei '/tmp/rc2-flip.bak' kann nicht angelegt werden: Keine Berechtigung
+PASS: rejected tampered InRelease: BADSIG;invalid;
+PASS: rejected repository signed by a key other than Signed-By: not signed;
+FAIL: refresh after restore
+== APT client ubuntu:24.04 (ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391) apt 2.8.4 (amd64)
+FAIL: apt-get update
+FAIL: install
+cp: reguläre Datei '/tmp/rc2-flip.bak' kann nicht angelegt werden: Keine Berechtigung
+FAIL: tampered package bytes rejected for an unexpected reason: Building dependency tree... Reading state information... E: Unable to locate package santa-hello 
+cp: reguläre Datei '/tmp/rc2-flip.bak' kann nicht angelegt werden: Keine Berechtigung
+PASS: rejected tampered InRelease: Clearsigned;
+PASS: rejected repository signed by a key other than Signed-By: not signed;
+FAIL: refresh after restore
+== RPM client fedora:43 (fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5) dnf dnf5 version 5.2.18.0
+PASS: refresh (signed repomd.xml)
+PASS: install santa-hello with dependency santa-common (gpgcheck on)
+cp: reguläre Datei '/tmp/rc2-flip.bak' kann nicht angelegt werden: Keine Berechtigung
+PASS: rejected tampered package bytes: checksum;
+cp: reguläre Datei '/tmp/rc2-flip.bak' kann nicht angelegt werden: Keine Berechtigung
+PASS: rejected tampered repomd.xml: GPG;PGP;
+== RPM client almalinux:9 (almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047) dnf 4.14.0
+FAIL: refresh: santa                                            14 kB/s | 228  B     00:00     Error: Failed to download metadata for repo 'santa': repomd.xml GPG signature verification error: Bad GPG signature 
+FAIL: install: santa                                           435 kB/s | 445  B     00:00     santa                                           8.9 kB/s | 228  B     00:00     Error: Failed to download metadata for repo 'santa': repomd.xml GPG signature verification error: Bad GPG signature 
+cp: reguläre Datei '/tmp/rc2-flip.bak' kann nicht angelegt werden: Keine Berechtigung
+PASS: rejected tampered package bytes: signature;
+cp: reguläre Datei '/tmp/rc2-flip.bak' kann nicht angelegt werden: Keine Berechtigung
+PASS: rejected tampered repomd.xml: GPG;signature;
+== RPM client opensuse/leap:16.0 (opensuse/leap@sha256:4aabe81160354b70500ec91944ae99f8cbc6686a1846b58691e10995baeda9f8) zypper zypper 1.14.102
+FAIL: refresh: Skipping repository 'santa' because of the above error. Some of the repositories have not been refreshed because of an error. 
+FAIL: install: Reading installed packages... 'santa-hello' not found in package names. Trying capabilities. No provider of 'santa-hello' found. 
+cp: reguläre Datei '/tmp/rc2-flip.bak' kann nicht angelegt werden: Keine Berechtigung
+FAIL: tampered package bytes rejected for an unexpected reason: Reading installed packages... 'santa-hello' not found in package names. Trying capabilities. No provider of 'santa-hello' found. 
+cp: reguläre Datei '/tmp/rc2-flip.bak' kann nicht angelegt werden: Keine Berechtigung
+PASS: rejected tampered repomd.xml: gpg;
+Error response from daemon: removal of container rc2-rpm-opensuse_leap_16_0 is already in progress
+== result: 10 failure(s)
+rc=1

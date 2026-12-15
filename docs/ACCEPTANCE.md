@@ -27,21 +27,21 @@ log line `== server/client <image> (<digest>)`).
 | G03 | PASS (x86_64 native; aarch64 emulated, labeled) | `rc2/elf-static.log` (static, no PT_INTERP/DT_NEEDED, runs in `FROM scratch`), `rc2/offline-smoke.log`, `rc2/aarch64-smoke.log`, `rc2/matrix-arm64-server.log` |
 | G04 | PASS | full suite 5 consecutive runs, 105 passed / 0 failed / 0 ignored (`remediation/suite-5x.log`) |
 | G05 | PASS (amd64 native; arm64 emulated) | `rc2/matrix-server-*.log`, `rc2/matrix-arm64-*.log` (§Client matrix) |
-| G06 | PASS (x86_64 native; aarch64 emulated) | same |
+| G06 | **BLOCKED** (independent re-review N-01) | matrix evidence as G05; but revocation of an RPM package-signing *subkey* is not re-evaluated for RPMs imported earlier (`docs/INDEPENDENT-REVIEW-V010-RC2.md` N-01, `tests/review_rc2.rs`) |
 | G07 | PASS | generic backend tests; `santa verify` offline (`rc2/offline-smoke.log`); `gpgv` of aarch64-served metadata (`rc2/aarch64-smoke.log`); binary-only detached signatures (`remediation_rc2::detached_data_requires_binary_signatures`) |
 | G08 | PASS | suite (`tests/manager.rs`, `tests/e2e.rs`, `tests/remediation_rc2.rs` trust-at-every-boundary) |
 | G09 | PASS | suite (fault injection, real aborts, interrupted activation recovery), matrix transition/stale-install cases, `rc2/static-export.log`, 64×512 MiB concurrent downloads (`rc2/perf.log`) |
 | G10 | PASS | suite (GC, backup/restore, supersession-based retention on management and receiving hosts) |
 | G11 | PASS | suite (`tests/contract.rs` incl. new trusted-keys path, mTLS/scope tests, scope before body: `tests/availability.rs`) |
 | G12 | PASS | suite (CLI exit codes, `Expect: 100-continue` uploads; R-14 loops in `remediation/after-r14.log`) |
-| G13 | PASS | suite serving section, `tests/availability.rs`, `rc2/availability.log`, matrix through `santa serve`, serve after manage shutdown (`rc2/isolation.log`) |
+| G13 | PASS (residual N-02 pending owner disposition) | suite serving section, `tests/availability.rs`, `rc2/availability.log`, matrix through `santa serve`, serve after manage shutdown (`rc2/isolation.log`); containment and R-04 independently re-verified (`review-rc2/`); slow-but-progressing multi-address clients and serialized admission remain (re-review N-02, no owner acceptance) |
 | G14 | PASS | §Security; targeted fuzzing of rc.2-modified code (`remediation/fuzz-targeted.log`, 1,080 s, 0 crashes); parser/policy negative tests |
 | G15 | PASS (identity separation) | `rc2/isolation.log` (23/23); systemd sandbox validated offline only |
 | G16 | PASS | `rc2/diskfull.log` (10/10), crash tests, tamper detection, `remediation/unsafe-inventory.txt` |
 | G17 | BLOCKED (owner disposition) | Full declared matrix on rc.2 with 0 failures; arm64/aarch64 parts emulated (S-141 → O-09); EL/openSUSE via labeled derivatives (O-06) |
 | G18 | PASS (budgets met) | `rc2/perf.log`, `rc2/serve-ab.log` (§Resources) |
-| G19 | **BLOCKED** | fmt, clippy, rustdoc, deny, audit, gitleaks, SBOM, provenance PASS (`rc2/static-gates.log`); all seven blockers of the independent review remediated (`docs/REMEDIATION-V010-RC2.md`) **but not yet re-verified by an independent reviewer** (owner decision: G19 stays BLOCKED until then); CI workflow never executed on a CI host (O-07) |
-| G20 | BLOCKED | reproducible double build, provenance, negative provenance tests, test-signed checksums, offline verification PASS (§RC); production signing identity (O-03), independent re-review and publication authorization (O-08) outstanding |
+| G19 | **BLOCKED** | Independent re-review of rc.2 performed 2026-12-15 (`docs/INDEPENDENT-REVIEW-V010-RC2.md`, evidence `docs/evidence/review-rc2/`): fmt, clippy, 3 consecutive full suite runs (105 tests), rustdoc, deny, audit PASS on `39e09b9`; byte-identical independent rebuild; R-01, R-03, R-04 (reported attack), R-11, R-12, R-14 verified fixed; **R-02 only partially fixed (N-01, release-blocking)**; N-02 needs an owner disposition; CI workflow never executed on a CI host (O-07) |
+| G20 | BLOCKED | reproducible double build (independently reproduced), provenance, negative provenance tests, test-signed checksums, offline verification PASS (§RC); production signing identity (O-03), G19 and publication authorization (O-08) outstanding |
 
 ### rc.1 gate status (history, not evidence for rc.2)
 
@@ -243,8 +243,12 @@ encodes the same gates; **it has not run on a CI host** (O-07).
 Independent review: performed 2026-12-14 by an independent review agent
 (Claude Code, distinct from the implementing agent) on `abfa226`; see
 `docs/INDEPENDENT-REVIEW-V010.md`. Remediation: `docs/REMEDIATION-V010-RC2.md`.
-**G19 stays BLOCKED until an independent reviewer has re-verified rc.2**
-(handoff: `docs/REVIEW-HANDOFF.md`).
+Independent re-review of rc.2: performed 2026-12-15 by the same independent
+review agent on `39e09b9` (`docs/INDEPENDENT-REVIEW-V010-RC2.md`). Outcome:
+**G19 stays BLOCKED** — N-01 (package-signing subkey revocation not
+re-evaluated after import) is release-blocking; N-02 (residual serving
+capacity exhaustion, serialized admission) requires an owner decision; CI
+has not run (O-07).
 
 ## RC — release candidate evidence (rc.2)
 
