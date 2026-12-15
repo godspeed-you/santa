@@ -406,6 +406,9 @@ pub struct RpmInfo {
     pub changelogs: Vec<Changelog>,
     /// Primary fingerprint of the trusted key that signed the package.
     pub signer: String,
+    /// All trusted keys whose header signature verified at import.
+    #[serde(default)]
+    pub signers: Vec<String>,
     pub payload_digest_algo: String,
 }
 
@@ -555,9 +558,11 @@ pub fn parse_and_verify<R: Read + Seek>(
             "RPM has no header OpenPGP signature",
         ));
     }
-    let mut signer = None;
+    // Every trusted signer is recorded so that repository-scoped trust can
+    // be evaluated against any of them (not only the first that verifies).
+    let mut signers: Vec<String> = Vec::new();
     let mut last_err = Error::verification("bad_signature", "no verifiable signature");
-    'outer: for p in &sig_packets {
+    for p in &sig_packets {
         let parsed = match crate::openpgp::parse_signatures(p) {
             Ok(v) => v,
             Err(e) => {
@@ -568,14 +573,15 @@ pub fn parse_and_verify<R: Read + Seek>(
         for s in &parsed {
             match trust.verify_signature(s, &hdr_blob, now) {
                 Ok(f) => {
-                    signer = Some(f);
-                    break 'outer;
+                    if !signers.contains(&f) {
+                        signers.push(f);
+                    }
                 }
                 Err(e) => last_err = e,
             }
         }
     }
-    let signer = signer.ok_or(last_err)?;
+    let signer = signers.first().cloned().ok_or(last_err)?;
 
     // 3. Payload digest from the (now authenticated) header.
     let algo = hdr.u32(tag::PAYLOADDIGESTALGO)?.unwrap_or(8);
@@ -796,6 +802,7 @@ pub fn parse_and_verify<R: Read + Seek>(
         files,
         changelogs,
         signer,
+        signers,
         payload_digest_algo: match algo {
             8 => "sha256",
             9 => "sha384",

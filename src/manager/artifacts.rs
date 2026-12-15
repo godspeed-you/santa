@@ -378,6 +378,25 @@ impl Manager {
         Ok((self.artifact(&digest.prefixed())?, true))
     }
 
+    /// Artifact plus, for RPMs, whether any import-time signer is *currently*
+    /// a trusted certificate (historical verification is shown unchanged).
+    pub fn artifact_with_trust(&self, digest: &str) -> Result<serde_json::Value> {
+        let a = self.artifact(digest)?;
+        let mut v = serde_json::to_value(&a).map_err(|e| Error::internal(e.to_string()))?;
+        if a.format == "rpm" {
+            let current = self.trusted();
+            let now = now_unix();
+            let signers: Vec<String> = serde_json::from_value(a.metadata["signers"].clone())
+                .unwrap_or_else(|_| a.signer.clone().into_iter().collect());
+            let ok: Vec<&String> = signers
+                .iter()
+                .filter(|s| current.check_current(s, now).is_ok())
+                .collect();
+            v["current_trust"] = serde_json::json!({"signers": signers, "currently_trusted_signers": ok, "note": "repository-scoped trust is evaluated at draft, snapshot, promotion, publication and export"});
+        }
+        Ok(v)
+    }
+
     pub fn artifact(&self, digest: &str) -> Result<ArtifactView> {
         let d = Sha256Digest::parse(digest)?;
         let db = self.db();

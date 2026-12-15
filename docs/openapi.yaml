@@ -101,6 +101,21 @@ paths:
       responses:
         "200": {description: Repository, content: {application/json: {schema: {$ref: "#/components/schemas/Repository"}}}}
         "422": {$ref: "#/components/responses/Error"}
+  /v1/repositories/{repo}/trusted-keys:
+    parameters: [{$ref: "#/components/parameters/repo"}]
+    put:
+      summary: Replace the repository's trusted RPM package-signing keys (administrator)
+      description: |
+        Withdrawal is enforced immediately at draft replacement, snapshot
+        creation, promotion, publication (including refresh and rollback)
+        and export. Already published generations are not rewritten;
+        `/v1/status` reports them under `package_trust_warnings`.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, additionalProperties: false, required: [trusted_keys], properties: {trusted_keys: {type: array, minItems: 1, items: {type: string}}}}}}
+      responses:
+        "200": {description: Repository, content: {application/json: {schema: {$ref: "#/components/schemas/Repository"}}}}
+        "422": {$ref: "#/components/responses/Error"}
   /v1/repositories/{repo}/channels:
     parameters: [{$ref: "#/components/parameters/repo"}]
     get:

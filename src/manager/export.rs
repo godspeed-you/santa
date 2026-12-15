@@ -74,6 +74,24 @@ impl Manager {
             let db = self.db();
             super::repos::load_repo(&db, &repo_name)?
         };
+        {
+            let _w = self.writer();
+            let db = self.db();
+            let snap: String = db.query_row(
+                "SELECT snapshot_id FROM publications WHERE id=?1",
+                params![pub_id],
+                |r| r.get(0),
+            )?;
+            let bad =
+                super::repos::unauthorized_members(&db, &repo, &snap, &self.trusted(), now_unix())?;
+            if !bad.is_empty() {
+                return Err(Error::verification(
+                    "untrusted_signer",
+                    "publication contains packages whose signing key is no longer trusted; it is not exported",
+                )
+                .with_details(serde_json::json!({"artifacts": bad})));
+            }
+        }
         let gdir = super::publish::generation_dir(self.published_root(), &repo, &channel, &gname);
         let gen_inv = Inventory::from_bytes(
             &fs::read(gdir.join(INVENTORY)).map_err(|e| Error::io("read inventory", e))?,

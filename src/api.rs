@@ -266,6 +266,20 @@ async fn route(
             )
         }
         (["repositories", _, "signing-key"], _) => Ok(method_not_allowed("PUT", rid)),
+        (["repositories", repo, "trusted-keys"], &M::PUT) => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct B {
+                trusted_keys: Vec<String>,
+            }
+            let b: B = read_json(req, max_json, false).await?;
+            let r = repo.to_string();
+            ok(
+                blocking(move || m.set_trusted_keys(&a, &r, &b.trusted_keys)).await?,
+                rid,
+            )
+        }
+        (["repositories", _, "trusted-keys"], _) => Ok(method_not_allowed("PUT", rid)),
         (["repositories", repo, "channels"], &M::GET) => {
             let r = repo.to_string();
             ok(to_value(blocking(move || m.list_channels(&r)).await?), rid)
@@ -411,7 +425,7 @@ async fn route(
         (["artifacts"], _) => Ok(method_not_allowed("GET, POST", rid)),
         (["artifacts", d], &M::GET) => {
             let d = d.to_string();
-            ok(to_value(blocking(move || m.artifact(&d)).await?), rid)
+            ok(blocking(move || m.artifact_with_trust(&d)).await?, rid)
         }
         (["operations", id], &M::GET) => {
             let i = id.to_string();

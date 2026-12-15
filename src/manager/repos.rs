@@ -243,7 +243,8 @@ struct ArtifactBrief {
     format: String,
     coordinate: String,
     display_name: String,
-    signer: Option<String>,
+    /// All trusted signers recorded at import (RPM only).
+    signers: Vec<String>,
     arch: String,
 }
 
@@ -263,13 +264,76 @@ fn artifact_brief(db: &Connection, hex: &str) -> Result<ArtifactBrief> {
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .to_string();
+    let mut signers: Vec<String> = m
+        .get("signers")
+        .and_then(|v| serde_json::from_value(v.clone()).ok())
+        .unwrap_or_default();
+    if let Some(sg) = signer
+        && !signers.contains(&sg)
+    {
+        signers.insert(0, sg);
+    }
     Ok(ArtifactBrief {
         format,
         coordinate,
         display_name,
-        signer,
+        signers,
         arch,
     })
+}
+
+/// Current authorization of an RPM for a repository (S-042/S-101): at least
+/// one signer recorded at import must be (a) in the repository's
+/// `trusted_keys` and (b) a currently loaded, unrevoked, unexpired trusted
+/// certificate. Historical verification records are never rewritten; this
+/// decides whether the bytes may be admitted or published *now*.
+pub(crate) fn rpm_authorized(
+    signers: &[String],
+    repo_trusted: &[String],
+    current: &crate::openpgp::TrustSet,
+    now: i64,
+) -> Result<String> {
+    let mut last = Error::verification(
+        "untrusted_signer",
+        "no package signer is trusted for this repository",
+    );
+    for sg in signers {
+        if !repo_trusted.iter().any(|t| t.eq_ignore_ascii_case(sg)) {
+            continue;
+        }
+        match current.check_current(sg, now) {
+            Ok(()) => return Ok(sg.clone()),
+            Err(e) => last = e,
+        }
+    }
+    Err(last)
+}
+
+/// Re-evaluates the package-signing trust of every RPM member of a snapshot
+/// against the current policy. Returns the unauthorized members.
+pub(crate) fn unauthorized_members(
+    db: &Connection,
+    repo: &Repo,
+    snapshot: &str,
+    current: &crate::openpgp::TrustSet,
+    now: i64,
+) -> Result<Vec<serde_json::Value>> {
+    if repo.format != Format::Rpm {
+        return Ok(Vec::new());
+    }
+    let mut st =
+        db.prepare("SELECT sha256 FROM snapshot_members WHERE snapshot_id=?1 ORDER BY sha256")?;
+    let hexes: Vec<String> = st
+        .query_map(params![snapshot], |r| r.get(0))?
+        .collect::<std::result::Result<_, _>>()?;
+    let mut bad = Vec::new();
+    for h in hexes {
+        let a = artifact_brief(db, &h)?;
+        if let Err(e) = rpm_authorized(&a.signers, &repo.trusted_keys, current, now) {
+            bad.push(serde_json::json!({"sha256": format!("sha256:{h}"), "coordinate": a.coordinate, "signers": a.signers, "reason": e.code}));
+        }
+    }
+    Ok(bad)
 }
 
 impl Manager {
@@ -400,6 +464,68 @@ impl Manager {
                 "success",
                 serde_json::json!({"old": r.signing_key, "new": fpr}),
             )?;
+        }
+        self.get_repository(name)
+    }
+
+    /// Changes the repository-scoped set of trusted RPM package-signing keys
+    /// (administrator, audited). Withdrawal takes effect immediately for all
+    /// admission and publication boundaries; existing generations are not
+    /// rewritten (see docs/OPERATIONS.md, package-signing compromise).
+    pub fn set_trusted_keys(
+        &self,
+        actor: &Actor,
+        name: &str,
+        keys: &[String],
+    ) -> Result<serde_json::Value> {
+        actor.require(Scope::Administrator)?;
+        let mut trusted: Vec<String> = keys.iter().map(|k| k.to_ascii_uppercase()).collect();
+        trusted.sort();
+        trusted.dedup();
+        {
+            let _w = self.writer();
+            let db = self.db();
+            let r = load_repo(&db, name)?;
+            if r.format != Format::Rpm {
+                return Err(Error::invalid(
+                    "invalid_settings",
+                    "trusted_keys only apply to RPM repositories",
+                ));
+            }
+            if trusted.is_empty() {
+                return Err(Error::invalid(
+                    "missing_trust",
+                    "RPM repositories require at least one trusted package-signing key",
+                ));
+            }
+            let known = self.trusted().fingerprints();
+            if let Some(k) = trusted.iter().find(|k| !known.contains(k)) {
+                return Err(Error::invalid(
+                    "unknown_trusted_key",
+                    format!("trusted key {k} is not provisioned in trusted_keys_dir"),
+                ));
+            }
+            if trusted.contains(&r.signing_key) {
+                return Err(Error::invalid(
+                    "key_separation",
+                    "the repository metadata signing key must not also be a package-signing trust anchor",
+                ));
+            }
+            let tx = db.unchecked_transaction()?;
+            tx.execute(
+                "UPDATE repositories SET trusted_keys=?1 WHERE id=?2",
+                params![serde_json::to_string(&trusted).unwrap_or_default(), r.id],
+            )?;
+            crate::catalog::bump_epoch(&tx)?;
+            self.audit(
+                &tx,
+                actor,
+                "repository.set_trusted_keys",
+                name,
+                "success",
+                serde_json::json!({"old": r.trusted_keys, "new": trusted}),
+            )?;
+            tx.commit()?;
         }
         self.get_repository(name)
     }
@@ -606,6 +732,7 @@ impl Manager {
                 "membership exceeds max_members",
             ));
         }
+        let current = self.trusted();
         let mut out: Vec<(String, String, String)> = Vec::with_capacity(members.len());
         for m in members {
             let hex = Sha256Digest::parse(&m.sha256)?.hex();
@@ -657,13 +784,16 @@ impl Manager {
                             ),
                         ));
                     }
-                    let signer = a.signer.clone().unwrap_or_default();
-                    if !r.trusted_keys.contains(&signer) {
+                    if let Err(e) =
+                        rpm_authorized(&a.signers, &r.trusted_keys, &current, now_unix())
+                    {
                         return Err(Error::verification(
                             "untrusted_signer",
                             format!(
-                                "{} is signed by {signer}, which is not trusted for this repository",
-                                a.display_name
+                                "{} is signed by {}, which is not currently trusted for this repository ({})",
+                                a.display_name,
+                                a.signers.join(", "),
+                                e.code
                             ),
                         ));
                     }
@@ -1048,6 +1178,14 @@ impl Manager {
                     "cross_repository_promotion",
                     "promotion across repositories is not supported in v0.1.0",
                 ));
+            }
+            let bad = unauthorized_members(&db, &r, snapshot, &self.trusted(), now_unix())?;
+            if !bad.is_empty() {
+                return Err(Error::verification(
+                    "untrusted_signer",
+                    "snapshot contains packages whose signing key is no longer trusted for this repository",
+                )
+                .with_details(serde_json::json!({"artifacts": bad})));
             }
             let tx = db.unchecked_transaction()?;
             tx.execute(

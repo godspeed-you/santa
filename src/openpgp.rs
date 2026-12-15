@@ -241,6 +241,23 @@ impl TrustSet {
     }
 
     /// Restricts to the given fingerprints (explicit per-repository trust).
+    /// Whether `fpr` is a certificate in this set that is currently usable
+    /// (present, not revoked, not expired). Used to re-evaluate the trust of
+    /// artifacts verified earlier against the *current* policy.
+    pub fn check_current(&self, fpr: &str, now: i64) -> Result<()> {
+        let c = self
+            .certs
+            .iter()
+            .find(|c| c.fingerprint.eq_ignore_ascii_case(fpr))
+            .ok_or_else(|| {
+                Error::verification(
+                    "untrusted_signer",
+                    "signing key is no longer a trusted certificate",
+                )
+            })?;
+        check_primary_usable(&c.cert, now)
+    }
+
     pub fn subset(&self, fprs: &[String]) -> TrustSet {
         TrustSet {
             certs: self

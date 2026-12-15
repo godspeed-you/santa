@@ -480,8 +480,29 @@ impl Manager {
             [],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )?;
+        // Published RPM content whose package-signing key is no longer trusted.
+        let mut trust_warnings = Vec::new();
+        {
+            let current = self.trusted();
+            let mut st = db.prepare(
+                "SELECT r.name, c.name, p.snapshot_id FROM channels c JOIN repositories r ON r.id=c.repo_id \
+                 JOIN publications p ON p.id=c.current_publication WHERE r.format='rpm' ORDER BY r.name, c.name",
+            )?;
+            let rows: Vec<(String, String, String)> = st
+                .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+                .collect::<std::result::Result<_, _>>()?;
+            for (rn, cn, snap) in rows {
+                let repo = repos::load_repo(&db, &rn)?;
+                let bad = repos::unauthorized_members(&db, &repo, &snap, &current, now)?;
+                if !bad.is_empty() {
+                    trust_warnings.push(serde_json::json!({"repository": rn, "channel": cn, "snapshot": snap, "untrusted_artifacts": bad,
+                        "action": "publish a snapshot without these artifacts; clients may already have downloaded them"}));
+                }
+            }
+        }
         Ok(serde_json::json!({
-            "status": if expiring.iter().any(|e| e["expired"] == true) { "degraded" } else { "ok" },
+            "status": if expiring.iter().any(|e| e["expired"] == true) || !trust_warnings.is_empty() { "degraded" } else { "ok" },
+            "package_trust_warnings": trust_warnings,
             "metadata_expiry_warnings": expiring,
             "artifacts": {"count": objects.0, "bytes": objects.1},
             "free_bytes": {

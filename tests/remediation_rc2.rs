@@ -335,3 +335,344 @@ fn management_retention_counts_from_supersession() {
             .any(|i| i["kind"] == "generation")
     );
 }
+
+// ---------------------------------------------------------------------------
+// R-02: package-signing trust lifecycle
+// ---------------------------------------------------------------------------
+
+fn rpm_repo2(m: &Arc<Manager>, e: &Env) {
+    m.create_repository(
+        &admin(),
+        CreateRepository {
+            name: "el".into(),
+            format: "rpm".into(),
+            signing_key: e.key.clone(),
+            settings: serde_json::json!({"architectures": ["x86_64"]}),
+            trusted_keys: vec![fixture_fpr("trusted-ed25519"), fixture_fpr("trusted-rsa")],
+        },
+    )
+    .unwrap();
+    m.create_channel(&admin(), "el", "stable").unwrap();
+    m.create_channel(&admin(), "el", "testing").unwrap();
+}
+
+fn put_draft(
+    m: &Arc<Manager>,
+    ch: &str,
+    members: &[&str],
+) -> santa::error::Result<serde_json::Value> {
+    let rev = m.get_draft("el", ch)?["revision"].as_i64().unwrap();
+    m.put_draft(
+        &admin(),
+        "el",
+        ch,
+        PutDraft {
+            expected_revision: rev,
+            members: members
+                .iter()
+                .map(|s| MemberRef {
+                    sha256: s.to_string(),
+                    placement: String::new(),
+                })
+                .collect(),
+        },
+    )
+}
+
+#[test]
+fn trust_withdrawal_is_enforced_at_every_boundary() {
+    let e = env();
+    let m = e.open();
+    rpm_repo2(&m, &e);
+    let ed = import_fixture(&m, "rpm/santa-common-1.0-1.noarch.rpm"); // Ed25519-signed
+    let rsa = import_fixture(&m, "rpm/santa-rsa-1.0-1.noarch.rpm"); // RSA-signed
+    let before = m.artifact(&ed).unwrap().verification.clone();
+    put_draft(&m, "stable", &[&ed, &rsa]).unwrap();
+    let s1 = m
+        .create_snapshot(&admin(), "el", "stable", None, false)
+        .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let p1 = m
+        .publish(
+            &admin(),
+            "el",
+            "stable",
+            PublishKind::Publish,
+            PublishRequest {
+                snapshot: Some(s1.clone()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    let repomd = fs::read(e.published().join("rpm/el/stable/repodata/repomd.xml")).unwrap();
+    // Withdraw the Ed25519 package-signing key for this repository.
+    let ro = santa::manager::Actor {
+        id: "p".into(),
+        scope: santa::config::Scope::Publisher,
+        request_id: "q".into(),
+    };
+    assert_eq!(
+        m.set_trusted_keys(&ro, "el", &[fixture_fpr("trusted-rsa")])
+            .unwrap_err()
+            .code,
+        "forbidden"
+    );
+    m.set_trusted_keys(&admin(), "el", &[fixture_fpr("trusted-rsa")])
+        .unwrap();
+    // Draft modification, snapshot of an existing draft, promotion, publish, refresh, rollback, export.
+    assert_eq!(
+        put_draft(&m, "testing", &[&ed]).unwrap_err().code,
+        "untrusted_signer"
+    );
+    assert_eq!(
+        m.create_snapshot(&admin(), "el", "stable", None, false)
+            .unwrap_err()
+            .code,
+        "untrusted_signer"
+    );
+    let rev = m.get_draft("el", "testing").unwrap()["revision"]
+        .as_i64()
+        .unwrap();
+    assert_eq!(
+        m.promote(&admin(), "el", "testing", &s1, rev)
+            .unwrap_err()
+            .code,
+        "untrusted_signer"
+    );
+    assert_eq!(
+        m.publish(
+            &admin(),
+            "el",
+            "stable",
+            PublishKind::Publish,
+            PublishRequest {
+                snapshot: Some(s1.clone()),
+                ..Default::default()
+            }
+        )
+        .unwrap_err()
+        .code,
+        "untrusted_signer"
+    );
+    let err = m
+        .publish(
+            &admin(),
+            "el",
+            "stable",
+            PublishKind::Refresh,
+            PublishRequest {
+                refresh: true,
+                ..Default::default()
+            },
+        )
+        .unwrap_err();
+    assert_eq!(err.code, "untrusted_signer");
+    assert!(
+        err.details.unwrap()["artifacts"]
+            .to_string()
+            .contains(&ed[7..])
+    );
+    assert_eq!(
+        m.publish(
+            &admin(),
+            "el",
+            "stable",
+            PublishKind::Rollback,
+            PublishRequest {
+                snapshot: Some(s1.clone()),
+                ..Default::default()
+            }
+        )
+        .unwrap_err()
+        .code,
+        "untrusted_signer"
+    );
+    assert_eq!(
+        m.export_prepare(&admin(), p1["publication"]["id"].as_str().unwrap())
+            .unwrap_err()
+            .code,
+        "untrusted_signer"
+    );
+    // Existing generation is not rewritten; status reports it; history unchanged.
+    assert_eq!(
+        fs::read(e.published().join("rpm/el/stable/repodata/repomd.xml")).unwrap(),
+        repomd
+    );
+    let st = m.status().unwrap();
+    assert_eq!(st["status"], "degraded");
+    assert!(
+        st["package_trust_warnings"][0]["untrusted_artifacts"]
+            .to_string()
+            .contains(&ed[7..])
+    );
+    assert_eq!(
+        m.artifact(&ed).unwrap().verification,
+        before,
+        "historical verification record unchanged"
+    );
+    // Incident response: publish a snapshot without the affected package.
+    put_draft(&m, "stable", &[&rsa]).unwrap();
+    let s2 = m
+        .create_snapshot(&admin(), "el", "stable", None, false)
+        .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    m.publish(
+        &admin(),
+        "el",
+        "stable",
+        PublishKind::Publish,
+        PublishRequest {
+            snapshot: Some(s2),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        m.status().unwrap()["package_trust_warnings"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    // Re-granting trust restores admission (positive case).
+    m.set_trusted_keys(
+        &admin(),
+        "el",
+        &[fixture_fpr("trusted-rsa"), fixture_fpr("trusted-ed25519")],
+    )
+    .unwrap();
+    put_draft(&m, "testing", &[&ed]).unwrap();
+    // Validation of the administrative change itself.
+    assert_eq!(
+        m.set_trusted_keys(&admin(), "el", &[]).unwrap_err().code,
+        "missing_trust"
+    );
+    assert_eq!(
+        m.set_trusted_keys(&admin(), "el", &["00".repeat(20)])
+            .unwrap_err()
+            .code,
+        "unknown_trusted_key"
+    );
+    let audit = m.audit_page(100, None).unwrap();
+    assert!(
+        audit
+            .items
+            .iter()
+            .any(|a| a["action"] == "repository.set_trusted_keys")
+    );
+}
+
+#[test]
+fn trust_anchor_removed_from_keys_dir_is_enforced_after_restart() {
+    let e = env();
+    let m = e.open();
+    rpm_repo2(&m, &e);
+    let ed = import_fixture(&m, "rpm/santa-common-1.0-1.noarch.rpm");
+    put_draft(&m, "stable", &[&ed]).unwrap();
+    let s1 = m
+        .create_snapshot(&admin(), "el", "stable", None, false)
+        .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    drop(m);
+    fs::remove_file(e.cfg.paths.trusted_keys_dir.join("rpm-trusted-ed25519.asc")).unwrap();
+    let m = e.open();
+    assert_eq!(
+        m.publish(
+            &admin(),
+            "el",
+            "stable",
+            PublishKind::Publish,
+            PublishRequest {
+                snapshot: Some(s1),
+                ..Default::default()
+            }
+        )
+        .unwrap_err()
+        .code,
+        "untrusted_signer"
+    );
+    let v = m.artifact_with_trust(&ed).unwrap();
+    assert_eq!(
+        v["current_trust"]["currently_trusted_signers"]
+            .as_array()
+            .unwrap()
+            .len(),
+        0
+    );
+}
+
+#[test]
+fn revoked_certificate_is_not_currently_trusted() {
+    let mut t = TrustSet::new();
+    let fprs = t
+        .add_certs(&fs::read(fixture("review/revoked.asc")).unwrap())
+        .unwrap();
+    assert_eq!(
+        t.check_current(&fprs[0], santa::util::now_unix())
+            .unwrap_err()
+            .code,
+        "revoked_key"
+    );
+}
+
+/// Trust changes and publications are serialized by the writer lock: a
+/// publication either commits before the withdrawal (and is then reported
+/// by status) or is refused; it never commits after it.
+#[test]
+fn trust_withdrawal_cannot_race_publication() {
+    let e = env();
+    let m = e.open();
+    rpm_repo2(&m, &e);
+    let ed = import_fixture(&m, "rpm/santa-common-1.0-1.noarch.rpm");
+    put_draft(&m, "stable", &[&ed]).unwrap();
+    let s1 = m
+        .create_snapshot(&admin(), "el", "stable", None, false)
+        .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    for _ in 0..5 {
+        let (m1, m2, s) = (m.clone(), m.clone(), s1.clone());
+        let t1 = std::thread::spawn(move || {
+            m1.publish(
+                &admin(),
+                "el",
+                "stable",
+                PublishKind::Publish,
+                PublishRequest {
+                    snapshot: Some(s),
+                    ..Default::default()
+                },
+            )
+        });
+        let t2 = std::thread::spawn(move || {
+            m2.set_trusted_keys(&admin(), "el", &[fixture_fpr("trusted-rsa")])
+        });
+        let r1 = t1.join().unwrap();
+        t2.join().unwrap().unwrap();
+        let items = m.audit_page(1000, None).unwrap().items;
+        let pos = |act: &str| {
+            items
+                .iter()
+                .position(|a| a["action"] == act && a["result"] == "success")
+        };
+        match r1 {
+            // Newest first: the withdrawal must be newer than the publication.
+            Ok(_) => assert!(
+                pos("repository.set_trusted_keys").unwrap() < pos("publication.publish").unwrap()
+            ),
+            Err(e) => assert_eq!(e.code, "untrusted_signer"),
+        }
+        m.set_trusted_keys(
+            &admin(),
+            "el",
+            &[fixture_fpr("trusted-rsa"), fixture_fpr("trusted-ed25519")],
+        )
+        .unwrap();
+    }
+}

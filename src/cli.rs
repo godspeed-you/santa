@@ -213,6 +213,12 @@ pub enum RepoCmd {
     Show {
         name: String,
     },
+    /// Replace the repository's trusted RPM package-signing keys (withdrawal takes effect immediately).
+    SetTrustedKeys {
+        name: String,
+        #[arg(long = "trusted-key", required = true)]
+        trusted_keys: Vec<String>,
+    },
     /// Rotate: use another loaded signing key for future publications.
     SetSigningKey {
         name: String,
@@ -932,6 +938,22 @@ async fn remote(cli: &Cli, json: bool) -> Result<(), CliError> {
                     .await?;
                 out(json, &v, |v| {
                     serde_json::to_string_pretty(v).unwrap_or_default()
+                });
+            }
+            RepoCmd::SetTrustedKeys { name, trusted_keys } => {
+                let v = c
+                    .json(
+                        Method::PUT,
+                        &format!("/v1/repositories/{}/trusted-keys", enc(name)),
+                        Some(serde_json::json!({"trusted_keys": trusted_keys})),
+                    )
+                    .await?;
+                out(json, &v, |v| {
+                    format!(
+                        "repository {} now trusts package keys {}",
+                        s(&v["name"]),
+                        s(&v["trusted_keys"])
+                    )
                 });
             }
             RepoCmd::SetSigningKey { name, signing_key } => {

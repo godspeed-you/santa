@@ -177,7 +177,6 @@ fn put(m: &Arc<Manager>, repo: &str, ch: &str, members: &[&str]) -> santa::error
 /// publications. The repository's `trusted_keys` cannot be changed through any
 /// API, and the stored import-time signer is never re-evaluated.
 #[test]
-#[ignore = "R-02: withdrawn package-signing trust is not enforced for imported artifacts"]
 fn withdrawn_package_signing_key_blocks_membership() {
     let e = env();
     let m = e.open();

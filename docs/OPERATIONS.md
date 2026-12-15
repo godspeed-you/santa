@@ -181,8 +181,13 @@ santa verify --manifest manifest.json --signature manifest.json.asc --key repo.a
 ## 6. Retention and garbage collection
 
 Superseded generations are retained for `max(retention.min_days (14),
-valid_days + client_grace_hours (24h))` and their immutable paths are carried
-into newer generations meanwhile. `santa gc plan` is non-destructive;
+metadata validity + client_grace_hours (24h))` **counted from the moment
+they are superseded** (not from their creation or publication), and their
+immutable paths are carried into newer generations meanwhile. The same rule
+is used on receiving hosts (§7), on rollback (a rollback supersedes the
+current generation like any publication) and after crash recovery (the
+recorded supersession time is the recovery time, which only lengthens
+retention). `santa gc plan` is non-destructive;
 `santa gc apply --plan <id> --yes` revalidates every item and refuses stale
 plans. GC never deletes artifacts referenced by drafts, snapshots or
 coordinate history, the active generation, or pinned snapshots.
@@ -198,9 +203,15 @@ santa activate --bundle publication.tar --root /var/lib/santa/published --key re
 
 `activate` verifies the inventory signature against an independently
 obtained key, every path/size/digest, rejects unexpected entries and links,
-verifies the native signed metadata chain, and switches the channel pointer
-atomically while retaining recently active immutable paths
-(`--retain-days`). Static mirrors must keep the same cache semantics
+verifies the native signed metadata chain, refuses expired metadata and any
+revision that is not newer than the active one (`--allow-older` for a
+deliberate downgrade), and switches the channel pointer atomically. Before
+switching it records the supersession time in the previously active
+generation (`.santa-superseded.json`); retention then follows the §6 rule
+(`--retain-days`, `--client-grace-hours`), the active generation is never
+removed, and only generations whose recorded deadline has passed are
+deleted. Activations on one root are serialized by a lock; leftovers of an
+interrupted activation are cleaned up by the next one. Static mirrors must keep the same cache semantics
 (`no-cache` for entrypoints) and retention; an extracted tarball alone has no
 history of older generations.
 
@@ -236,6 +247,41 @@ On compromise: stop signing with the key, publish fresh metadata with a new
 key, and notify consumers out of band. Offline clients cannot learn about
 revocation; APT `Valid-Until` bounds replay of old APT metadata, RPM-MD has no
 such bound.
+
+### 9a. Package-signing (RPM) trust: withdrawal and compromise response
+
+Package-signing keys are upstream authorities, separate from repository
+metadata signing keys. Trust is evaluated twice: cryptographically at import
+(recorded permanently in the artifact's verification record) and as
+**current authorization** at every admission and publication boundary —
+draft replacement, snapshot creation, promotion, publication, refresh,
+rollback and export. An RPM is admissible only if one of the signers that
+verified at import is in the repository's `trusted_keys` *and* is a
+currently loaded, unrevoked, unexpired certificate in `trusted_keys_dir`.
+These checks run under the management writer lock, so a trust change cannot
+interleave with a publication.
+
+Compromise response for a package-signing key:
+
+1. Withdraw it: `santa repo set-trusted-keys <repo> --trusted-key <REMAINING-FPR>…`
+   for every repository that trusted it (administrator, audited), and/or remove
+   its certificate from `trusted_keys_dir` (or add its revocation certificate
+   to the file there) and restart `santa manage`.
+2. From now on drafts, snapshots, promotions, publications (including
+   `--refresh` and rollback) and exports containing affected RPMs are refused
+   with `untrusted_signer` and list the affected digests.
+3. `santa status` reports channels whose *current* publication still contains
+   affected RPMs (`package_trust_warnings`, status `degraded`). Remove them
+   from the draft (`santa draft remove …`), snapshot and publish. The old
+   generation stays reachable only for the retention window.
+4. Notify consumers out of band. **Limitations:** clients that already
+   downloaded or installed affected packages are not affected by this; RPM-MD
+   has no expiry, so mirrors and caches can keep serving the old signed
+   metadata; clients must remove the compromised key from their own rpm
+   keyring to stop trusting it.
+
+Existing artifacts, snapshots and published generations are never
+rewritten; historical verification records are kept as evidence.
 
 ## 10. Backup and recovery
 

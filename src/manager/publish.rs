@@ -483,6 +483,23 @@ impl Manager {
                 }
             }
             self.signing_key(&repo.signing_key)?;
+            // Current package-signing trust is re-evaluated for every member
+            // (publish, refresh and rollback alike) under the writer lock, so
+            // a trust withdrawal cannot race with this publication.
+            let bad = super::repos::unauthorized_members(
+                &db,
+                &repo,
+                &snapshot,
+                &self.trusted(),
+                now_unix(),
+            )?;
+            if !bad.is_empty() {
+                return Err(Error::verification(
+                    "untrusted_signer",
+                    "snapshot contains packages whose signing key is no longer trusted for this repository; publish a snapshot without them",
+                )
+                .with_details(serde_json::json!({"artifacts": bad})));
+            }
             let revision = channel.publish_revision + 1;
             let op_id = crate::util::new_id("op");
             let pub_id = crate::util::new_id("pub");
