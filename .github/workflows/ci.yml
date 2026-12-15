@@ -19,9 +19,13 @@ jobs:
         run: rustup show active-toolchain || rustup toolchain install
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets --features fault-injection -- -D warnings
-      # Includes tests/review_v010.rs (independent review), tests/remediation_rc2.rs
-      # and tests/availability.rs; no test is ignored.
+      # Includes the independent review tests (tests/review_v010.rs,
+      # review_rc2.rs, review_rc3.rs), the remediation tests and
+      # tests/availability.rs. The only ignored test is the reviewer's N3-01
+      # limitation demonstration, run explicitly below.
       - run: cargo test --locked --features fault-injection
+      - name: Reviewer's N3-01 limitation demonstration (documents an inherent recovery limit)
+        run: cargo test --locked --features fault-injection --test review_rc3 -- --include-ignored
       - run: RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
       - name: Dependency policy, licenses and advisories
         run: |
@@ -41,7 +45,7 @@ jobs:
       - name: Bounded fuzz smoke from the committed seed corpus (60 s per target)
         run: |
           cd fuzz
-          for t in deb_parse rpm_parse rpm_extract control_parse serve_path manifest_inventory; do
+          for t in deb_parse rpm_parse rpm_extract control_parse serve_path manifest_inventory trust_material; do
             mkdir -p "/tmp/corpus/$t"; cp -r "seeds/$t/." "/tmp/corpus/$t/" 2>/dev/null || true
             cargo +"$FUZZ_NIGHTLY" fuzz run -O "$t" "/tmp/corpus/$t" -- -max_total_time=60 -seed=1 -rss_limit_mb=2048
           done
@@ -75,3 +79,30 @@ jobs:
       - run: tests/isolation.sh
       - run: tests/diskfull.sh
       - run: tests/aarch64-smoke.sh
+      - name: Offline install and smoke test
+        run: tests/offline-smoke.sh dist
+      - name: Recovery with current trust material (N3-01 procedure)
+        run: tests/recovery-trust.sh dist/santa-*-x86_64-linux-musl
+      - name: Availability (reviewer harness R-03/R-04/R-10, N-02 saturation)
+        run: |
+          tests/review/availability.sh dist/santa-*-x86_64-linux-musl 4
+          tests/saturation.sh dist/santa-*-x86_64-linux-musl
+      - name: Package managers under admission limits
+        run: tests/clients/overload.sh dist/santa-*-x86_64-linux-musl 2
+
+  arm64-emulated:
+    # arm64/aarch64 under qemu user-mode emulation (labeled as emulated in
+    # every log; not a native-client result, S-141).
+    needs: release-candidate
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: release-candidate, path: dist}
+      - run: chmod +x dist/santa-*-linux-musl
+      - name: Register qemu-aarch64 (binfmt, digest-pinned)
+        run: docker run --privileged --rm tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64
+      - name: arm64 clients against the x86_64 server
+        run: SANTA_CLIENT_PLATFORM=linux/arm64 tests/clients/matrix.sh debian:12 debian:12 ubuntu:24.04 almalinux:9 fedora:43 opensuse/leap:16.0
+      - name: aarch64 server with arm64 clients
+        run: SANTA_PLATFORM=linux/arm64 SANTA_CLIENT_PLATFORM=linux/arm64 SANTA_BIN="$(ls "$PWD"/dist/santa-*-aarch64-linux-musl)" tests/clients/matrix.sh debian:12 debian:12 almalinux:9
