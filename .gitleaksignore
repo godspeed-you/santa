@@ -16,3 +16,14 @@ docs/evidence/release/n3-01-recovery-check-rc3.log:generic-api-key:3
 docs/evidence/release/n3-01-recovery-check-rc3.log:generic-api-key:6
 docs/evidence/release/n3-01-recovery-check-rc3.log:generic-api-key:10
 docs/evidence/release/n3-01-recovery-check-rc3.log:generic-api-key:12
+# Public OpenPGP fingerprints in the rc.4 evidence (RC test key, fixture certificates); not secrets.
+docs/evidence/rc4/n3-01-recovery-check.log:generic-api-key:10
+docs/evidence/rc4/n3-01-recovery-check.log:generic-api-key:12
+docs/evidence/rc4/n3-01-recovery-check.log:generic-api-key:3
+docs/evidence/rc4/n3-01-recovery-check.log:generic-api-key:6
+docs/evidence/rc4/release-candidate-raw.log:generic-api-key:875
+docs/evidence/rc4/suite-1.log:generic-api-key:383
+docs/evidence/rc4/suite-2.log:generic-api-key:181
+docs/evidence/rc4/suite-3.log:generic-api-key:181
+docs/evidence/rc4/suite-4.log:generic-api-key:181
+docs/evidence/rc4/suite-5.log:generic-api-key:181

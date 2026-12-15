@@ -1,0 +1,8 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate offline-smoke, commit 28c33d8698847fe4dcb025ac6e96d9a94360b0ded945eb96f6856d54f4f6a43d, 2026-12-15T19:06:18Z
+# command: <repo>/tests/offline-smoke.sh <repo>/dist
+# binary under test: santa-0.1.0-rc.4-x86_64-linux-musl sha256 c0c5d6c3e33cb8b8cfce48ddb88bd9b66fcc8e55623b1ac23c40a6c918385e74
+ok: checksums
+santa 0.1.0-rc.4 (source commit 28c33d8698847fe4dcb025ac6e96d9a94360b0ded945eb96f6856d54f4f6a43d, tree fe2c363c6c995eb4fc7fbbe762d1895b26d27e72b0d9cd4c4102509667524f35)
+manifest valid (signer 2FBAADD4D781B000564D9A64D84CC00AD22397A0, expires 2027-01-14T19:06:18Z); artifact tool.bin valid
+offline install + smoke: OK (network interfaces: lo )

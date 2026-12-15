@@ -1,0 +1,11 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate availability-review, commit 28c33d8698847fe4dcb025ac6e96d9a94360b0ded945eb96f6856d54f4f6a43d, 2026-12-15T19:19:02Z
+# command: <repo>/tests/review/availability.sh <repo>/dist/santa-0.1.0-rc.4-x86_64-linux-musl 4
+# binary sha256 c0c5d6c3e33cb8b8cfce48ddb88bd9b66fcc8e55623b1ac23c40a6c918385e74 (santa 0.1.0-rc.4 (source commit 28c33d8698847fe4dcb025ac6e96d9a94360b0ded945eb96f6856d54f4f6a43d, tree fe2c363c6c995eb4fc7fbbe762d1895b26d27e72b0d9cd4c4102509667524f35))
+# R-04: 4 stalled readers vs. a fresh /healthz request (reviewer script tests/review/slow_clients.py)
+{"test": "slow-read", "slow_clients": 4, "victim": "HTTP/1.1 200 OK", "elapsed_s": 5.0}
+{"test": "idle-keepalive", "closed_by_server": true, "after_s": 10.0, "configured_idle_timeout_secs": 30}
+# R-03: 4 reader-scope slow-body mTLS clients vs. local administration (tests/review/mgmt_slowbody.py)
+{"test": "mgmt-reader-slow-body", "reader_connections": 4, "local_admin_status": "exit 0", "elapsed_s": 0.0}
+# R-03 (pre-auth): 4 unauthenticated TCP holders vs. local administration (tests/review/mgmt_preauth.py)
+{"test": "mgmt-preauth-exhaustion", "unauthenticated_tcp_holders": 4, "local_admin_status": "exit 0", "elapsed_s": 0.0}

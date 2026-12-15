@@ -1,0 +1,15 @@
+# binary: santa-0.1.0-rc.4-x86_64-linux-musl sha256 c0c5d6c3e33cb8b8cfce48ddb88bd9b66fcc8e55623b1ac23c40a6c918385e74
+1. backup taken while subkey SA is valid and trusted_keys = [L, P]
+2. after backup: SA revoked (certificate update), P withdrawn (set-trusted-keys); repo trusted_keys = "E992D6335A3F67856877B546D91D65916B54CCC1"
+   SA package refused (expected)
+3a. restored catalog + STALE trust material (backup-age certificates), manage started:
+    repo trusted_keys = "E992D6335A3F67856877B546D91D65916B54CCC1","F20679F071DB886568051B31DFAB1096C059B733" (withdrawal of P lost)
+    SA package ADMITTED again (N3-01 limitation reproduced)
+3b. documented procedure: restore, install CURRENT trust material BEFORE first start, reconcile policy, verify:
+    audit: 1 trust.revocation_recorded event(s) after start
+    repo trusted_keys reconciled = "E992D6335A3F67856877B546D91D65916B54CCC1"
+    artifact show with the sha256: prefix: santa: 404 (not_found): no such API resource [request req-90c0520c7cd3
+    artifact show with the bare hex digest: "signer_keys":[{"currently_usable":false,"key":"E6922CC0CB1D99910FF2A2E65C9942B0039CC800","primary":"E992D6335A3F67856877B546D91D65916B54CCC1","reason":"revoked_key"}]
+    status: degraded; package_trust_warnings: "package_trust_warnings":[{"action":"publishasnapshotwithouttheseartifacts;clientsmayalreadyhavedownloadedthem","channel":"stable","repository":"el","snapshot":
+    SA package refused (expected)
+    refresh of the current publication (contains SA package) refused until it is removed (expected)

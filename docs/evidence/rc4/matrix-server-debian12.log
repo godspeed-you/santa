@@ -1,0 +1,253 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate matrix-server-debian12, commit 28c33d8698847fe4dcb025ac6e96d9a94360b0ded945eb96f6856d54f4f6a43d, 2026-12-15T19:06:19Z
+# command: <repo>/tests/clients/matrix.sh debian:12 debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 almalinux:9 almalinux:10 fedora:43 opensuse/leap:16.0
+# host x86_64; server platform native; client platform native; images resolved through tests/images.lock; clients on an internal network without Internet
+== server debian:12 [native] image debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75, binary santa-0.1.0-rc.4-x86_64-linux-musl sha256 c0c5d6c3e33cb8b8cfce48ddb88bd9b66fcc8e55623b1ac23c40a6c918385e74
+[server] server OS: Debian GNU/Linux 12 (bookworm) (x86_64)
+[server] repository key C0DB8F762FEE3EA4492AD8C2D64F4CDFAC21D642
+[server] PASS: import of santa-untrusted-1.0-1.noarch refused
+[server] PASS: import of santa-unsigned-1.0-1.noarch refused
+[server] ready
+== client debian:12 [native] image debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75 kind=apt
+client: Debian GNU/Linux 12 (bookworm) amd64
+apt 2.6.2 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+PASS: rejected tampered package bytes: Hash Sum mismatch;
+    | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
+    | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG D64F4CDFAC21D642 Santa matrix test repository key
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG D64F4CDFAC21D642 Santa matrix test repository key
+PASS: refresh succeeded
+PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY D64F4CDFAC21D642;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY D64F4CDFAC21D642
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY D64F4CDFAC21D642
+PASS: refresh succeeded
+PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+    | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 6s). Updates for this repository will not be applied.
+PASS: refresh succeeded
+PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: removed package version absent from new indexes
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: debian:12 passed
+== client debian:13 [native] image debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2 kind=apt
+client: Debian GNU/Linux 13 (trixie) amd64
+apt 3.0.4 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+PASS: rejected tampered package bytes: Hash Sum mismatch;
+    | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
+    | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+PASS: rejected tampered InRelease: Message has been manipulated;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+PASS: refresh succeeded
+PASS: rejected repository signed by a key other than the Signed-By anchor: Missing key C0DB8F762FEE3EA4492AD8C2D64F4CDFAC21D642;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key C0DB8F762FEE3EA4492AD8C2D64F4CDFAC21D642, which is needed to verify signature.
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key C0DB8F762FEE3EA4492AD8C2D64F4CDFAC21D642, which is needed to verify signature.
+PASS: refresh succeeded
+PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+    | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 6s). Updates for this repository will not be applied.
+PASS: refresh succeeded
+PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: removed package version absent from new indexes
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: debian:13 passed
+== client ubuntu:22.04 [native] image ubuntu@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb kind=apt
+client: Ubuntu 22.04.5 LTS amd64
+apt 2.4.15 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+PASS: rejected tampered package bytes: Hash Sum mismatch;
+    | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
+    | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG D64F4CDFAC21D642 Santa matrix test repository key
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG D64F4CDFAC21D642 Santa matrix test repository key
+PASS: refresh succeeded
+PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY D64F4CDFAC21D642;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY D64F4CDFAC21D642
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY D64F4CDFAC21D642
+PASS: refresh succeeded
+PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+    | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 5s). Updates for this repository will not be applied.
+PASS: refresh succeeded
+PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: removed package version absent from new indexes
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: ubuntu:22.04 passed
+== client ubuntu:24.04 [native] image ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 kind=apt
+client: Ubuntu 24.04.5 LTS amd64
+apt 2.8.4 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+PASS: rejected tampered package bytes: Hash Sum mismatch;
+    | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
+    | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG D64F4CDFAC21D642 Santa matrix test repository key
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG D64F4CDFAC21D642 Santa matrix test repository key
+PASS: refresh succeeded
+PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY D64F4CDFAC21D642;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY D64F4CDFAC21D642
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY D64F4CDFAC21D642
+PASS: refresh succeeded
+PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+    | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 6s). Updates for this repository will not be applied.
+PASS: refresh succeeded
+PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: removed package version absent from new indexes
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: ubuntu:24.04 passed
+== client almalinux:9 [native] image almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047 kind=rpm
+client: AlmaLinux 9.9 (Chartreuse Bobcat) x86_64
+dnf-4.14.0-37.el9.alma.1.noarch
+rpm-4.16.1.3-43.el9_9.x86_64
+PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+PASS: scriptlet ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: rpm-6-format signed package installed
+PASS: rejected tampered package bytes: checksum doesn't match;
+    | [FAILED] santa-rsa-1.0-1.noarch.rpm: No more mirrors to try - All mirrors were already tried without success
+    | Error: Error downloading packages:
+PASS: rejected tampered repomd.xml: Bad GPG signature;
+    | Error: Failed to download metadata for repo 'santa': repomd.xml GPG signature verification error: Bad GPG signature
+PASS: refresh succeeded
+PASS: rejected repository metadata signed by a key other than the configured anchor: Bad GPG signature;
+    | Error: Failed to download metadata for repo 'santa-wrongkey': repomd.xml GPG signature verification error: Bad GPG signature
+PASS: rejected package signed by an untrusted key: GPG check FAILED;
+    | Check that the correct key URLs are configured for this repository.. Failing package is: santa-rsa-1.0-1.noarch
+    | Error: GPG check FAILED
+PASS: refresh succeeded
+PASS: refresh succeeded
+PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: almalinux:9 passed
+== client almalinux:10 [native] image almalinux@sha256:ccf217024b3d5e268cc208d1edb384a1edee6359370cf6ea1ecbc42254e57375 kind=rpm
+client: AlmaLinux 10.3 (Mauve Lion) x86_64
+dnf-4.20.0-28.el10.alma.1.noarch
+rpm-4.19.1.1-29.el10_3.alma.1.x86_64
+PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+PASS: scriptlet ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: rpm-6-format signed package installed
+PASS: rejected tampered package bytes: checksum doesn't match;
+    | [FAILED] santa-rsa-1.0-1.noarch.rpm: No more mirrors to try - All mirrors were already tried without success
+    | Error: Error downloading packages:
+PASS: rejected tampered repomd.xml: Bad PGP signature;
+    | Error: Failed to download metadata for repo 'santa': repomd.xml GPG signature verification error: Bad PGP signature
+PASS: refresh succeeded
+PASS: rejected repository metadata signed by a key other than the configured anchor: Signing key not found;
+    | Error: Failed to download metadata for repo 'santa-wrongkey': repomd.xml GPG signature verification error: Signing key not found
+PASS: rejected package signed by an untrusted key: GPG check FAILED;
+    | Check that the correct key URLs are configured for this repository.. Failing package is: santa-rsa-1.0-1.noarch
+    | Error: GPG check FAILED
+PASS: refresh succeeded
+PASS: refresh succeeded
+PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: almalinux:10 passed
+== client fedora:43 [native] image fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5 kind=rpm
+client: Fedora Linux 43 (Container Image) x86_64
+package dnf is not installed
+rpm-6.0.2-1.fc43.x86_64
+dnf5-5.2.18.0-5.fc43.x86_64
+rpm-6.0.2-1.fc43.x86_64
+PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+PASS: scriptlet ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: rpm-6-format signed package installed
+PASS: rejected tampered package bytes: checksum doesn't match;
+    | Failed to download packages
+    |  Librepo error: Cannot download packages/sha256/d0f7dbf2cb3e30f9614a0617c41d1d26a4f1b45197e8aff622144b976dcd40f3/santa-rsa-1.0-1.noarch.rpm: All mirrors were tried
+PASS: rejected tampered repomd.xml: Bad PGP signature;
+    | >>> repomd.xml GPG signature verification error: Bad PGP signature              
+    | Failed to download metadata (baseurl: "http://repo:8080/rpm/el/stable/") for repository "santa": repomd.xml GPG signature verification error: Bad PGP signature
+PASS: refresh succeeded
+PASS: rejected repository metadata signed by a key other than the configured anchor: Signing key not found;
+    | >>> repomd.xml GPG signature verification error: Signing key not found          
+    | >>> repomd.xml GPG signature verification error: Signing key not found          
+PASS: rejected package signed by an untrusted key: Signature verification failed;
+    | Transaction failed: Signature verification failed.
+    | OpenPGP check for package "santa-rsa-1.0-1.noarch" (/var/cache/libdnf5/santa-45b6b3a613794b29/packages/santa-rsa-1.0-1.noarch.rpm) from repo "santa" has failed: Import of the key didn't help, wrong key?
+PASS: refresh succeeded
+PASS: refresh succeeded
+PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: fedora:43 passed
+== client opensuse/leap:16.0 [native] image opensuse/leap@sha256:4aabe81160354b70500ec91944ae99f8cbc6686a1846b58691e10995baeda9f8 kind=rpm
+client: openSUSE Leap 16.0 x86_64
+zypper-1.14.102-160000.1.1.x86_64
+rpm-4.20.1-160000.5.1.x86_64
+PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+PASS: scriptlet ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: rpm-6-format signed package installed
+PASS: rejected tampered package bytes: Signature verification failed [2-Signature does not verify];
+    |     RSA signature: NOTFOUND
+    |     DSA signature: NOTFOUND
+PASS: rejected tampered repomd.xml: Signature verification failed for file 'repomd;Signature verification failed for repomd;
+    | Signature verification failed for file 'repomd.xml' from repository 'santa'.
+    |     were signed. Accepting data with no, wrong or unknown signature can lead to a corrupted system
+PASS: refresh succeeded
+PASS: rejected repository metadata without its trusted key: Signature verification failed for repomd;signed with an unknown key;
+    |     were signed. Accepting data with no, wrong or unknown signature can lead to a corrupted system
+    | error]
+PASS: rejected package signed by an untrusted key: NOKEY;Signature verification failed [4-Signatures public key is not available];
+    |     Header V4 RSA/SHA256 Signature, key ID f0dbf843451ae02c: NOKEY
+    | warning: /var/cache/zypp/packages/santa/.preload/packages/sha256/d0f7dbf2cb3e30f9614a0617c41d1d26a4f1b45197e8aff622144b976dcd40f3/santa-rsa-1.0-1.noarch.rpm: Header V4 RSA/SHA256 Signature, key ID 451ae02c: NOKEY
+PASS: refresh succeeded
+PASS: refresh succeeded
+PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: opensuse/leap:16.0 passed
+== server logs (tail)
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-b6c3ba27d29932d0edd3fb1744c3c73e","role":"manage","status":200,"ts":"2026-12-15T19:07:32Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-94c189c9296b124885e90fca05047bc3","role":"manage","status":200,"ts":"2026-12-15T19:07:33Z"}
+{"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-50a8b3dde4e297a843fea46cee2764ae","role":"manage","status":200,"ts":"2026-12-15T19:07:33Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/repomd.xml.asc","role":"serve","status":200,"ts":"2026-12-15T19:07:32Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-15T19:07:32Z"}
+== serve 404 responses by path: 25
+     11 /rpm/el/stable/media.1/media
+     14 /rpm/el/stable/repodata/repomd.xml.key

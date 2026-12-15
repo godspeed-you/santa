@@ -1,0 +1,13 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate private-context-scan, commit 28c33d8698847fe4dcb025ac6e96d9a94360b0ded945eb96f6856d54f4f6a43d, 2026-12-15T19:06:10Z
+# command: sh -c 
+    n=0; k=0
+    while IFS= read -r p; do
+      [ -z "$p" ] && continue; k=$((k+1))
+      c=$(git -C "$1" grep -I -l -F -e "$p" $(git -C "$1" rev-list --all) 2>/dev/null | wc -l)
+      m=$(git -C "$1" log --all --format=%B | grep -c -F -e "$p")
+      n=$((n+c+m))
+    done < "$2"
+    echo "patterns: $k (kept outside the repository); hits in reachable blobs and commit messages: $n"
+    [ "$n" -eq 0 ] sh <repo> /tmp/santa-private-patterns
+patterns: 10 (kept outside the repository); hits in reachable blobs and commit messages: 0
