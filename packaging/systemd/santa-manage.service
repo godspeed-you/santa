@@ -6,8 +6,11 @@ After=local-fs.target
 [Service]
 Type=simple
 User=santa-manage
-Group=santa-manage
-SupplementaryGroups=santa-admin
+# Primary group santa-admin: systemd creates RuntimeDirectory= as
+# User:Group, so /run/santa becomes santa-manage:santa-admin 2750 and the
+# socket (group-inherited, mode 0660) is reachable by santa-admin members.
+# Private files keep their explicit 0600/0700 modes.
+Group=santa-admin
 ExecStart=/usr/local/bin/santa manage --config /etc/santa/manage.toml
 # The socket directory is group santa-admin, setgid, not accessible to others.
 RuntimeDirectory=santa

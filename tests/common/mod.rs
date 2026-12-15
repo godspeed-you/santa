@@ -79,11 +79,10 @@ pub fn env_with(extra: &str) -> Env {
         "rpm-trusted-rsa.asc",
         "rpm-trusted-rpm6.asc",
     ] {
-        fs::copy(
-            fixture(&format!("keys/{n}")),
-            cfg.paths.trusted_keys_dir.join(n),
-        )
-        .unwrap();
+        let dst = cfg.paths.trusted_keys_dir.join(n);
+        fs::copy(fixture(&format!("keys/{n}")), &dst).unwrap();
+        // Independent of the checkout umask (trusted_keys_dir is validated).
+        fs::set_permissions(&dst, fs::Permissions::from_mode(0o644)).unwrap();
     }
     Env {
         dir,

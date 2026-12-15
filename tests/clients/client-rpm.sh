@@ -7,9 +7,10 @@ REPO_URL=${REPO_URL:-http://repo/}
 pass() { echo "PASS: $*"; }
 fail() { echo "FAIL: $*"; exit 1; }
 ver() { rpm -q --qf '%{EPOCH}:%{VERSION}-%{RELEASE}' "$1" 2>/dev/null | sed 's/^(none)://'; }
-expect_fail() {
-  d=$1; shift
+expect_fail() { # description, required reason (ERE), command...
+  d=$1; pat=$2; shift 2
   if "$@" >/tmp/neg.log 2>&1; then cat /tmp/neg.log; fail "$d was accepted"; fi
+  grep -qiE "$pat" /tmp/neg.log || { cat /tmp/neg.log; fail "$d was rejected, but not for the intended reason ($pat)"; }
   echo "PASS: rejected $d: $(grep -hoiE "(signature verification failed[^.]*|bad (gpg|pgp) signature|gpg check failed|checksum doesn.t match|digest.{0,20}mismatch|public key.{0,40}not installed|NOKEY|Signing key not found|is not signed|Signature does not verify|signed with an unknown key|key not trusted)" /tmp/neg.log | sort -u | head -3 | tr '\n' ';')"
   grep -iE "error|fail|signature" /tmp/neg.log | head -2 | sed 's/^/    | /'
 }
@@ -49,26 +50,26 @@ positive)
   $INST santa-rpm6 >/dev/null 2>&1 && pass "rpm-6-format signed package installed" || fail "rpm6";;
 tampered-package)
   rpm -e santa-rsa >/dev/null 2>&1 || true; $CLEAN >/dev/null 2>&1
-  expect_fail "tampered package bytes" $INST santa-rsa;;
+  expect_fail "tampered package bytes" "checksum doesn.t match|Signature does not verify|[Dd]igest.{0,20}mismatch" $INST santa-rsa;;
 tampered-metadata)
-  $CLEAN >/dev/null 2>&1; expect_fail "tampered repomd.xml" $REF;;
+  $CLEAN >/dev/null 2>&1; expect_fail "tampered repomd.xml" "Bad (GPG|PGP) signature|Signature verification failed for (file )?.?repomd" $REF;;
 wrong-trust-anchor)
   if [ -n "$ZYP" ]; then
     untrust "$2"; $CLEAN >/dev/null 2>&1
-    expect_fail "repository metadata without its trusted key" $REF
+    expect_fail "repository metadata without its trusted key" "Signing key not found|Bad (GPG|PGP) signature|Signature verification failed for (file )?.?repomd|NOKEY" $REF
     rpm --import /work/repo-key.asc; $REF >/dev/null 2>&1 || fail "restore trust"
   else
     # A fresh repository definition whose only trust anchor is another key
     # (DNF keeps per-repository keyrings, so a new repo id starts clean).
     printf '[santa-wrongkey]\nname=santa-wrongkey\nbaseurl=%s\nenabled=0\ngpgcheck=1\nrepo_gpgcheck=1\nskip_if_unavailable=False\ngpgkey=file:///work/other-key.asc\n' "$REPO_URL" > /etc/yum.repos.d/santa-wrongkey.repo
-    expect_fail "repository metadata signed by a key other than the configured anchor" dnf -y --disablerepo='*' --enablerepo=santa-wrongkey makecache
+    expect_fail "repository metadata signed by a key other than the configured anchor" "Signing key not found|Bad (GPG|PGP) signature" dnf -y --disablerepo='*' --enablerepo=santa-wrongkey makecache
     rm -f /etc/yum.repos.d/santa-wrongkey.repo
   fi;;
 untrusted-package-key)
   # Package signed by a key the client does not trust: native rpm rejects.
   rpm -e santa-rsa >/dev/null 2>&1 || true; untrust "$2"; $CLEAN >/dev/null 2>&1
   if [ -z "$ZYP" ]; then sed -i "s#file:///work/pkgkeys/rpm-trusted-rsa.asc##" /etc/yum.repos.d/santa.repo; fi
-  expect_fail "package signed by an untrusted key" $INST santa-rsa
+  expect_fail "package signed by an untrusted key" "NOKEY|GPG check FAILED|wrong key" $INST santa-rsa
   if [ -z "$ZYP" ]; then sed -i "s#^gpgkey=\(.*\)#gpgkey=\1 file:///work/pkgkeys/rpm-trusted-rsa.asc#" /etc/yum.repos.d/santa.repo; fi
   rpm --import /work/pkgkeys/rpm-trusted-rsa.asc;;
 refresh)

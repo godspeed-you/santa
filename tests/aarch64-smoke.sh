@@ -6,6 +6,8 @@
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 bin=${1:-$(ls "$here"/dist/santa-*-aarch64-linux-musl | head -1)}
+echo "# binary under test: $(basename "$bin") sha256 $(sha256sum "$bin" | cut -c1-64)"
+echo "# execution method: qemu-aarch64 user-mode emulation (explicit invocation)"
 docker run --rm -v "$bin:/santa-aarch64:ro" -v "$here/tests/fixtures:/fx:ro" debian:12 sh -euc '
 apt-get -qq update >/dev/null && apt-get -qq install -y qemu-user curl gpgv >/dev/null 2>&1
 q() { qemu-aarch64 /santa-aarch64 "$@"; }

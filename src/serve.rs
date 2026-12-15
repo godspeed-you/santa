@@ -138,9 +138,7 @@ fn open_canonical(root: &Path, rel: &str) -> std::io::Result<std::fs::File> {
     let rest = c
         .strip_prefix(root)
         .map_err(|_| std::io::Error::from(std::io::ErrorKind::PermissionDenied))?;
-    if rest.components().any(|x| {
-        x.as_os_str().to_string_lossy().starts_with('.') && !rest.starts_with(".generations")
-    }) {
+    if dot_component_outside_generations(rest) {
         return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
     }
     std::fs::OpenOptions::new()
@@ -156,10 +154,29 @@ fn open_canonical(root: &Path, rel: &str) -> std::io::Result<std::fs::File> {
 
 fn open_contained(st: &ServeState, rel: &str) -> std::io::Result<std::fs::File> {
     if st.beneath {
-        open_beneath(&st.root, rel)
+        let f = open_beneath(&st.root, rel)?;
+        // R-17: like the fallback, refuse files whose resolved location has a
+        // dot component other than the leading `.generations` (e.g. an
+        // in-tree link into `.staging`). Fails closed if it cannot be read.
+        use std::os::fd::AsRawFd;
+        let resolved = std::fs::read_link(format!("/proc/self/fd/{}", f.as_raw_fd()))?;
+        let rest = resolved
+            .strip_prefix(&st.root_path)
+            .map_err(|_| std::io::Error::from(std::io::ErrorKind::PermissionDenied))?;
+        if dot_component_outside_generations(rest) {
+            return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
+        }
+        Ok(f)
     } else {
         open_canonical(&st.root_path, rel)
     }
+}
+
+fn dot_component_outside_generations(rest: &Path) -> bool {
+    rest.components().enumerate().any(|(i, c)| {
+        let s = c.as_os_str().to_string_lossy();
+        s.starts_with('.') && !(i == 0 && s == ".generations")
+    })
 }
 
 fn openat2_supported(root: &OwnedFd) -> bool {
@@ -572,9 +589,11 @@ mod tests {
                 open_contained(&st, "apt/rel-escape").is_err(),
                 "beneath={beneath}"
             );
-            if !beneath {
-                assert!(open_contained(&st, "apt/staged").is_err());
-            }
+            // R-17: identical in both modes.
+            assert!(
+                open_contained(&st, "apt/staged").is_err(),
+                "beneath={beneath}"
+            );
         }
     }
 

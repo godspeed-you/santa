@@ -784,3 +784,25 @@ fn detached_data_requires_binary_signatures() {
     t.verify_cleartext(&k.sign_cleartext("Origin: x\n").unwrap(), now)
         .unwrap();
 }
+
+/// R-18: a group-writable trusted_keys_dir or certificate file is refused.
+#[test]
+fn trusted_keys_dir_permissions_are_validated() {
+    use std::os::unix::fs::PermissionsExt;
+    let e = env();
+    let d = &e.cfg.paths.trusted_keys_dir;
+    fs::set_permissions(d, fs::Permissions::from_mode(0o775)).unwrap();
+    assert_eq!(
+        Manager::open(e.cfg.clone()).unwrap_err().code,
+        "invalid_layout"
+    );
+    fs::set_permissions(d, fs::Permissions::from_mode(0o755)).unwrap();
+    let f = d.join("rpm-trusted-rsa.asc");
+    fs::set_permissions(&f, fs::Permissions::from_mode(0o666)).unwrap();
+    assert_eq!(
+        Manager::open(e.cfg.clone()).unwrap_err().code,
+        "invalid_layout"
+    );
+    fs::set_permissions(&f, fs::Permissions::from_mode(0o644)).unwrap();
+    e.open();
+}

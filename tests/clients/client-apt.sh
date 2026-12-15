@@ -10,9 +10,10 @@ REPO_URL=${REPO_URL:-http://repo/}
 pass() { echo "PASS: $*"; }
 fail() { echo "FAIL: $*"; exit 1; }
 ver() { dpkg-query -W -f='${Version}' "$1" 2>/dev/null || true; }
-expect_fail() { # description, command...
-  d=$1; shift
+expect_fail() { # description, required reason (ERE), command...
+  d=$1; pat=$2; shift 2
   if "$@" >/tmp/neg.log 2>&1 && ! grep -qE '^(E|W): ' /tmp/neg.log; then cat /tmp/neg.log; fail "$d was accepted"; fi
+  grep -qiE "$pat" /tmp/neg.log || { cat /tmp/neg.log; fail "$d was rejected, but not for the intended reason ($pat)"; }
   echo "PASS: rejected $d: $(grep -hoE "(Hash Sum mismatch|File has unexpected size|NO_PUBKEY [0-9A-F]+|Missing key [0-9A-F]+|Message has been manipulated|BADSIG|is not signed|signatures were invalid|are not valid|Clearsigned file isn't valid|no longer valid|is expired|Signed file isn't valid)" /tmp/neg.log | sort -u | tr '\n' ';')"
   grep -E '^(E|W): ' /tmp/neg.log | head -2 | sed 's/^/    | /'
 }
@@ -41,17 +42,17 @@ positive)
   ls /var/lib/apt/lists/ | grep -q Packages && pass "indexes acquired (Acquire-By-Hash: yes advertised)";;
 tampered-package)
   apt-get remove -y santa-predep >/dev/null 2>&1 || true; apt-get clean
-  expect_fail "tampered package bytes" apt-get install -y santa-predep
+  expect_fail "tampered package bytes" "Hash Sum mismatch|File has unexpected size" apt-get install -y santa-predep
   apt-get install -y santa-predep >/dev/null 2>&1 || true;;
 tampered-metadata)
-  expect_fail "tampered InRelease" apt-get update;;
+  expect_fail "tampered InRelease" "BADSIG|Message has been manipulated" apt-get update;;
 wrong-trust-anchor)
   cp /etc/apt/keyrings/santa.asc /tmp/good.asc; cp /work/other-key.asc /etc/apt/keyrings/santa.asc
-  expect_fail "repository signed by a key other than the Signed-By anchor" apt-get update
+  expect_fail "repository signed by a key other than the Signed-By anchor" "NO_PUBKEY|Missing key" apt-get update
   cp /tmp/good.asc /etc/apt/keyrings/santa.asc;;
 expired)
   # Stricter-than-default client policy: metadata older than 1 s is expired.
-  sleep 2; expect_fail "expired metadata (Acquire::Max-ValidTime=1)" apt-get -o Acquire::Max-ValidTime=1 update;;
+  sleep 2; expect_fail "expired metadata (Acquire::Max-ValidTime=1)" "is expired" apt-get -o Acquire::Max-ValidTime=1 update;;
 refresh)
   apt-get update >/tmp/u.log 2>&1 && ! grep -q '^E:' /tmp/u.log && pass "refresh succeeded" || { cat /tmp/u.log; fail "refresh"; };;
 stale-install)

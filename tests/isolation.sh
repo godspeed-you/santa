@@ -7,6 +7,7 @@
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 bin=${SANTA_BIN:-$(ls "$here"/dist/santa-*-x86_64-linux-musl | head -1)}
+echo "# binary under test: $(basename "$bin") sha256 $(sha256sum "$bin" | cut -c1-64)"
 image=${1:-debian:12}
 work=$(mktemp -d /tmp/santa-iso.XXXXXX); mkdir -p "$work/ex"; chmod 777 "$work/ex"
 c=santa-iso-$$

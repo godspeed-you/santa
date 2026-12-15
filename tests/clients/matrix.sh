@@ -17,6 +17,7 @@ net=santa-mx-$$
 trap 'docker exec "$net-srv" rm -rf /exchange/pkgkeys /exchange/state /exchange/ready /exchange/repo-key.asc >/dev/null 2>&1; docker rm -f "$net-srv" >/dev/null 2>&1; for c in $(docker ps -aq --filter name=$net-cli); do docker rm -f $c >/dev/null; done; docker network rm "$net" >/dev/null 2>&1; rm -rf "$work"' EXIT
 mkdir -p "$work/exchange"; chmod 777 "$work/exchange"
 docker network create --internal "$net" >/dev/null
+[ -n "$platform$cplatform" ] && echo "# execution method: containers for non-native platforms run under qemu user-mode emulation (binfmt)"
 echo "== server $server [${platform:-native}] ($(docker image inspect --format '{{index .RepoDigests 0}}' "$server" 2>/dev/null || echo "$server")), binary sha256 $(sha256sum "$bin" | cut -c1-16)"
 docker run -d --name "$net-srv" --network "$net" --network-alias repo ${platform:+--platform $platform} \
   -v "$bin:/usr/local/bin/santa:ro" -v "$here/tests:/santa-tests:ro" -v "$work/exchange:/exchange" "$server" sleep 7200 >/dev/null

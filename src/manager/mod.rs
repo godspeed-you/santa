@@ -175,6 +175,7 @@ fn validate_layout(cfg: &ManageConfig) -> Result<(PathBuf, PathBuf)> {
             "configured roots must be canonical paths (no symlinks)",
         ));
     }
+    check_trust_dir(&trusted)?;
     fsutil::check_dir_security(&private, "private_root", true)?;
     fsutil::check_dir_security(&keys, "keys_dir", true)?;
     fsutil::check_dir_security(&published, "published_root", false)?;
@@ -188,6 +189,39 @@ fn validate_layout(cfg: &ManageConfig) -> Result<(PathBuf, PathBuf)> {
         ));
     }
     Ok((private, published))
+}
+
+/// R-18: trust anchors must not be injectable by other users: the directory
+/// and every certificate file in it must be owned by root or the management
+/// user and not be writable by group or others.
+fn check_trust_dir(dir: &Path) -> Result<()> {
+    use std::os::unix::fs::MetadataExt;
+    let me = rustix::process::geteuid().as_raw();
+    let ok =
+        |m: &fs::Metadata| (m.uid() == 0 || m.uid() == me) && m.permissions().mode() & 0o022 == 0;
+    let dm = fs::symlink_metadata(dir).map_err(|e| Error::io("trusted_keys_dir", e))?;
+    if !dm.is_dir() || !ok(&dm) {
+        return Err(Error::invalid(
+            "invalid_layout",
+            "trusted_keys_dir must be a directory owned by root or the management user and not group/other writable",
+        ));
+    }
+    for e in fs::read_dir(dir)
+        .map_err(|e| Error::io("read trusted_keys_dir", e))?
+        .flatten()
+    {
+        if e.path().extension().and_then(|x| x.to_str()) != Some("asc") {
+            continue;
+        }
+        let m = fs::symlink_metadata(e.path()).map_err(|e| Error::io("stat trusted key", e))?;
+        if !m.is_file() || !ok(&m) {
+            return Err(Error::invalid(
+                "invalid_layout",
+                "trusted certificate files must be regular files owned by root or the management user and not group/other writable",
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn load_signing_keys(dir: &Path) -> Result<BTreeMap<String, Arc<SigningKey>>> {

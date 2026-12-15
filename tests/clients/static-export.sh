@@ -6,6 +6,7 @@
 set -eu
 here=$(cd "$(dirname "$0")/../.." && pwd)
 bin=${SANTA_BIN:-$(ls "$here"/dist/santa-*-x86_64-linux-musl | head -1)}
+echo "# binary under test: $(basename "$bin") sha256 $(sha256sum "$bin" | cut -c1-64)"
 work=$(mktemp -d /tmp/santa-static.XXXXXX); mkdir -p "$work/ex" "$work/www"; chmod 777 "$work/ex" "$work/www"
 n=santa-static-$$
 trap 'docker exec $n-srv sh -c "rm -rf /exchange/* /www/*" >/dev/null 2>&1; docker rm -f $n-srv $n-web $n-dist >/dev/null 2>&1; docker network rm $n >/dev/null 2>&1; rm -rf "$work"' EXIT
