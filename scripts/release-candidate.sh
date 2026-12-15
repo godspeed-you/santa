@@ -30,7 +30,7 @@ for arch in x86_64 aarch64; do
     "$work/clone-$n/scripts/build-release.sh" "$arch" "$work/out-$n" "$commit" >/dev/null
   done
 done
-rm -rf "$out"; mkdir -p "$out"
+rm -rf "$out"; mkdir -p "$out"; out=$(cd "$out" && pwd)
 python3 -I - "$work" "$out" <<'PY'
 import hashlib, json, shutil, sys, os
 work, out = sys.argv[1:]
