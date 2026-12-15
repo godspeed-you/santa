@@ -1,0 +1,14 @@
+# RP-02 reproduction (tests/serve-rename-race.sh), 2026-12-15T18:40:15Z, 20,000 requests per run
+# Note: the second binary ("development build") is a local cargo release build of the working tree containing the RP-02 fix, before it was committed; it still reports version 0.1.0-rc.3. The released rc.4 binary is re-tested in the rc.4 gate evidence.
+== santa-0.1.0-rc.3-x86_64-linux-musl sha256 c93e21723e5041e7… (santa 0.1.0-rc.3 (source commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, tree 87550af2711ad9e848405bd896519efc7a7e455e19722edac2c238b2f289a2e6)), renames=off
+{200: 20000}
+serve log warnings: 0
+== santa-0.1.0-rc.3-x86_64-linux-musl sha256 c93e21723e5041e7… (santa 0.1.0-rc.3 (source commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, tree 87550af2711ad9e848405bd896519efc7a7e455e19722edac2c238b2f289a2e6)), renames=on
+{200: 19953, 404: 47}
+  -> non-200 responses
+== santa sha256 470d6c968b0e0420… (santa 0.1.0-rc.3 (development build; source identity not recorded)), renames=off
+{200: 20000}
+serve log warnings: 0
+== santa sha256 470d6c968b0e0420… (santa 0.1.0-rc.3 (development build; source identity not recorded)), renames=on
+{200: 20000}
+serve log warnings: 0

@@ -212,17 +212,35 @@ fn openat2_supported(root: &OwnedFd) -> bool {
     open_beneath(root, ".").is_ok()
 }
 
+/// Attempts per lookup when `openat2` reports a resolution race.
+const OPENAT2_ATTEMPTS: usize = 32;
+
 fn open_beneath(root: &OwnedFd, rel: &str) -> std::io::Result<std::fs::File> {
     use rustix::fs::{Mode, OFlags, ResolveFlags};
-    let fd = rustix::fs::openat2(
-        root,
-        rel,
-        OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOCTTY | OFlags::NONBLOCK,
-        Mode::empty(),
-        ResolveFlags::BENEATH | ResolveFlags::NO_MAGICLINKS,
-    )?;
-    let f = std::fs::File::from(fd);
-    Ok(f)
+    // With RESOLVE_BENEATH the kernel returns EAGAIN when it cannot ensure
+    // that a ".." component — here inside the relative channel symlinks
+    // `../../.generations/...` — did not escape, because a rename or mount
+    // happened anywhere on the system during the lookup (openat2(2)). That
+    // is a transient race, not a missing file: retry the complete,
+    // unchanged RESOLVE_BENEATH lookup a bounded number of times
+    // (review RP-02; previously the EAGAIN surfaced as 404).
+    let mut attempt = 0;
+    loop {
+        match rustix::fs::openat2(
+            root,
+            rel,
+            OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOCTTY | OFlags::NONBLOCK,
+            Mode::empty(),
+            ResolveFlags::BENEATH | ResolveFlags::NO_MAGICLINKS,
+        ) {
+            Ok(fd) => return Ok(std::fs::File::from(fd)),
+            Err(rustix::io::Errno::AGAIN) if attempt + 1 < OPENAT2_ATTEMPTS => {
+                attempt += 1;
+                std::thread::yield_now();
+            }
+            Err(e) => return Err(e.into()),
+        }
+    }
 }
 
 /// Parses a single `bytes=` range against `len`. `Ok(None)` = no/ignored range.
@@ -621,6 +639,46 @@ mod tests {
         ] {
             assert!(safe_path(bad).is_none(), "{bad}");
         }
+    }
+
+    /// RP-02: lookups through the relative channel symlink (".." inside
+    /// RESOLVE_BENEATH) must not fail while renames happen elsewhere on the
+    /// system; the kernel reports EAGAIN for such races and open_beneath
+    /// retries. Without the retry this loop fails within a few thousand
+    /// iterations on a host with concurrent renames.
+    #[test]
+    fn beneath_lookup_survives_concurrent_renames() {
+        let d = tempfile::tempdir().unwrap();
+        let root = std::fs::canonicalize(d.path()).unwrap();
+        std::fs::create_dir_all(root.join(".generations/g/r/c/g1/files")).unwrap();
+        std::fs::write(root.join(".generations/g/r/c/g1/files/a.txt"), b"x").unwrap();
+        std::fs::create_dir_all(root.join("g/r")).unwrap();
+        std::os::unix::fs::symlink("../../.generations/g/r/c/g1", root.join("g/r/c")).unwrap();
+        let fd = open_root(&root).unwrap();
+        if !openat2_supported(&fd) {
+            return; // canonical-path fallback mode has no such race
+        }
+        let other = tempfile::tempdir().unwrap();
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let renamer = {
+            let (stop, dir) = (stop.clone(), other.path().to_path_buf());
+            std::fs::write(dir.join("x"), b"").unwrap();
+            std::thread::spawn(move || {
+                while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                    let _ = std::fs::rename(dir.join("x"), dir.join("y"));
+                    let _ = std::fs::rename(dir.join("y"), dir.join("x"));
+                }
+            })
+        };
+        let mut failures = 0;
+        for _ in 0..50_000 {
+            if open_beneath(&fd, "g/r/c/files/a.txt").is_err() {
+                failures += 1;
+            }
+        }
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        renamer.join().unwrap();
+        assert_eq!(failures, 0, "lookups failed under concurrent renames");
     }
 
     #[test]
