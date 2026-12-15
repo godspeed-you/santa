@@ -9,6 +9,7 @@
 set -eu
 kind=$1 image=$2
 here=$(cd "$(dirname "$0")/../.." && pwd)
+SANTA_IMAGES_LOCK=$here/tests/images.lock; . "$here/tests/lib/images.sh"
 work=$(mktemp -d /tmp/santa-feas.XXXXXX)
 net=santa-feas-$$
 trap 'docker rm -f "$net-web" "$net-cli" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
@@ -29,7 +30,7 @@ fi
 cp "$work/repo-key.asc" "$work/repo/"
 chmod -R a+rX "$work"
 docker network create --internal "$net" >/dev/null
-docker run -d --name "$net-web" --network "$net" --network-alias repo -v "$work/repo:/usr/share/nginx/html:ro" nginx:alpine >/dev/null
+docker run -d --name "$net-web" --network "$net" --network-alias repo -v "$work/repo:/usr/share/nginx/html:ro" "$(image_ref nginx:alpine)" >/dev/null
 sleep 1
 mkdir -p "$work/pkgkeys"; cp $fx/keys/rpm-trusted-*.asc "$work/pkgkeys/"; chmod -R a+rX "$work"
 cp tests/clients/client-$kind.sh "$work/client.sh"

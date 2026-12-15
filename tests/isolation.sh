@@ -6,9 +6,10 @@
 # Also validates the systemd units offline (verify + security exposure).
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
+SANTA_IMAGES_LOCK=$here/tests/images.lock; . "$here/tests/lib/images.sh"
 bin=${SANTA_BIN:-$(ls "$here"/dist/santa-*-x86_64-linux-musl | head -1)}
 echo "# binary under test: $(basename "$bin") sha256 $(sha256sum "$bin" | cut -c1-64)"
-image=${1:-debian:12}
+image=$(image_ref "${1:-debian:12}")
 work=$(mktemp -d /tmp/santa-iso.XXXXXX); mkdir -p "$work/ex"; chmod 777 "$work/ex"
 c=santa-iso-$$
 trap 'docker exec $c sh -c "rm -rf /exchange/*" >/dev/null 2>&1; docker rm -f $c >/dev/null 2>&1; docker network rm $c-net >/dev/null 2>&1; rm -rf "$work"' EXIT
@@ -54,7 +55,7 @@ case "$st" in *" 200 "*) pass "serve still answers HTTP 200 after management shu
 
 '
 # systemd unit validation (offline; no systemd PID 1 is booted).
-docker run --rm -v "$here/packaging/systemd:/u:ro" -v "$bin:/usr/local/bin/santa:ro" debian:12 sh -c '
+docker run --rm -v "$here/packaging/systemd:/u:ro" -v "$bin:/usr/local/bin/santa:ro" "$(image_ref debian:12)" sh -c '
 apt-get -qq update >/dev/null; apt-get -qq install -y systemd >/dev/null 2>&1
 useradd -r santa-manage; useradd -r santa-serve; groupadd -r santa-admin
 cp /u/*.service /etc/systemd/system/

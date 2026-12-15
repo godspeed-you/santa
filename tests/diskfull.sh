@@ -5,9 +5,10 @@
 # and operation resumes once space is freed.
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
+SANTA_IMAGES_LOCK=$here/tests/images.lock; . "$here/tests/lib/images.sh"
 bin=${SANTA_BIN:-$(ls "$here"/dist/santa-*-x86_64-linux-musl | head -1)}
 echo "# binary under test: $(basename "$bin") sha256 $(sha256sum "$bin" | cut -c1-64)"
-docker run --rm --tmpfs /data:size=64m,mode=0755 -v "$bin:/santa:ro" debian:12 sh -eu -c '
+docker run --rm --tmpfs /data:size=64m,mode=0755 -v "$bin:/santa:ro" "$(image_ref debian:12)" sh -eu -c '
 pass() { echo "PASS: $*"; }; fail() { echo "FAIL: $*"; exit 1; }
 R=/data/santa; mkdir -p $R/run
 cat > /cfg.toml <<CFG

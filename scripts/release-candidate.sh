@@ -13,6 +13,7 @@
 # 4. scripts/verify-provenance.sh verifies the result.
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd)
+SANTA_IMAGES_LOCK=$repo/tests/images.lock; . "$repo/tests/lib/images.sh"
 out=${1:-$repo/dist}
 if [ -n "$(git -C "$repo" status --porcelain --untracked-files=all)" ]; then
   echo "release-candidate: working tree is not clean" >&2; exit 3
@@ -69,7 +70,7 @@ for arch in x86_64 aarch64; do
 done
 ( cd "$out" && sha256sum santa-* provenance.json build-info-*.json > SHA256SUMS )
 # Test signing in a throwaway container (gnupg is build/test tooling only).
-docker run --rm -v "$out:/d" debian:13 sh -euc '
+docker run --rm -v "$out:/d" "$(image_ref debian:13)" sh -euc '
   apt-get -qq update >/dev/null && apt-get -qq install -y gnupg >/dev/null 2>&1
   export GNUPGHOME=$(mktemp -d)
   gpg --batch --pinentry-mode loopback --passphrase "" --quick-gen-key "Santa RC TEST signing key - not a production identity <rc-test@example.invalid>" ed25519 sign 30d >/dev/null 2>&1

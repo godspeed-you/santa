@@ -12,8 +12,11 @@
 set -eu
 dist=$(cd "$1" && pwd); repo=$(cd "$2" && pwd); want=$3; key=$(cd "$(dirname "$4")" && pwd)/$(basename "$4")
 fail() { echo "VERIFY FAIL: $*" >&2; exit 1; }
+here=$(cd "$(dirname "$0")/.." && pwd)
+SANTA_IMAGES_LOCK=$here/tests/images.lock; . "$here/tests/lib/images.sh"
+verifier=$(image_ref debian:13)
 cp "$key" "$dist/.verify-key.asc" 2>/dev/null || true
-docker run --rm --network none -v "$dist:/d:ro" debian:13 sh -euc 'cd /d; sqv --keyring .verify-key.asc SHA256SUMS.asc SHA256SUMS >/dev/null && sha256sum --quiet -c SHA256SUMS' \
+docker run --rm --network none -v "$dist:/d:ro" "$verifier" sh -euc 'cd /d; sqv --keyring .verify-key.asc SHA256SUMS.asc SHA256SUMS >/dev/null && sha256sum --quiet -c SHA256SUMS' \
   || { rm -f "$dist/.verify-key.asc"; fail "signature or checksum verification failed"; }
 rm -f "$dist/.verify-key.asc"
 echo "ok: SHA256SUMS signature (sqv) and all digests"

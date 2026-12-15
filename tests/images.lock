@@ -1,0 +1,17 @@
+# Container images used by acceptance and release-verification scripts
+# (review N-04). Readable name -> immutable reference. The digests are the
+# multi-platform manifest-list digests, so the same reference selects the
+# amd64 or arm64 variant (`--platform`). Scripts refuse images that are not
+# listed here. Update deliberately and record the change in the evidence.
+#
+# name                 reference
+debian:12              debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
+debian:13              debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+ubuntu:22.04           ubuntu@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+ubuntu:24.04           ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+almalinux:9            almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+almalinux:10           almalinux@sha256:ccf217024b3d5e268cc208d1edb384a1edee6359370cf6ea1ecbc42254e57375
+fedora:43              fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
+opensuse/leap:16.0     opensuse/leap@sha256:4aabe81160354b70500ec91944ae99f8cbc6686a1846b58691e10995baeda9f8
+nginx:alpine           nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+python:3.12-slim       python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b

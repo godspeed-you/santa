@@ -9,6 +9,7 @@
 set -eu
 server=$1; shift
 here=$(cd "$(dirname "$0")/../.." && pwd)
+SANTA_IMAGES_LOCK=$here/tests/images.lock; . "$here/tests/lib/images.sh"
 bin=${SANTA_BIN:-$(ls "$here"/dist/santa-*-x86_64-linux-musl | head -1)}
 platform=${SANTA_PLATFORM:-}            # server container platform (e.g. linux/arm64)
 cplatform=${SANTA_CLIENT_PLATFORM:-}    # client container platform
@@ -18,9 +19,11 @@ trap 'docker exec "$net-srv" rm -rf /exchange/pkgkeys /exchange/state /exchange/
 mkdir -p "$work/exchange"; chmod 777 "$work/exchange"
 docker network create --internal "$net" >/dev/null
 [ -n "$platform$cplatform" ] && echo "# execution method: containers for non-native platforms run under qemu user-mode emulation (binfmt)"
-echo "== server $server [${platform:-native}] ($(docker image inspect --format '{{index .RepoDigests 0}}' "$server" 2>/dev/null || echo "$server")), binary sha256 $(sha256sum "$bin" | cut -c1-16)"
+echo "# host $(uname -m); server platform ${platform:-native}; client platform ${cplatform:-native}; images resolved through tests/images.lock; clients on an internal network without Internet"
+sref=$(image_ref "$server")
+echo "== server $server [${platform:-native}] image $sref, binary $(basename "$bin") sha256 $(sha256sum "$bin" | cut -c1-64)"
 docker run -d --name "$net-srv" --network "$net" --network-alias repo ${platform:+--platform $platform} \
-  -v "$bin:/usr/local/bin/santa:ro" -v "$here/tests:/santa-tests:ro" -v "$work/exchange:/exchange" "$server" sleep 7200 >/dev/null
+  -v "$bin:/usr/local/bin/santa:ro" -v "$here/tests:/santa-tests:ro" -v "$work/exchange:/exchange" "$sref" sleep 7200 >/dev/null
 # Minimal server prerequisites only (users/setpriv); no Santa runtime dependencies.
 docker exec "$net-srv" sh -c 'command -v useradd >/dev/null || (command -v dnf >/dev/null && dnf -q -y install shadow-utils util-linux >/dev/null 2>&1) || true'
 docker exec "$net-srv" sh /santa-tests/clients/server-setup.sh
@@ -30,12 +33,13 @@ cp "$gpgkey" "$work/exchange/other-key.asc"; chmod a+r "$work/exchange/other-key
 srv() { docker exec "$net-srv" sh /santa-tests/clients/server-ctl.sh "$@"; }
 failed=""
 for img in "$@"; do
+  ref=$(image_ref "$img")
   name=$net-cli-$(echo "$img" | tr ':/.' '___')
-  if docker run --rm ${cplatform:+--platform $cplatform} --entrypoint sh "$img" -c 'command -v apt-get' >/dev/null 2>&1; then kind=apt; url=http://repo:8080/apt/deb/stable/; else kind=rpm; url=http://repo:8080/rpm/el/stable/; fi
+  if docker run --rm ${cplatform:+--platform $cplatform} --entrypoint sh "$ref" -c 'command -v apt-get' >/dev/null 2>&1; then kind=apt; url=http://repo:8080/apt/deb/stable/; else kind=rpm; url=http://repo:8080/rpm/el/stable/; fi
   if ! (
   set -e
-  echo "== client $img [${cplatform:-native}] ($(docker image inspect --format '{{index .RepoDigests 0}}' "$img" 2>/dev/null || echo local)) kind=$kind"
-  docker run -d --name "$name" --network "$net" ${cplatform:+--platform $cplatform} -e REPO_URL=$url -v "$work/exchange:/work:ro" -v "$here/tests/clients:/c:ro" "$img" sleep 3600 >/dev/null || exit 1
+  echo "== client $img [${cplatform:-native}] image $ref kind=$kind"
+  docker run -d --name "$name" --network "$net" ${cplatform:+--platform $cplatform} -e REPO_URL=$url -v "$work/exchange:/work:ro" -v "$here/tests/clients:/c:ro" "$ref" sleep 3600 >/dev/null || exit 1
   # set -e is ignored inside `if ! ( ... )`, so failures exit explicitly.
   cx() { docker exec -e REPO_URL=$url "$name" sh /c/client-$kind.sh "$@" || exit 1; }
   srv() { docker exec "$net-srv" sh /santa-tests/clients/server-ctl.sh "$@" || exit 1; }

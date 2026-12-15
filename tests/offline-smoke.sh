@@ -4,9 +4,11 @@
 # generate a key, run santa manage, publish a generic artifact and verify it
 # with santa verify.   tests/offline-smoke.sh <dist-dir>
 set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+SANTA_IMAGES_LOCK=$here/tests/images.lock; . "$here/tests/lib/images.sh"
 dist=$(cd "$1" && pwd)
 echo "# binary under test: $(ls "$dist"/santa-*-x86_64-linux-musl | xargs basename) sha256 $(sha256sum "$dist"/santa-*-x86_64-linux-musl | cut -c1-64)"
-docker run --rm --network none -v "$dist:/d:ro" debian:12 sh -euc '
+docker run --rm --network none -v "$dist:/d:ro" "$(image_ref debian:12)" sh -euc '
 cd /d && sha256sum --quiet -c SHA256SUMS && echo "ok: checksums"
 cp santa-*-x86_64-linux-musl /tmp/santa && chmod +x /tmp/santa
 R=/tmp/r; mkdir -p $R/run
