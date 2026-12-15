@@ -1,0 +1,22 @@
+# Baseline before any rc.3 change: commit acf66960fa5f2f70c62ce7759cd90fcb31782d085321bd6215ba88af274b8649 (= rc.2 code + preserved re-review), 2026-12-15T12:00:09Z
+# cargo test --locked --features fault-injection --test review_rc2 -- --include-ignored
+
+running 2 tests
+test revoked_signing_subkey_blocks_previously_imported_rpm ... FAILED
+test subkey_signed_rpm_import_policy ... ok
+
+failures:
+
+---- revoked_signing_subkey_blocks_previously_imported_rpm stdout ----
+
+thread 'revoked_signing_subkey_blocks_previously_imported_rpm' (1209496) panicked at tests/review_rc2.rs:125:5:
+RPM signed by a revoked signing subkey was admitted to a draft
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    revoked_signing_subkey_blocks_previously_imported_rpm
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+error: test failed, to rerun pass `--test review_rc2`
