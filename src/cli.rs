@@ -12,7 +12,7 @@ use crate::client::{CliError, Client, Endpoint, exit};
 use crate::http::percent_encode as enc;
 
 #[derive(Parser, Debug)]
-#[command(name = "santa", version, about = "Minimal universal package repository manager", long_about = None)]
+#[command(name = "santa", version = env!("SANTA_VERSION_LINE"), about = "Minimal universal package repository manager", long_about = None)]
 pub struct Cli {
     /// Local management socket (default /run/santa/manage.sock; env SANTA_SOCKET).
     #[arg(long, global = true, env = "SANTA_SOCKET")]

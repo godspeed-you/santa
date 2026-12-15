@@ -280,6 +280,7 @@ async fn route(
         (["version"], &M::GET) => ok(
             serde_json::json!({
                 "name": "santa", "version": env!("CARGO_PKG_VERSION"), "api": API_VERSION,
+                "source": {"commit": env!("SANTA_SOURCE_COMMIT_EMBEDDED"), "tree": env!("SANTA_SOURCE_TREE_EMBEDDED")},
                 "formats": ["apt", "rpm", "generic"],
                 "capabilities": ["artifacts.stream-import", "drafts.revisioned", "snapshots", "promote", "publish", "refresh", "rollback", "export", "gc", "audit", "idempotency-keys"],
                 "identity": {"id": actor.id, "scope": actor.scope.as_str()},

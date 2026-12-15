@@ -1,6 +1,6 @@
 [package]
 name = "santa"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.2"
 edition = "2024"
 rust-version = "1.94"
 license = "Apache-2.0"
@@ -19,6 +19,8 @@ path = "src/lib.rs"
 [features]
 # Test-only fault injection points (never enabled for release builds).
 fault-injection = []
+# Fuzzing-only entry points (never enabled for release builds).
+fuzzing = []
 
 [dependencies]
 pgp = { version = "=0.22.1", default-features = false }
