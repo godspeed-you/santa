@@ -1,0 +1,24 @@
+# Targeted fuzzing of rc.2-modified code (cargo-fuzz -O, nightly, seeded from fuzz/seeds, seed=11)
+== rpm_extract 300s
+#988798	DONE   cov: 4379 ft: 10393 corp: 1105/6039Kb lim: 12973 exec/s: 3285 rss: 342Mb
+Done 988798 runs in 301 second(s)
+== manifest_inventory 300s
+#1767485	DONE   cov: 10725 ft: 28214 corp: 4225/971Kb lim: 1645 exec/s: 5872 rss: 538Mb
+Done 1767485 runs in 301 second(s)
+== rpm_parse 180s
+#1585694	DONE   cov: 3920 ft: 7619 corp: 336/2154Kb lim: 19006 exec/s: 8760 rss: 450Mb
+Done 1585694 runs in 181 second(s)
+== serve_path 120s (first pass: no result line; the outer timeout ended cargo before libFuzzer reported, rerun below)
+== deb_parse 120s (first pass: same; rerun below)
+== control_parse 60s
+#2924583	DONE   cov: 760 ft: 2805 corp: 989/95Kb lim: 11425 exec/s: 47943 rss: 514Mb
+Done 2924583 runs in 61 second(s)
+# Reruns of serve_path and deb_parse (same options, -timeout=10 per input), invoked directly
+== serve_path 120s
+#6049210	DONE   cov: 375 ft: 1416 corp: 487/38Kb lim: 46158 exec/s: 49993 rss: 544Mb
+Done 6049210 runs in 121 second(s)
+== deb_parse 120s
+#2184026	DONE   cov: 3942 ft: 10411 corp: 1011/1809Kb lim: 40628 exec/s: 18049 rss: 374Mb
+Done 2184026 runs in 121 second(s)
+# Result: no crash, leak, timeout or OOM in any target; fuzz/artifacts/* empty.
+# Total: rpm_extract 300 s, manifest_inventory 300 s, rpm_parse 180 s, serve_path 120 s, deb_parse 120 s, control_parse 60 s.
