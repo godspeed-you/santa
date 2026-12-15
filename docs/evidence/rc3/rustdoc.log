@@ -1,0 +1,11 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate rustdoc, commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, 2026-12-15T13:07:44Z
+# command: sh -c cd <clone>/src && CARGO_TARGET_DIR=<clone>/target RUSTDOCFLAGS='-D warnings' cargo doc --locked --no-deps
+    Checking tokio v1.54.2
+   Compiling santa v0.1.0-rc.3 (<clone>/src)
+    Checking hyper v1.13.1
+    Checking tokio-rustls v0.26.6
+    Checking hyper-util v0.1.22
+ Documenting santa v0.1.0-rc.3 (<clone>/src)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.42s
+   Generated <clone>/target/doc/santa/index.html

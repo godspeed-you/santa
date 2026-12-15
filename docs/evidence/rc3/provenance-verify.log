@@ -1,0 +1,8 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate provenance-verify, commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, 2026-12-15T13:07:58Z
+# command: <repo>/scripts/verify-provenance.sh <repo>/dist <repo> 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808 <repo>/dist/RC-TEST-SIGNING-KEY.asc
+ok: SHA256SUMS signature (sqv) and all digests
+ok: provenance binds commit 387a5c8c8584 tree 87550af2711a to 2 artifacts
+ok: santa-0.1.0-rc.3-x86_64-linux-musl --version embeds the source identity
+ok: every artifact embeds commit and tree
+VERIFY OK

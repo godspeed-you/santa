@@ -1,0 +1,7 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate audit, commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, 2026-12-15T13:07:52Z
+# command: sh -c cd <clone>/src && CARGO_TARGET_DIR=<clone>/target cargo audit
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1650 security advisories (from <home>/.cargo/advisory-db)
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (273 crate dependencies)

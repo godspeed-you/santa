@@ -1,0 +1,8 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate provenance-negative, commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, 2026-12-15T13:08:00Z
+# command: <repo>/tests/provenance-negative.sh <repo>/dist <repo> 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808
+PASS: unmodified release verifies against 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808
+PASS: verification against a different commit (e961771c6f8d3483f66285fac6cd3b5f832271285f4c6b3df87785e4535087bf) fails
+PASS: a modified artifact fails verification
+PASS: provenance re-pointed to another commit (checksums recomputed, not re-signed) fails
+PASS: tampered provenance fails

@@ -1,0 +1,23 @@
+# Targeted fuzzing of rc.3-modified code at commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808
+# CORRECTED HEADER: the run's original first line named the toolchain as 'nightly-2026-12-01 ... from rust-toolchain of fuzz/'; the toolchain actually used was rustc 1.100.0-nightly (c54751567 2026-08-22) (cargo +nightly). Options: cargo-fuzz -O, seeded from fuzz/seeds, -seed=11, -timeout=10, -rss_limit_mb=2048, -max_len=262144. Raw (redacted) outputs: fuzz-raw/.
+== trust_material 600s
+exit 0
+#1506434	DONE   cov: 10565 ft: 30662 corp: 3020/2819Kb lim: 3104 exec/s: 2506 rss: 485Mb
+Done 1506434 runs in 601 second(s)
+== rpm_extract 300s
+exit 0
+#660512	DONE   cov: 4362 ft: 10202 corp: 1065/5934Kb lim: 10633 exec/s: 2194 rss: 341Mb
+Done 660512 runs in 301 second(s)
+== rpm_parse 300s
+exit 0
+#2523914	DONE   cov: 4041 ft: 8250 corp: 421/2901Kb lim: 27882 exec/s: 8385 rss: 500Mb
+Done 2523914 runs in 301 second(s)
+== manifest_inventory 300s
+exit 0
+#1344329	DONE   cov: 10931 ft: 27059 corp: 3713/954Kb lim: 1435 exec/s: 4466 rss: 512Mb
+Done 1344329 runs in 301 second(s)
+== serve_path 120s
+exit 0
+#5768288	DONE   cov: 375 ft: 1404 corp: 492/40Kb lim: 43158 exec/s: 47671 rss: 610Mb
+Done 5768288 runs in 121 second(s)
+# artifacts: 0 files

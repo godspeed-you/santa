@@ -1,0 +1,20 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate perf, commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, 2026-12-15T13:22:55Z
+# command: <repo>/tests/perf/perf.sh
+{"metric":"env","cpu":"Intel(R) Core(TM) i7-6600U CPU @ 2.60GHz","cpus":4,"mem_kb":20328744,"fs":"zfs","kernel":"7.0.0-44-generic","binary":"santa-0.1.0-rc.3-x86_64-linux-musl","binary_bytes":7991056,"profile":"release opt-level=s lto codegen-units=1 strip"}
+{"metric":"idle_rss_30s_median_kb","manage":5104,"serve":2984}
+{"metric":"idle_rss_serve_30s_median_kb","serve":2984}
+{"metric":"import_10k","imports":10000,"seconds":38.77,"per_second":257.9,"p50_ms":3.31,"p95_ms":6.54}
+{"metric":"list_10k","pages":10,"items":10000,"seconds":0.37}
+{"metric":"draft_10k","draft_members":10000,"put_seconds":0.52,"body_bytes":1000035}
+{"metric":"publish_10k","seconds":13.324705220,"manifest_bytes":2656920}
+{"metric":"after_10k_rss_kb","manage":7876,"manage_peak":30924}
+{"metric":"import_512MiB","seconds":7.327391108,"MiB_s":69.874,"manage_peak_rss_kb":30924}
+{"metric":"repeated_identical_imports","repeats":3,"objects_kb_apparent_before":524522,"objects_kb_apparent_after":524522}
+{"metric":"publish_with_512MiB","seconds":21.446719369,"manage_peak_rss_kb":33268}
+{"metric":"download_64x512MiB_default_limits","streams":64,"completed":32,"refused_503":32,"errors":0,"all_hashes_correct":true,"bytes":17179869184,"seconds":74.74,"aggregate_MiB_s":219.2,"p50_s":73.96,"p95_s":74.64,"max_connections_per_ip":32}
+{"metric":"download_64x512MiB","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":145.92,"aggregate_MiB_s":224.6,"p50_s":144.59,"p95_s":145.80,"max_connections_per_ip":0,"serve_peak_rss_kb":18532,"serve_rss_after_kb":3384}
+{"metric":"download_128x_small","streams":128,"completed":128,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":2688,"seconds":0.02,"aggregate_MiB_s":0.1,"p50_s":0.01,"p95_s":0.01,"max_connections_per_ip":0,"serve_peak_rss_kb":18532}
+{"metric":"storage","private_objects_kb":583243,"catalog_kb":8551,"published_kb":764444,"payload_kb":564288}
+{"metric":"gc_plan","seconds":4.086130255,"items":0}
+{"metric":"final_rss_kb","manage":7924,"manage_peak":33268,"serve":3392,"serve_peak":18532}

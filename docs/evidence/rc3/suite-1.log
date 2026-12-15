@@ -1,0 +1,416 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate suite-1, commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, 2026-12-15T13:02:37Z
+# command: sh -c cd <clone>/src && CARGO_TARGET_DIR=<clone>/target cargo test --locked --features fault-injection
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.191
+   Compiling zeroize v1.9.2
+   Compiling typenum v1.20.1
+   Compiling subtle v2.6.1
+   Compiling const-oid v0.9.6
+   Compiling serde_core v1.0.230
+   Compiling base64ct v1.8.3
+   Compiling cpufeatures v0.2.17
+   Compiling pem-rfc7468 v0.7.0
+   Compiling generic-array v0.14.7
+   Compiling der v0.7.10
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling block-buffer v0.10.4
+   Compiling inout v0.1.4
+   Compiling crypto-common v0.1.7
+   Compiling itoa v1.0.19
+   Compiling digest v0.10.7
+   Compiling cipher v0.4.4
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling radium v0.7.0
+   Compiling spki v0.7.3
+   Compiling hmac v0.12.1
+   Compiling bytes v1.12.2
+   Compiling pkcs8 v0.10.2
+   Compiling base16ct v0.2.0
+   Compiling memchr v2.8.4
+   Compiling funty v2.0.0
+   Compiling serde v1.0.230
+   Compiling signature v2.2.0
+   Compiling zmij v1.0.23
+   Compiling bitvec v1.1.1
+   Compiling serdect v0.2.0
+   Compiling serde_json v1.0.157
+   Compiling hkdf v0.12.4
+   Compiling sec1 v0.7.3
+   Compiling crypto-bigint v0.5.5
+   Compiling strsim v0.11.1
+   Compiling libm v0.2.16
+   Compiling zerocopy v0.8.66
+   Compiling rfc6979 v0.4.0
+   Compiling num-traits v0.2.19
+   Compiling ff v0.13.1
+   Compiling group v0.13.0
+   Compiling elliptic-curve v0.13.8
+   Compiling sha2 v0.10.9
+   Compiling smallvec v1.16.6
+   Compiling darling_core v0.20.11
+   Compiling pin-project-lite v0.2.19
+   Compiling ecdsa v0.16.9
+   Compiling num-integer v0.1.47
+   Compiling errno v0.3.15
+   Compiling untrusted v0.9.0
+   Compiling once_cell v1.21.4
+   Compiling spin v0.9.9
+   Compiling lazy_static v1.5.1
+   Compiling ring v0.17.14
+   Compiling signal-hook-registry v1.4.9
+   Compiling num-iter v0.1.46
+   Compiling primeorder v0.13.6
+   Compiling aead v0.5.2
+   Compiling http v1.6.0
+   Compiling ctr v0.9.2
+   Compiling darling_macro v0.20.11
+   Compiling universal-hash v0.5.1
+   Compiling mio v1.2.6
+   Compiling ppv-lite86 v0.2.21
+   Compiling darling v0.20.11
+   Compiling socket2 v0.6.7
+   Compiling rustls-pki-types v1.16.0
+   Compiling rand_chacha v0.3.1
+   Compiling rand_core v0.10.1
+   Compiling rand v0.8.8
+   Compiling opaque-debug v0.3.1
+   Compiling bitflags v2.13.2
+   Compiling byteorder v1.5.1
+   Compiling futures-core v0.3.34
+   Compiling polyval v0.6.2
+   Compiling tokio v1.54.2
+   Compiling curve25519-dalek v4.1.3
+   Compiling derive_builder_core v0.20.2
+   Compiling num-bigint-dig v0.8.6
+   Compiling http-body v1.1.0
+   Compiling aes v0.8.4
+   Compiling dbl v0.3.2
+   Compiling crc-catalog v2.5.0
+   Compiling keccak v0.1.6
+   Compiling foldhash v0.2.0
+   Compiling simd-adler32 v0.3.10
+   Compiling try-lock v0.2.5
+   Compiling log v0.4.35
+   Compiling adler2 v2.0.1
+   Compiling want v0.3.2
+   Compiling miniz_oxide v0.9.1
+   Compiling hashbrown v0.17.2
+   Compiling sha3 v0.10.9
+   Compiling crc v3.4.0
+   Compiling cmac v0.7.2
+   Compiling derive_builder_macro v0.20.2
+   Compiling ghash v0.5.1
+   Compiling crc32fast v1.5.6
+   Compiling httparse v1.10.1
+   Compiling rustls-webpki v0.103.17
+   Compiling serdect v0.3.0
+   Compiling ed25519 v2.2.3
+   Compiling pkcs1 v0.7.5
+   Compiling sha1 v0.10.7
+   Compiling blake2 v0.10.6
+   Compiling password-hash v0.5.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling clap_lex v1.1.2
+   Compiling winnow v1.0.5
+   Compiling httpdate v1.0.3
+   Compiling zlib-rs v0.6.9
+   Compiling anstyle v1.0.15
+   Compiling atomic-waker v1.1.2
+   Compiling hyper v1.13.1
+   Compiling rustix v1.1.6
+   Compiling clap_builder v4.6.10
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling argon2 v0.5.3
+   Compiling flate2 v1.1.11
+   Compiling num_enum v0.7.6
+   Compiling rustls v0.23.49
+   Compiling rsa v0.9.10
+   Compiling sha1-checked v0.10.0
+   Compiling ed25519-dalek v2.2.0
+   Compiling cx448 v0.1.1
+   Compiling snafu v0.9.2
+   Compiling libsqlite3-sys v0.41.0
+   Compiling derive_builder v0.20.2
+   Compiling aes-gcm v0.10.3
+   Compiling hashlink v0.12.3
+   Compiling eax v0.5.0
+   Compiling bitfields v3.2.4
+   Compiling getrandom v0.4.4
+   Compiling filetime v0.2.30
+   Compiling aes-kw v0.2.1
+   Compiling dsa v0.6.3
+   Compiling x25519-dalek v2.0.1
+   Compiling camellia v0.1.0
+   Compiling blowfish v0.9.1
+   Compiling ocb3 v0.1.0
+   Compiling p384 v0.13.1
+   Compiling p256 v0.13.2
+   Compiling p521 v0.13.3
+   Compiling k256 v0.13.4
+   Compiling derive_more v2.1.1
+   Compiling nom v8.0.0
+   Compiling buffer-redux v2.0.0
+   Compiling serde_spanned v1.1.3
+   Compiling toml_datetime v0.7.5+spec-1.1.0
+   Compiling cfb-mode v0.8.2
+   Compiling twofish v0.7.1
+   Compiling cast5 v0.11.1
+   Compiling des v0.8.1
+   Compiling idea v0.5.1
+   Compiling md-5 v0.10.6
+   Compiling ripemd v0.1.3
+   Compiling block-padding v0.3.3
+   Compiling winnow v0.7.15
+   Compiling replace_with v0.1.8
+   Compiling base64 v0.22.1
+   Compiling powerfmt v0.2.1
+   Compiling num-conv v0.2.2
+   Compiling hex v0.4.3
+   Compiling twox-hash v2.1.5
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling deranged v0.5.9
+   Compiling santa v0.1.0-rc.3 (<clone>/src)
+   Compiling time-core v0.1.9
+   Compiling fallible-iterator v0.3.0
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling toml v0.9.12+spec-1.1.0
+   Compiling futures-util v0.3.34
+   Compiling rusqlite v0.44.0
+   Compiling time v0.3.55
+   Compiling pgp v0.22.1
+   Compiling ruzstd v0.9.1
+   Compiling clap v4.6.10
+   Compiling tokio-rustls v0.26.6
+   Compiling tar v0.4.46
+   Compiling hyper-util v0.1.22
+   Compiling cpufeatures v0.3.2
+   Compiling lzma-rs v0.3.0
+   Compiling http-body-util v0.1.5
+   Compiling base64 v0.23.1
+   Compiling chacha20 v0.10.2
+   Compiling pem v4.0.0
+   Compiling yasna v0.6.0
+   Compiling rand v0.10.5
+   Compiling rand_xorshift v0.5.0
+   Compiling regex-syntax v0.8.12
+   Compiling fastrand v2.5.0
+   Compiling core_detect v1.0.0
+   Compiling unarray v0.1.4
+   Compiling tempfile v3.27.0
+   Compiling rcgen v0.14.12
+   Compiling proptest v1.12.0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 39s
+     Running unittests src/lib.rs (<clone>/target/debug/deps/santa-b3af94017df80883)
+
+running 39 tests
+test backend::apt::tests::settings_validation ... ok
+test backend::deb::tests::ar_rejects_garbage ... ok
+test backend::deb::tests::control_roundtrip ... ok
+test backend::deb::tests::control_rejects ... ok
+test backend::deb::tests::versions ... ok
+test backend::generic::tests::coordinates ... ok
+test backend::rpm::tests::header_bounds ... ok
+test backend::apt::tests::empty_repository_is_valid ... ok
+test backend::rpm::tests::rejects_non_rpm ... ok
+test backend::rpmmd::tests::escaping_and_evr ... ok
+test backend::rpmmd::tests::gzip_deterministic ... ok
+test backend::rpm::tests::overlapping_entries_bounded ... ok
+test catalog::tests::foreign_keys_enforced ... ok
+test catalog::tests::unrecognized_database_refused ... ok
+test client::tests::endpoints ... ok
+test config::tests::parses_minimal ... ok
+test config::tests::rejects_unknown_and_unsafe ... ok
+test config::tests::serve_config ... ok
+test conn::tests::bounded_independent_waiting ... ok
+test conn::tests::ipv6_peers_are_aggregated_by_64 ... ok
+test conn::tests::per_ip_cap_and_eviction ... ok
+test catalog::tests::create_migrate_and_refuse_newer ... ok
+test fsutil::tests::rel_paths ... ok
+test http::tests::query ... ok
+test catalog::tests::migrates_v1_catalog_to_v2_with_backup ... ok
+test serve::tests::caching ... ok
+test fsutil::tests::atomic_write_and_verified_copy ... ok
+test serve::tests::fd_resolution_is_required_in_openat2_mode ... ok
+test serve::tests::containment_both_modes ... ok
+test serve::tests::ranges ... ok
+test serve::tests::paths ... ok
+test util::tests::dates ... ok
+test util::tests::digest_parse ... ok
+test util::tests::limited_reader ... ok
+test util::tests::hex_roundtrip ... ok
+test util::tests::safe_component ... ok
+test util::tests::names ... ok
+test backend::generic::tests::manifest_sign_verify ... ok
+test openpgp::tests::sign_and_verify_roundtrip ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running unittests src/main.rs (<clone>/target/debug/deps/santa-dd88573305dcda7f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/availability.rs (<clone>/target/debug/deps/availability-a13013eefdbdeef0)
+
+running 11 tests
+test concurrent_admission_waits_do_not_accumulate ... ok
+test per_ip_connection_cap ... ok
+test reader_slow_bodies_cannot_lock_out_local_admin ... ok
+test full_wait_queue_refuses_immediately ... ok
+test slow_authorized_bodies_are_bounded ... ok
+test legitimate_downloads_survive_adversarial_clients ... ok
+test bounded_fds_and_memory_under_stalled_clients ... ok
+test stalled_readers_cannot_monopolize_serving ... ok
+test waiting_client_receives_freed_slot ... ok
+test unauthorized_and_cancelled_uploads_release_resources ... ok
+test write_stall_deadline_closes_stalled_transfer ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.93s
+
+     Running tests/backends.rs (<clone>/target/debug/deps/backends-4a75b5d5826ba647)
+
+running 8 tests
+test deb_rejects_compression_bomb_by_limit ... ok
+test deb_rejects_truncation_and_trailing_garbage ... ok
+test deb_fixtures_parse_all_compressions ... ok
+test rpm_rejects_truncations_without_panicking ... ok
+test rpm_rejects_untrusted_unsigned_and_wrong_trust ... ok
+test rpm_rejects_header_tamper_even_with_recomputed_digest ... ok
+test rpm_rejects_payload_tamper ... ok
+test rpm_trusted_fixtures_verify ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/contract.rs (<clone>/target/debug/deps/contract-79ab869bad3b6cc0)
+
+running 1 test
+test openapi_matches_routes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/crash.rs (<clone>/target/debug/deps/crash-c397c02df562b8a7)
+
+running 3 tests
+test crash_after_pointer_switch_converges_to_new_generation ... ok
+test crash_before_pointer_switch_keeps_old_publication ... ok
+test crash_during_staging_and_import ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.69s
+
+     Running tests/e2e.rs (<clone>/target/debug/deps/e2e-5c1122761a46c6ed)
+
+running 6 tests
+test oversized_upload_gets_structured_error ... ok
+test api_rejects_malformed_requests ... ok
+test socket_scope_narrowing ... ok
+test rejected_large_upload_is_deterministic ... ok
+test mtls_identities_and_scopes ... ok
+test cli_api_parity_exit_codes_and_serving ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/manager.rs (<clone>/target/debug/deps/manager-9167eb2254f1dbbd)
+
+running 17 tests
+test cas_dedup_idempotent_and_rejections ... ok
+test coordinate_collision_and_revision_conflicts ... ok
+test concurrent_identical_imports_yield_one_object ... ok
+test crash_before_switch_discards_on_restart ... ok
+test crash_after_pointer_switch_converges_on_restart ... ok
+test backup_restore_roundtrip ... ok
+test interrupted_import_recovered_and_lock_exclusive ... ok
+test export_activate_and_tamper_rejection ... ok
+test export_excludes_retained_files_of_older_generations ... ok
+test membership_validation ... ok
+test mutable_entrypoints_get_monotonic_mtime ... ok
+test publication_faults_keep_old_publication ... ok
+test size_limits_and_staging_quota ... ok
+test unsafe_layout_refused ... ok
+test signing_key_rotation_applies_to_next_publication ... ok
+test gc_plan_apply_respects_references ... ok
+test publish_lifecycle_retains_old_paths_and_rollback_is_fresh ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.36s
+
+     Running tests/properties.rs (<clone>/target/debug/deps/properties-fd5482b58f72c149)
+
+running 7 tests
+test inventory_parser_total ... ok
+test debian_versions ... ok
+test rel_paths_have_no_dot_segments ... ok
+test time_roundtrip ... ok
+test served_paths_never_escape ... ok
+test control_stanza_roundtrip ... ok
+test percent_roundtrip ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+     Running tests/remediation_rc2.rs (<clone>/target/debug/deps/remediation_rc2-a17e845536f8424a)
+
+running 12 tests
+test detached_data_requires_binary_signatures ... ok
+test management_retention_counts_from_supersession ... ok
+test interrupted_activation_recovers ... ok
+test revoked_certificate_is_not_currently_trusted ... ok
+test activation_freshness_and_override ... ok
+test trust_anchor_removed_from_keys_dir_is_enforced_after_restart ... ok
+test consecutive_activations_keep_retained_paths_reachable ... ok
+test trusted_keys_dir_permissions_are_validated ... ok
+test trust_withdrawal_cannot_race_publication ... ok
+test trust_withdrawal_is_enforced_at_every_boundary ... ok
+test receiving_cleanup_respects_supersession_deadline ... ok
+test unsupported_signing_keys_cannot_be_loaded_or_selected ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.02s
+
+     Running tests/remediation_rc3.rs (<clone>/target/debug/deps/remediation_rc3-7181e9429e9ad704)
+
+running 8 tests
+test reimport_extends_signer_evidence ... ok
+{"code":"untrusted_signer","level":"warn","msg":"stored RPM could not be re-verified; it stays without signer-key evidence and is refused for new use","role":"trust","sha256":"sha256:0bed33f68354848a34515c0b16e7c498129e3bcda4a60c42b5f0e031d9b014f0","ts":"2026-12-15T13:05:00Z"}
+{"code":"untrusted_signer","level":"warn","msg":"stored RPM could not be re-verified; it stays without signer-key evidence and is refused for new use","role":"trust","sha256":"sha256:3ce6dd1ada4c1ca2d9211c521e0ffe62e7744346bcd60288a966efa6a72a92e4","ts":"2026-12-15T13:05:00Z"}
+test certificate_copies_are_merged_not_replaced ... ok
+test primary_revocation_after_import_withdraws_all_its_keys ... ok
+{"code":"revoked_key","level":"warn","msg":"stored RPM could not be re-verified; it stays without signer-key evidence and is refused for new use","role":"trust","sha256":"sha256:0bed33f68354848a34515c0b16e7c498129e3bcda4a60c42b5f0e031d9b014f0","ts":"2026-12-15T13:05:01Z"}
+test incomplete_signer_evidence_is_reverified_or_refused ... ok
+test signer_identity_names_the_actual_signing_key ... ok
+{"certificate":"E992D6335A3F67856877B546D91D65916B54CCC1","level":"warn","msg":"a loaded certificate lacked a known revocation; the recorded revocation was re-applied","revoked_key":"E6922CC0CB1D99910FF2A2E65C9942B0039CC800","role":"trust","ts":"2026-12-15T13:05:01Z"}
+test trust_updates_cannot_race_publication_of_subkey_signed_packages ... ok
+test stale_certificate_material_cannot_resurrect_a_revoked_key ... ok
+test subkey_revocation_after_import_is_enforced_at_every_boundary ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.30s
+
+     Running tests/review_rc2.rs (<clone>/target/debug/deps/review_rc2-9f08f52642113849)
+
+running 2 tests
+test revoked_signing_subkey_blocks_previously_imported_rpm ... ok
+test subkey_signed_rpm_import_policy ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/review_v010.rs (<clone>/target/debug/deps/review_v010-8f580698ae923a28)
+
+running 8 tests
+test certify_only_primary_key_cannot_sign ... ok
+test revoked_certificate_is_rejected ... ok
+test rsa_1024_signer_is_rejected ... ok
+test expired_data_signature_is_rejected ... ok
+test withdrawn_package_signing_key_blocks_membership ... ok
+test activation_rejects_older_publication_than_active ... ok
+test activation_retains_superseded_generation_after_switch ... ok
+test successive_activations_succeed ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+
+   Doc-tests santa
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

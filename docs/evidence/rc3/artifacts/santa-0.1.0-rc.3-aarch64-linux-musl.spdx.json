@@ -1,0 +1,4992 @@
+{
+ "SPDXID": "SPDXRef-DOCUMENT",
+ "creationInfo": {
+  "created": "2026-12-15T12:54:26Z",
+  "creators": [
+   "Tool: santa scripts/sbom.py"
+  ]
+ },
+ "dataLicense": "CC0-1.0",
+ "documentNamespace": "https://spdx.invalid/santa/0.1.0-rc.3/aarch64-unknown-linux-musl/8af6a6c29ce29c70d0fcc722cc171520f4b2476549ecc404723c1838159c7e3c",
+ "hasExtractedLicensingInfos": [
+  {
+   "extractedText": "SQLite is in the public domain.",
+   "licenseId": "LicenseRef-Public-Domain",
+   "name": "Public Domain"
+  }
+ ],
+ "name": "santa-0.1.0-rc.3-aarch64-unknown-linux-musl",
+ "packages": [
+  {
+   "SPDXID": "SPDXRef-santa",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "8af6a6c29ce29c70d0fcc722cc171520f4b2476549ecc404723c1838159c7e3c"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0",
+   "name": "santa",
+   "packageFileName": "santa-0.1.0-rc.3-aarch64-linux-musl",
+   "primaryPackagePurpose": "APPLICATION",
+   "sourceInfo": "built from git commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808 (tree 87550af2711ad9e848405bd896519efc7a7e455e19722edac2c238b2f289a2e6); see provenance.json",
+   "versionInfo": "0.1.0-rc.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-adler2-2.0.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/adler2/2.0.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/adler2@2.0.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "0BSD OR MIT OR Apache-2.0",
+   "name": "adler2",
+   "versionInfo": "2.0.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-aead-0.5.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "d122413f284cf2d62fb1b7db97e02edb8cda96d769b16e443a4f6195e35662b0"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/aead/0.5.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/aead@0.5.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "aead",
+   "versionInfo": "0.5.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-aes-0.8.4",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b169f7a6d4742236a0a00c541b845991d0ac43e546831af1249753ab4c3aa3a0"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/aes/0.8.4/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/aes@0.8.4",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "aes",
+   "versionInfo": "0.8.4"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-aes-gcm-0.10.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "831010a0f742e1209b3bcea8fab6a8e149051ba6099432c8cb2cc117dec3ead1"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/aes-gcm/0.10.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/aes-gcm@0.10.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "aes-gcm",
+   "versionInfo": "0.10.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-aes-kw-0.2.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "69fa2b352dcefb5f7f3a5fb840e02665d311d878955380515e4fd50095dd3d8c"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/aes-kw/0.2.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/aes-kw@0.2.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "aes-kw",
+   "versionInfo": "0.2.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-anstyle-1.0.15",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "6c7a9e344b352bef7873e51ff425c2f90d5aa2a252db2b84289c93ff30beb3d7"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/anstyle/1.0.15/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/anstyle@1.0.15",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "anstyle",
+   "versionInfo": "1.0.15"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-argon2-0.5.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3c3610892ee6e0cbce8ae2700349fcf8f98adb0dbfbee85aec3c9179d29cc072"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/argon2/0.5.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/argon2@0.5.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "argon2",
+   "versionInfo": "0.5.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-atomic-waker-1.1.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/atomic-waker/1.1.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/atomic-waker@1.1.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "atomic-waker",
+   "versionInfo": "1.1.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-base16ct-0.2.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "4c7f02d4ea65f2c1853089ffd8d2787bdbc63de2f0d29dedbcf8ccdfa0ccd4cf"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/base16ct/0.2.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/base16ct@0.2.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "base16ct",
+   "versionInfo": "0.2.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-base64-0.22.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/base64/0.22.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/base64@0.22.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "base64",
+   "versionInfo": "0.22.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-base64ct-1.8.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/base64ct/1.8.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/base64ct@1.8.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "base64ct",
+   "versionInfo": "1.8.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-bitfields-3.2.4",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "dc060e0c6ccf1573af560ead0cf52a802771658ee29a1f28336103070e450eb1"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/bitfields/3.2.4/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/bitfields@3.2.4",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "bitfields",
+   "versionInfo": "3.2.4"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-bitflags-2.13.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/bitflags/2.13.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/bitflags@2.13.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "bitflags",
+   "versionInfo": "2.13.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-bitvec-1.1.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ddcec3d12c579d40898fe0a9a358a803c23e9c52ca3c425707f81c9436211837"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/bitvec/1.1.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/bitvec@1.1.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "bitvec",
+   "versionInfo": "1.1.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-blake2-0.10.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "46502ad458c9a52b69d4d4d32775c788b7a1b85e8bc9d482d92250fc0e3f8efe"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/blake2/0.10.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/blake2@0.10.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "blake2",
+   "versionInfo": "0.10.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-block-buffer-0.10.4",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/block-buffer/0.10.4/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/block-buffer@0.10.4",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "block-buffer",
+   "versionInfo": "0.10.4"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-block-padding-0.3.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a8894febbff9f758034a5b8e12d87918f56dfc64a8e1fe757d65e29041538d93"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/block-padding/0.3.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/block-padding@0.3.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "block-padding",
+   "versionInfo": "0.3.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-blowfish-0.9.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e412e2cd0f2b2d93e02543ceae7917b3c70331573df19ee046bcbc35e45e87d7"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/blowfish/0.9.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/blowfish@0.9.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "blowfish",
+   "versionInfo": "0.9.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-buffer-redux-2.0.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "065008c35b5530c4006ef0558859da3c04aa0078a463bbc09654b35d08e82177"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/buffer-redux/2.0.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/buffer-redux@2.0.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "buffer-redux",
+   "versionInfo": "2.0.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-byteorder-1.5.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/byteorder/1.5.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/byteorder@1.5.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Unlicense OR MIT",
+   "name": "byteorder",
+   "versionInfo": "1.5.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-bytes-1.12.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/bytes/1.12.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/bytes@1.12.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "bytes",
+   "versionInfo": "1.12.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-camellia-0.1.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3264e2574e9ef2b53ce6f536dea83a69ac0bc600b762d1523ff83fe07230ce30"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/camellia/0.1.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/camellia@0.1.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "camellia",
+   "versionInfo": "0.1.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-cast5-0.11.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "26b07d673db1ccf000e90f54b819db9e75a8348d6eb056e9b8ab53231b7a9911"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/cast5/0.11.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/cast5@0.11.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "cast5",
+   "versionInfo": "0.11.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-cfb-mode-0.8.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "738b8d467867f80a71351933f70461f5b56f24d5c93e0cf216e59229c968d330"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/cfb-mode/0.8.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/cfb-mode@0.8.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "cfb-mode",
+   "versionInfo": "0.8.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-cfg-if-1.0.5",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/cfg-if/1.0.5/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/cfg-if@1.0.5",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "cfg-if",
+   "versionInfo": "1.0.5"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-cipher-0.4.4",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "773f3b9af64447d2ce9850330c473515014aa235e6a783b02db81ff39e4a3dad"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/cipher/0.4.4/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/cipher@0.4.4",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "cipher",
+   "versionInfo": "0.4.4"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-clap-4.6.10",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "50066ca966813ca8957ee15361752f19424a8ff620dbe9c8993d9f99d99b04b3"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/clap/4.6.10/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/clap@4.6.10",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "clap",
+   "versionInfo": "4.6.10"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-clap-builder-4.6.10",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a0ed97c96ef4efb3cc84e09fa388df4463e7cc3224ec38d7b1d9e45749333590"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/clap_builder/4.6.10/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/clap_builder@4.6.10",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "clap_builder",
+   "versionInfo": "4.6.10"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-clap-lex-1.1.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/clap_lex/1.1.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/clap_lex@1.1.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "clap_lex",
+   "versionInfo": "1.1.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-cmac-0.7.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "8543454e3c3f5126effff9cd44d562af4e31fb8ce1cc0d3dcd8f084515dbc1aa"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/cmac/0.7.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/cmac@0.7.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "cmac",
+   "versionInfo": "0.7.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-const-oid-0.9.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "c2459377285ad874054d797f3ccebf984978aa39129f6eafde5cdc8315b612f8"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/const-oid/0.9.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/const-oid@0.9.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "const-oid",
+   "versionInfo": "0.9.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-cpufeatures-0.2.17",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/cpufeatures/0.2.17/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/cpufeatures@0.2.17",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "cpufeatures",
+   "versionInfo": "0.2.17"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-crc-3.4.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "5eb8a2a1cd12ab0d987a5d5e825195d372001a4094a0376319d5a0ad71c1ba0d"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/crc/3.4.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/crc@3.4.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "crc",
+   "versionInfo": "3.4.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-crc-catalog-2.5.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "217698eaf96b4a3f0bc4f3662aaa55bdf913cd54d7204591faa790070c6d0853"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/crc-catalog/2.5.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/crc-catalog@2.5.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "crc-catalog",
+   "versionInfo": "2.5.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-crc32fast-1.5.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "fd9ae8fcb3ea71b0b26338b4ffb13006bb175de8fd07921089a906ce7e5e6945"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/crc32fast/1.5.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/crc32fast@1.5.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "crc32fast",
+   "versionInfo": "1.5.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-crypto-bigint-0.5.5",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "0dc92fb57ca44df6db8059111ab3af99a63d5d0f8375d9972e319a379c6bab76"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/crypto-bigint/0.5.5/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/crypto-bigint@0.5.5",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "crypto-bigint",
+   "versionInfo": "0.5.5"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-crypto-common-0.1.7",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/crypto-common/0.1.7/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/crypto-common@0.1.7",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "crypto-common",
+   "versionInfo": "0.1.7"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-ctr-0.9.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "0369ee1ad671834580515889b80f2ea915f23b8be8d0daa4bbaf2ac5c7590835"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/ctr/0.9.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/ctr@0.9.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "ctr",
+   "versionInfo": "0.9.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-curve25519-dalek-4.1.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/curve25519-dalek/4.1.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/curve25519-dalek@4.1.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-3-Clause",
+   "name": "curve25519-dalek",
+   "versionInfo": "4.1.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-cx448-0.1.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b4c0cf476284b03eb6c10e78787b21c7abb7d7d43cb2f02532ba6b831ed892fa"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/cx448/0.1.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/cx448@0.1.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-3-Clause",
+   "name": "cx448",
+   "versionInfo": "0.1.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-dbl-0.3.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "bd2735a791158376708f9347fe8faba9667589d82427ef3aed6794a8981de3d9"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/dbl/0.3.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/dbl@0.3.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "dbl",
+   "versionInfo": "0.3.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-der-0.7.10",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e7c1832837b905bbfb5101e07cc24c8deddf52f93225eee6ead5f4d63d53ddcb"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/der/0.7.10/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/der@0.7.10",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "der",
+   "versionInfo": "0.7.10"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-derive-builder-0.20.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "507dfb09ea8b7fa618fcf76e953f4f5e192547945816d5358edffe39f6f94947"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/derive_builder/0.20.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/derive_builder@0.20.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "derive_builder",
+   "versionInfo": "0.20.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-derive-more-2.1.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "d751e9e49156b02b44f9c1815bcb94b984cdcc4396ecc32521c739452808b134"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/derive_more/2.1.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/derive_more@2.1.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "derive_more",
+   "versionInfo": "2.1.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-des-0.8.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ffdd80ce8ce993de27e9f063a444a4d53ce8e8db4c1f00cc03af5ad5a9867a1e"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/des/0.8.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/des@0.8.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "des",
+   "versionInfo": "0.8.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-digest-0.10.7",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/digest/0.10.7/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/digest@0.10.7",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "digest",
+   "versionInfo": "0.10.7"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-dsa-0.6.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "48bc224a9084ad760195584ce5abb3c2c34a225fa312a128ad245a6b412b7689"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/dsa/0.6.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/dsa@0.6.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "dsa",
+   "versionInfo": "0.6.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-eax-0.5.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9954fabd903b82b9d7a68f65f97dc96dd9ad368e40ccc907a7c19d53e6bfac28"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/eax/0.5.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/eax@0.5.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "eax",
+   "versionInfo": "0.5.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-ecdsa-0.16.9",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ee27f32b5c5292967d2d4a9d7f1e0b0aed2c15daded5a60300e4abb9d8020bca"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/ecdsa/0.16.9/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/ecdsa@0.16.9",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "ecdsa",
+   "versionInfo": "0.16.9"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-ed25519-2.2.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "115531babc129696a58c64a4fef0a8bf9e9698629fb97e9e40767d235cfbcd53"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/ed25519/2.2.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/ed25519@2.2.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "ed25519",
+   "versionInfo": "2.2.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-ed25519-dalek-2.2.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "70e796c081cee67dc755e1a36a0a172b897fab85fc3f6bc48307991f64e4eca9"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/ed25519-dalek/2.2.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/ed25519-dalek@2.2.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-3-Clause",
+   "name": "ed25519-dalek",
+   "versionInfo": "2.2.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-elliptic-curve-0.13.8",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b5e6043086bf7973472e0c7dff2142ea0b680d30e18d9cc40f267efbf222bd47"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/elliptic-curve/0.13.8/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/elliptic-curve@0.13.8",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "elliptic-curve",
+   "versionInfo": "0.13.8"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-errno-0.3.15",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/errno/0.3.15/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/errno@0.3.15",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "errno",
+   "versionInfo": "0.3.15"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-fallible-iterator-0.3.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/fallible-iterator/0.3.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/fallible-iterator@0.3.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT/Apache-2.0",
+   "name": "fallible-iterator",
+   "versionInfo": "0.3.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-fallible-streaming-iterator-0.1.9",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/fallible-streaming-iterator/0.1.9/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/fallible-streaming-iterator@0.1.9",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT/Apache-2.0",
+   "name": "fallible-streaming-iterator",
+   "versionInfo": "0.1.9"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-ff-0.13.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "c0b50bfb653653f9ca9095b427bed08ab8d75a137839d9ad64eb11810d5b6393"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/ff/0.13.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/ff@0.13.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT/Apache-2.0",
+   "name": "ff",
+   "versionInfo": "0.13.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-filetime-0.2.30",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e1255e7a9f1902190d4c10a75f2f7f495d3d3ce13e9ba26e6c48683a0f4dbed7"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/filetime/0.2.30/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/filetime@0.2.30",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT/Apache-2.0",
+   "name": "filetime",
+   "versionInfo": "0.2.30"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-flate2-1.1.11",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/flate2/1.1.11/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/flate2@1.1.11",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "flate2",
+   "versionInfo": "1.1.11"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-foldhash-0.2.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/foldhash/0.2.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/foldhash@0.2.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Zlib",
+   "name": "foldhash",
+   "versionInfo": "0.2.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-funty-2.0.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e6d5a32815ae3f33302d95fdcb2ce17862f8c65363dcfd29360480ba1001fc9c"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/funty/2.0.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/funty@2.0.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "funty",
+   "versionInfo": "2.0.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-futures-core-0.3.34",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/futures-core/0.3.34/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/futures-core@0.3.34",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "futures-core",
+   "versionInfo": "0.3.34"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-futures-task-0.3.34",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/futures-task/0.3.34/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/futures-task@0.3.34",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "futures-task",
+   "versionInfo": "0.3.34"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-futures-util-0.3.34",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/futures-util/0.3.34/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/futures-util@0.3.34",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "futures-util",
+   "versionInfo": "0.3.34"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-generic-array-0.14.7",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/generic-array/0.14.7/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/generic-array@0.14.7",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "generic-array",
+   "versionInfo": "0.14.7"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-getrandom-0.2.17",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/getrandom/0.2.17/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/getrandom@0.2.17",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "getrandom",
+   "versionInfo": "0.2.17"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-ghash-0.5.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f0d8a4362ccb29cb0b265253fb0a2728f592895ee6854fd9bc13f2ffda266ff1"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/ghash/0.5.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/ghash@0.5.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "ghash",
+   "versionInfo": "0.5.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-group-0.13.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f0f9ef7462f7c099f518d754361858f86d8a07af53ba9af0fe635bbccb151a63"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/group/0.13.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/group@0.13.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT/Apache-2.0",
+   "name": "group",
+   "versionInfo": "0.13.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-hashbrown-0.17.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/hashbrown/0.17.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/hashbrown@0.17.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "hashbrown",
+   "versionInfo": "0.17.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-hashlink-0.12.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "8fe4badf6aa94b0c8888a01da97c6c5b5757556ca683880f3bc77ff3ca3d2aae"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/hashlink/0.12.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/hashlink@0.12.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "hashlink",
+   "versionInfo": "0.12.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-hex-0.4.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/hex/0.4.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/hex@0.4.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "hex",
+   "versionInfo": "0.4.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-hkdf-0.12.4",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "7b5f8eb2ad728638ea2c7d47a21db23b7b58a72ed6a38256b8a1849f15fbbdf7"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/hkdf/0.12.4/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/hkdf@0.12.4",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "hkdf",
+   "versionInfo": "0.12.4"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-hmac-0.12.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/hmac/0.12.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/hmac@0.12.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "hmac",
+   "versionInfo": "0.12.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-http-1.6.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a07dc2d082802d1782faa5b3c8ac252f3a4fc89f51e76c3f37dc2d1a5b857c05"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/http/1.6.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/http@1.6.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "http",
+   "versionInfo": "1.6.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-http-body-1.1.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ca2a8f2913ee65f60facd6a5905613afaa448497a0230cc41ce022d93290bc2c"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/http-body/1.1.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/http-body@1.1.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "http-body",
+   "versionInfo": "1.1.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-http-body-util-0.1.5",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "23169fe34a5fbcdd3f3862e78fb9b6fccd5f02a6dc6f732547005d45631ce71c"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/http-body-util/0.1.5/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/http-body-util@0.1.5",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "http-body-util",
+   "versionInfo": "0.1.5"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-httparse-1.10.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/httparse/1.10.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/httparse@1.10.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "httparse",
+   "versionInfo": "1.10.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-httpdate-1.0.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/httpdate/1.0.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/httpdate@1.0.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "httpdate",
+   "versionInfo": "1.0.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-hyper-1.13.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "0b4103e2402359816f712c8d94e2258d6a1af36030e67bdec27448b22526eb0c"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/hyper/1.13.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/hyper@1.13.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "hyper",
+   "versionInfo": "1.13.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-hyper-util-0.1.22",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "94af64f0498600fb68aac31ebe9a148489f3f12b989fc22072be2b82368e268a"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/hyper-util/0.1.22/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/hyper-util@0.1.22",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "hyper-util",
+   "versionInfo": "0.1.22"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-idea-0.5.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "075557004419d7f2031b8bb7f44bb43e55a83ca7b63076a8fb8fe75753836477"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/idea/0.5.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/idea@0.5.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "idea",
+   "versionInfo": "0.5.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-inout-0.1.4",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "879f10e63c20629ecabbb64a8010319738c66a5cd0c29b02d63d272b03751d01"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/inout/0.1.4/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/inout@0.1.4",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "inout",
+   "versionInfo": "0.1.4"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-itoa-1.0.19",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/itoa/1.0.19/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/itoa@1.0.19",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "itoa",
+   "versionInfo": "1.0.19"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-k256-0.13.4",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f6e3919bbaa2945715f0bb6d3934a173d1e9a59ac23767fbaaef277265a7411b"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/k256/0.13.4/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/k256@0.13.4",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "k256",
+   "versionInfo": "0.13.4"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-keccak-0.1.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "cb26cec98cce3a3d96cbb7bced3c4b16e3d13f27ec56dbd62cbc8f39cfb9d653"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/keccak/0.1.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/keccak@0.1.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "keccak",
+   "versionInfo": "0.1.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-lazy-static-1.5.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/lazy_static/1.5.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/lazy_static@1.5.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "lazy_static",
+   "versionInfo": "1.5.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-libc-0.2.191",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/libc/0.2.191/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/libc@0.2.191",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "libc",
+   "versionInfo": "0.2.191"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-libm-0.2.16",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/libm/0.2.16/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/libm@0.2.16",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "libm",
+   "versionInfo": "0.2.16"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-libsqlite3-sys-0.41.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "7afda52a0fe64b054cb7027592478e1121f85e3a81cb767e9920eeb4578572aa"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/libsqlite3-sys/0.41.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/libsqlite3-sys@0.41.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "libsqlite3-sys",
+   "versionInfo": "0.41.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-linux-raw-sys-0.12.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/linux-raw-sys/0.12.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/linux-raw-sys@0.12.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+   "name": "linux-raw-sys",
+   "versionInfo": "0.12.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-log-0.4.35",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/log/0.4.35/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/log@0.4.35",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "log",
+   "versionInfo": "0.4.35"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-lzma-rs-0.3.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "297e814c836ae64db86b36cf2a557ba54368d03f6afcd7d947c266692f71115e"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/lzma-rs/0.3.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/lzma-rs@0.3.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "lzma-rs",
+   "versionInfo": "0.3.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-md-5-0.10.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/md-5/0.10.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/md-5@0.10.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "md-5",
+   "versionInfo": "0.10.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-memchr-2.8.4",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/memchr/2.8.4/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/memchr@2.8.4",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Unlicense OR MIT",
+   "name": "memchr",
+   "versionInfo": "2.8.4"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-miniz-oxide-0.9.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/miniz_oxide/0.9.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/miniz_oxide@0.9.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Zlib OR Apache-2.0",
+   "name": "miniz_oxide",
+   "versionInfo": "0.9.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-mio-1.2.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/mio/1.2.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/mio@1.2.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "mio",
+   "versionInfo": "1.2.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-nom-8.0.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "df9761775871bdef83bee530e60050f7e54b1105350d6884eb0fb4f46c2f9405"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/nom/8.0.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/nom@8.0.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "nom",
+   "versionInfo": "8.0.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-num-bigint-dig-0.8.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e661dda6640fad38e827a6d4a310ff4763082116fe217f279885c97f511bb0b7"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/num-bigint-dig/0.8.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/num-bigint-dig@0.8.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT/Apache-2.0",
+   "name": "num-bigint-dig",
+   "versionInfo": "0.8.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-num-integer-0.1.47",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/num-integer/0.1.47/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/num-integer@0.1.47",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "num-integer",
+   "versionInfo": "0.1.47"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-num-iter-0.1.46",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "c92800bd69a1eac91786bcfe9da64a897eb72911b8dc3095decbd07429e8048b"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/num-iter/0.1.46/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/num-iter@0.1.46",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "num-iter",
+   "versionInfo": "0.1.46"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-num-traits-0.2.19",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/num-traits/0.2.19/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/num-traits@0.2.19",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "num-traits",
+   "versionInfo": "0.2.19"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-num-enum-0.7.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "5d0bca838442ec211fa11de3a8b0e0e8f3a4522575b5c4c06ed722e005036f26"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/num_enum/0.7.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/num_enum@0.7.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-3-Clause OR MIT OR Apache-2.0",
+   "name": "num_enum",
+   "versionInfo": "0.7.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-ocb3-0.1.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "c196e0276c471c843dd5777e7543a36a298a4be942a2a688d8111cd43390dedb"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/ocb3/0.1.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/ocb3@0.1.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "ocb3",
+   "versionInfo": "0.1.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-once-cell-1.21.4",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/once_cell/1.21.4/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/once_cell@1.21.4",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "once_cell",
+   "versionInfo": "1.21.4"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-opaque-debug-0.3.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/opaque-debug/0.3.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/opaque-debug@0.3.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "opaque-debug",
+   "versionInfo": "0.3.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-p256-0.13.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "c9863ad85fa8f4460f9c48cb909d38a0d689dba1f6f6988a5e3e0d31071bcd4b"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/p256/0.13.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/p256@0.13.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "p256",
+   "versionInfo": "0.13.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-p384-0.13.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "fe42f1670a52a47d448f14b6a5c61dd78fce51856e68edaa38f7ae3a46b8d6b6"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/p384/0.13.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/p384@0.13.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "p384",
+   "versionInfo": "0.13.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-p521-0.13.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "0fc9e2161f1f215afdfce23677034ae137bbd45016a880c2eb3ba8eb95f085b2"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/p521/0.13.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/p521@0.13.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "p521",
+   "versionInfo": "0.13.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-password-hash-0.5.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "346f04948ba92c43e8469c1ee6736c7563d71012b17d40745260fe106aac2166"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/password-hash/0.5.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/password-hash@0.5.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "password-hash",
+   "versionInfo": "0.5.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-pem-rfc7468-0.7.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "88b39c9bfcfc231068454382784bb460aae594343fb030d46e9f50a645418412"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/pem-rfc7468/0.7.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/pem-rfc7468@0.7.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "pem-rfc7468",
+   "versionInfo": "0.7.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-pgp-0.22.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "95380663707de1f3dadd9217979d0df1283ad006c78c08beddd926908c0916d6"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/pgp/0.22.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/pgp@0.22.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "pgp",
+   "versionInfo": "0.22.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-pin-project-lite-0.2.19",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/pin-project-lite/0.2.19/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/pin-project-lite@0.2.19",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "pin-project-lite",
+   "versionInfo": "0.2.19"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-pkcs1-0.7.5",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "c8ffb9f10fa047879315e6625af03c164b16962a5368d724ed16323b68ace47f"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/pkcs1/0.7.5/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/pkcs1@0.7.5",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "pkcs1",
+   "versionInfo": "0.7.5"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-pkcs8-0.10.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f950b2377845cebe5cf8b5165cb3cc1a5e0fa5cfa3e1f7f55707d8fd82e0a7b7"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/pkcs8/0.10.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/pkcs8@0.10.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "pkcs8",
+   "versionInfo": "0.10.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-polyval-0.6.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9d1fe60d06143b2430aa532c94cfe9e29783047f06c0d7fd359a9a51b729fa25"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/polyval/0.6.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/polyval@0.6.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "polyval",
+   "versionInfo": "0.6.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-ppv-lite86-0.2.21",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/ppv-lite86/0.2.21/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/ppv-lite86@0.2.21",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "ppv-lite86",
+   "versionInfo": "0.2.21"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-primeorder-0.13.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "353e1ca18966c16d9deb1c69278edbc5f194139612772bd9537af60ac231e1e6"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/primeorder/0.13.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/primeorder@0.13.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "primeorder",
+   "versionInfo": "0.13.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-radium-0.7.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "dc33ff2d4973d518d823d61aa239014831e521c75da58e3df4840d3f47749d09"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/radium/0.7.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/radium@0.7.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "radium",
+   "versionInfo": "0.7.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-rand-0.8.8",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/rand/0.8.8/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/rand@0.8.8",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "rand",
+   "versionInfo": "0.8.8"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-rand-chacha-0.3.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e6c10a63a0fa32252be49d21e7709d4d4baf8d231c2dbce1eaa8141b9b127d88"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/rand_chacha/0.3.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/rand_chacha@0.3.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "rand_chacha",
+   "versionInfo": "0.3.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-rand-core-0.6.4",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/rand_core/0.6.4/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/rand_core@0.6.4",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "rand_core",
+   "versionInfo": "0.6.4"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-replace-with-0.1.8",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "51743d3e274e2b18df81c4dc6caf8a5b8e15dbe799e0dca05c7617380094e884"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/replace_with/0.1.8/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/replace_with@0.1.8",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "replace_with",
+   "versionInfo": "0.1.8"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-rfc6979-0.4.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f8dd2a808d456c4a54e300a23e9f5a67e122c3024119acbfd73e3bf664491cb2"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/rfc6979/0.4.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/rfc6979@0.4.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "rfc6979",
+   "versionInfo": "0.4.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-ring-0.17.14",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a4689e6c2294d81e88dc6261c768b63bc4fcdb852be6d1352498b114f61383b7"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/ring/0.17.14/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/ring@0.17.14",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 AND ISC",
+   "name": "ring",
+   "versionInfo": "0.17.14"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-ripemd-0.1.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "bd124222d17ad93a644ed9d011a40f4fb64aa54275c08cc216524a9ea82fb09f"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/ripemd/0.1.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/ripemd@0.1.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "ripemd",
+   "versionInfo": "0.1.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-rsa-0.9.10",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b8573f03f5883dcaebdfcf4725caa1ecb9c15b2ef50c43a07b816e06799bb12d"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/rsa/0.9.10/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/rsa@0.9.10",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "rsa",
+   "versionInfo": "0.9.10"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-rusqlite-0.44.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "18c59678a9392184cbb205d0b162dd5a96950101ed44679c7afbe676dd6e2cb9"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/rusqlite/0.44.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/rusqlite@0.44.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "rusqlite",
+   "versionInfo": "0.44.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-rustix-1.1.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/rustix/1.1.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/rustix@1.1.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+   "name": "rustix",
+   "versionInfo": "1.1.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-rustls-0.23.49",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/rustls/0.23.49/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/rustls@0.23.49",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR ISC OR MIT",
+   "name": "rustls",
+   "versionInfo": "0.23.49"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-rustls-pki-types-1.16.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "102f35f7de7b06d8c61f1cff6592f5253e0dea431c74867aad5dfd70f44663fb"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/rustls-pki-types/1.16.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/rustls-pki-types@1.16.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "rustls-pki-types",
+   "versionInfo": "1.16.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-rustls-webpki-0.103.17",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e3a0760a887c14823fca5a1c970b01d47c328c696c0c64829d1df50e8f853fd5"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/rustls-webpki/0.103.17/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/rustls-webpki@0.103.17",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "ISC",
+   "name": "rustls-webpki",
+   "versionInfo": "0.103.17"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-ruzstd-0.9.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "69e4ce4a039f42bf25920b95667e4d789e98749ab11bbb8d2c2936f788421bb5"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/ruzstd/0.9.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/ruzstd@0.9.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "ruzstd",
+   "versionInfo": "0.9.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-sec1-0.7.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "d3e97a565f76233a6003f9f5c54be1d9c5bdfa3eccfb189469f11ec4901c47dc"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/sec1/0.7.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/sec1@0.7.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "sec1",
+   "versionInfo": "0.7.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-serde-1.0.230",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/serde/1.0.230/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/serde@1.0.230",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "serde",
+   "versionInfo": "1.0.230"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-serde-core-1.0.230",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/serde_core/1.0.230/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/serde_core@1.0.230",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "serde_core",
+   "versionInfo": "1.0.230"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-serde-json-1.0.157",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/serde_json/1.0.157/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/serde_json@1.0.157",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "serde_json",
+   "versionInfo": "1.0.157"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-serde-spanned-1.1.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/serde_spanned/1.1.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/serde_spanned@1.1.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "serde_spanned",
+   "versionInfo": "1.1.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-serdect-0.2.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a84f14a19e9a014bb9f4512488d9829a68e04ecabffb0f9904cd1ace94598177"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/serdect/0.2.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/serdect@0.2.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "serdect",
+   "versionInfo": "0.2.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-serdect-0.3.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f42f67da2385b51a5f9652db9c93d78aeaf7610bf5ec366080b6de810604af53"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/serdect/0.3.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/serdect@0.3.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "serdect",
+   "versionInfo": "0.3.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-sha1-0.10.7",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a978451301f4db1d02937a4ab3ccce137717b81826e79b7d49ffe3244a13c3b8"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/sha1/0.10.7/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/sha1@0.10.7",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "sha1",
+   "versionInfo": "0.10.7"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-sha1-checked-0.10.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "89f599ac0c323ebb1c6082821a54962b839832b03984598375bff3975b804423"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/sha1-checked/0.10.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/sha1-checked@0.10.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "sha1-checked",
+   "versionInfo": "0.10.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-sha2-0.10.9",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/sha2/0.10.9/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/sha2@0.10.9",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "sha2",
+   "versionInfo": "0.10.9"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-sha3-0.10.9",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "77fd7028345d415a4034cf8777cd4f8ab1851274233b45f84e3d955502d93874"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/sha3/0.10.9/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/sha3@0.10.9",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "sha3",
+   "versionInfo": "0.10.9"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-signal-hook-registry-1.4.9",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e8688983a5d291cd2220e0f2823aa7b29a2c221ae7066b5815408ea3a3808a34"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/signal-hook-registry/1.4.9/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/signal-hook-registry@1.4.9",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "signal-hook-registry",
+   "versionInfo": "1.4.9"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-signature-2.2.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "77549399552de45a898a580c1b41d445bf730df867cc44e6c0233bbc4b8329de"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/signature/2.2.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/signature@2.2.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "signature",
+   "versionInfo": "2.2.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-simd-adler32-0.3.10",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/simd-adler32/0.3.10/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/simd-adler32@0.3.10",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "simd-adler32",
+   "versionInfo": "0.3.10"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-slab-0.4.12",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/slab/0.4.12/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/slab@0.4.12",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "slab",
+   "versionInfo": "0.4.12"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-smallvec-1.16.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/smallvec/1.16.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/smallvec@1.16.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "smallvec",
+   "versionInfo": "1.16.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-snafu-0.9.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e45cb604038abb7b926b679887b3226d8d0f23874b66623625a0454be425a4b7"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/snafu/0.9.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/snafu@0.9.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "snafu",
+   "versionInfo": "0.9.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-socket2-0.6.7",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/socket2/0.6.7/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/socket2@0.6.7",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "socket2",
+   "versionInfo": "0.6.7"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-spin-0.9.9",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/spin/0.9.9/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/spin@0.9.9",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "spin",
+   "versionInfo": "0.9.9"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-spki-0.7.3",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "d91ed6c858b01f942cd56b37a94b3e0a1798290327d1236e4d9cf4eaca44d29d"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/spki/0.7.3/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/spki@0.7.3",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "spki",
+   "versionInfo": "0.7.3"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-strsim-0.11.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/strsim/0.11.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/strsim@0.11.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "strsim",
+   "versionInfo": "0.11.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-subtle-2.6.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/subtle/2.6.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/subtle@2.6.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-3-Clause",
+   "name": "subtle",
+   "versionInfo": "2.6.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-tap-1.0.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "55937e1799185b12863d447f42597ed69d9928686b8d88a1df17376a097d8369"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/tap/1.0.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/tap@1.0.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "tap",
+   "versionInfo": "1.0.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-tar-0.4.46",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3f6221d9a6003c78398e3b239969f352578258df48c8eb051caadae0015bc840"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/tar/0.4.46/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/tar@0.4.46",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "tar",
+   "versionInfo": "0.4.46"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-tokio-1.54.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/tokio/1.54.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/tokio@1.54.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "tokio",
+   "versionInfo": "1.54.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-tokio-rustls-0.26.6",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "c9cc2678c2cdd569ef8215e2afd7954ada2ae20b4fdd2c5fe6139a3b02d105db"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/tokio-rustls/0.26.6/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/tokio-rustls@0.26.6",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "tokio-rustls",
+   "versionInfo": "0.26.6"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-toml-0.9.12-spec-1.1.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "cf92845e79fc2e2def6a5d828f0801e29a2f8acc037becc5ab08595c7d5e9863"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/toml/0.9.12+spec-1.1.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/toml@0.9.12+spec-1.1.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "toml",
+   "versionInfo": "0.9.12+spec-1.1.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-toml-datetime-0.7.5-spec-1.1.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "92e1cfed4a3038bc5a127e35a2d360f145e1f4b971b551a2ba5fd7aedf7e1347"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/toml_datetime/0.7.5+spec-1.1.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/toml_datetime@0.7.5+spec-1.1.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "toml_datetime",
+   "versionInfo": "0.7.5+spec-1.1.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-toml-parser-1.1.7-spec-1.1.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/toml_parser/1.1.7+spec-1.1.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/toml_parser@1.1.7+spec-1.1.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "toml_parser",
+   "versionInfo": "1.1.7+spec-1.1.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-try-lock-0.2.5",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/try-lock/0.2.5/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/try-lock@0.2.5",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "try-lock",
+   "versionInfo": "0.2.5"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-twofish-0.7.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a78e83a30223c757c3947cd144a31014ff04298d8719ae10d03c31c0448c8013"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/twofish/0.7.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/twofish@0.7.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "twofish",
+   "versionInfo": "0.7.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-twox-hash-2.1.5",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "86a801b3cea342a06d468c8710662aa29e5e05e4f5c0d62f00bbb7f2ad7941c2"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/twox-hash/2.1.5/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/twox-hash@2.1.5",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "twox-hash",
+   "versionInfo": "2.1.5"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-typenum-1.20.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/typenum/1.20.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/typenum@1.20.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "typenum",
+   "versionInfo": "1.20.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-universal-hash-0.5.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "fc1de2c688dc15305988b563c3854064043356019f97a4b46276fe734c4f07ea"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/universal-hash/0.5.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/universal-hash@0.5.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR Apache-2.0",
+   "name": "universal-hash",
+   "versionInfo": "0.5.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-untrusted-0.9.0",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/untrusted/0.9.0/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/untrusted@0.9.0",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "ISC",
+   "name": "untrusted",
+   "versionInfo": "0.9.0"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-want-0.3.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ec4cdd0dd910afe868b7ef477227d8d538b46b3075031afee8a9f2acb0a2ed0b"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/want/0.3.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/want@0.3.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "want",
+   "versionInfo": "0.3.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-winnow-0.7.15",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "df79d97927682d2fd8adb29682d1140b343be4ac0f08fd68b7765d9c059d3945"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/winnow/0.7.15/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/winnow@0.7.15",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "winnow",
+   "versionInfo": "0.7.15"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-winnow-1.0.5",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/winnow/1.0.5/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/winnow@1.0.5",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "winnow",
+   "versionInfo": "1.0.5"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-wyz-0.5.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "05f360fc0b24296329c78fda852a1e9ae82de9cf7b27dae4b7f62f118f77b9ed"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/wyz/0.5.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/wyz@0.5.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "wyz",
+   "versionInfo": "0.5.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-x25519-dalek-2.0.1",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "c7e468321c81fb07fa7f4c636c3972b9100f0346e5b6a9f2bd0603a52f7ed277"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/x25519-dalek/2.0.1/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/x25519-dalek@2.0.1",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-3-Clause",
+   "name": "x25519-dalek",
+   "versionInfo": "2.0.1"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-zerocopy-0.8.66",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/zerocopy/0.8.66/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/zerocopy@0.8.66",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-2-Clause OR Apache-2.0 OR MIT",
+   "name": "zerocopy",
+   "versionInfo": "0.8.66"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-zeroize-1.9.2",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/zeroize/1.9.2/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/zeroize@1.9.2",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 OR MIT",
+   "name": "zeroize",
+   "versionInfo": "1.9.2"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-zlib-rs-0.6.9",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "aa76918995d776d9dd34d371030be228d021137449771493d56e29f77e4148ac"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/zlib-rs/0.6.9/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/zlib-rs@0.6.9",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Zlib",
+   "name": "zlib-rs",
+   "versionInfo": "0.6.9"
+  },
+  {
+   "SPDXID": "SPDXRef-crate-zmij-1.0.23",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+    }
+   ],
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://crates.io/api/v1/crates/zmij/1.0.23/download",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceLocator": "pkg:cargo/zmij@1.0.23",
+     "referenceType": "purl"
+    }
+   ],
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "name": "zmij",
+   "versionInfo": "1.0.23"
+  },
+  {
+   "SPDXID": "SPDXRef-c-sqlite",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "d16663a4682aed21b2e595c68d94758b94c1efba655636093cf18f12b4c1df5a"
+    }
+   ],
+   "comment": "checksum of sqlite3.c as bundled in libsqlite3-sys",
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "https://sqlite.org",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "LicenseRef-Public-Domain",
+   "name": "SQLite amalgamation (statically linked)",
+   "versionInfo": "3.55.0"
+  },
+  {
+   "SPDXID": "SPDXRef-c-ring",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "2a4bfaa7d541551a4e59efa6b42600994d4ed574a16408cc18025234349a1c57"
+    }
+   ],
+   "comment": "SHA-256 over (relative path NUL contents) of all C/asm/perl sources in the crate, sorted",
+   "copyrightText": "NOASSERTION",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 AND ISC",
+   "name": "ring C and assembly (BoringSSL-derived, statically linked)",
+   "versionInfo": "0.17.14"
+  }
+ ],
+ "relationships": [
+  {
+   "relatedSpdxElement": "SPDXRef-santa",
+   "relationshipType": "DESCRIBES",
+   "spdxElementId": "SPDXRef-DOCUMENT"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-adler2-2.0.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-aead-0.5.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-aes-0.8.4",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-aes-gcm-0.10.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-aes-kw-0.2.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-anstyle-1.0.15",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-argon2-0.5.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-atomic-waker-1.1.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-base16ct-0.2.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-base64-0.22.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-base64ct-1.8.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-bitfields-3.2.4",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-bitflags-2.13.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-bitvec-1.1.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-blake2-0.10.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-block-buffer-0.10.4",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-block-padding-0.3.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-blowfish-0.9.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-buffer-redux-2.0.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-byteorder-1.5.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-bytes-1.12.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-camellia-0.1.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-cast5-0.11.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-cfb-mode-0.8.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-cfg-if-1.0.5",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-cipher-0.4.4",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-clap-4.6.10",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-clap-builder-4.6.10",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-clap-lex-1.1.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-cmac-0.7.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-const-oid-0.9.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-cpufeatures-0.2.17",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-crc-3.4.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-crc-catalog-2.5.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-crc32fast-1.5.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-crypto-bigint-0.5.5",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-crypto-common-0.1.7",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-ctr-0.9.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-curve25519-dalek-4.1.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-cx448-0.1.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-dbl-0.3.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-der-0.7.10",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-derive-builder-0.20.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-derive-more-2.1.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-des-0.8.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-digest-0.10.7",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-dsa-0.6.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-eax-0.5.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-ecdsa-0.16.9",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-ed25519-2.2.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-ed25519-dalek-2.2.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-elliptic-curve-0.13.8",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-errno-0.3.15",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-fallible-iterator-0.3.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-fallible-streaming-iterator-0.1.9",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-ff-0.13.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-filetime-0.2.30",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-flate2-1.1.11",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-foldhash-0.2.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-funty-2.0.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-futures-core-0.3.34",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-futures-task-0.3.34",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-futures-util-0.3.34",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-generic-array-0.14.7",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-getrandom-0.2.17",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-ghash-0.5.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-group-0.13.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-hashbrown-0.17.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-hashlink-0.12.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-hex-0.4.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-hkdf-0.12.4",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-hmac-0.12.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-http-1.6.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-http-body-1.1.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-http-body-util-0.1.5",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-httparse-1.10.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-httpdate-1.0.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-hyper-1.13.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-hyper-util-0.1.22",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-idea-0.5.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-inout-0.1.4",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-itoa-1.0.19",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-k256-0.13.4",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-keccak-0.1.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-lazy-static-1.5.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-libc-0.2.191",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-libm-0.2.16",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-libsqlite3-sys-0.41.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-linux-raw-sys-0.12.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-log-0.4.35",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-lzma-rs-0.3.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-md-5-0.10.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-memchr-2.8.4",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-miniz-oxide-0.9.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-mio-1.2.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-nom-8.0.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-num-bigint-dig-0.8.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-num-integer-0.1.47",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-num-iter-0.1.46",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-num-traits-0.2.19",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-num-enum-0.7.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-ocb3-0.1.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-once-cell-1.21.4",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-opaque-debug-0.3.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-p256-0.13.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-p384-0.13.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-p521-0.13.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-password-hash-0.5.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-pem-rfc7468-0.7.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-pgp-0.22.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-pin-project-lite-0.2.19",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-pkcs1-0.7.5",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-pkcs8-0.10.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-polyval-0.6.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-ppv-lite86-0.2.21",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-primeorder-0.13.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-radium-0.7.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-rand-0.8.8",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-rand-chacha-0.3.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-rand-core-0.6.4",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-replace-with-0.1.8",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-rfc6979-0.4.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-ring-0.17.14",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-ripemd-0.1.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-rsa-0.9.10",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-rusqlite-0.44.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-rustix-1.1.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-rustls-0.23.49",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-rustls-pki-types-1.16.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-rustls-webpki-0.103.17",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-ruzstd-0.9.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-sec1-0.7.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-serde-1.0.230",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-serde-core-1.0.230",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-serde-json-1.0.157",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-serde-spanned-1.1.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-serdect-0.2.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-serdect-0.3.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-sha1-0.10.7",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-sha1-checked-0.10.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-sha2-0.10.9",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-sha3-0.10.9",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-signal-hook-registry-1.4.9",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-signature-2.2.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-simd-adler32-0.3.10",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-slab-0.4.12",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-smallvec-1.16.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-snafu-0.9.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-socket2-0.6.7",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-spin-0.9.9",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-spki-0.7.3",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-strsim-0.11.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-subtle-2.6.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-tap-1.0.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-tar-0.4.46",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-tokio-1.54.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-tokio-rustls-0.26.6",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-toml-0.9.12-spec-1.1.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-toml-datetime-0.7.5-spec-1.1.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-toml-parser-1.1.7-spec-1.1.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-try-lock-0.2.5",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-twofish-0.7.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-twox-hash-2.1.5",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-typenum-1.20.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-universal-hash-0.5.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-untrusted-0.9.0",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-want-0.3.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-winnow-0.7.15",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-winnow-1.0.5",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-wyz-0.5.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-x25519-dalek-2.0.1",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-zerocopy-0.8.66",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-zeroize-1.9.2",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-zlib-rs-0.6.9",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-crate-zmij-1.0.23",
+   "relationshipType": "DEPENDS_ON",
+   "spdxElementId": "SPDXRef-santa"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-c-sqlite",
+   "relationshipType": "CONTAINS",
+   "spdxElementId": "SPDXRef-crate-libsqlite3-sys-0.41.0"
+  },
+  {
+   "relatedSpdxElement": "SPDXRef-c-ring",
+   "relationshipType": "CONTAINS",
+   "spdxElementId": "SPDXRef-crate-ring-0.17.14"
+  }
+ ],
+ "spdxVersion": "SPDX-2.3"
+}

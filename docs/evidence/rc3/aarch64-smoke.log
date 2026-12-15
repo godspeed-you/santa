@@ -1,0 +1,22 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate aarch64-smoke, commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, 2026-12-15T13:20:20Z
+# command: <repo>/tests/aarch64-smoke.sh <repo>/dist/santa-0.1.0-rc.3-aarch64-linux-musl
+# binary under test: santa-0.1.0-rc.3-aarch64-linux-musl sha256 8af6a6c29ce29c70d0fcc722cc171520f4b2476549ecc404723c1838159c7e3c
+# execution method: qemu-aarch64 user-mode emulation (explicit invocation)
+qemu: qemu-aarch64 version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)
+ELF e_machine: b700 (b700 = aarch64)
+santa 0.1.0-rc.3 (source commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, tree 87550af2711ad9e848405bd896519efc7a7e455e19722edac2c238b2f289a2e6)
+published pub-a7154cac9a461c4ed11d2101bbb4d051 revision 1 (apt/deb/stable/), valid until 2026-12-22T13:20:47Z
+published pub-3206a4e427b0394de7acd9bfb8151b00 revision 1 (rpm/el/stable/), valid until -
+PASS: aarch64 manage rejected untrusted RPM signature
+gpgv: Signature made Tue Dec 15 13:20:47 2026 UTC
+gpgv:                using EDDSA key DF55A9B8F0DAC12B4F11156C47026684EA13305E
+gpgv: Good signature from "Santa repository signing key"
+PASS: InRelease served by aarch64 santa verifies with gpgv
+gpgv: Signature made Tue Dec 15 13:20:49 2026 UTC
+gpgv:                using EDDSA key DF55A9B8F0DAC12B4F11156C47026684EA13305E
+gpgv: Good signature from "Santa repository signing key"
+PASS: repomd.xml signature verifies with gpgv
+PASS: arm64 index present
+PASS: traversal refused (404)
+aarch64 functional smoke: OK

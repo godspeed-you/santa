@@ -5,14 +5,16 @@ Normative input: `docs/SANTA-SPEC-01.md` (owner-provided, sha256
 Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:
 `docs/OPERATIONS.md`. Review handoff: `docs/REVIEW-HANDOFF.md`.
 Independent review of rc.1: `docs/INDEPENDENT-REVIEW-V010.md` (preserved
-unchanged); its remediation: `docs/REMEDIATION-V010-RC2.md`.
+unchanged); its remediation: `docs/REMEDIATION-V010-RC2.md`. Independent
+re-review of rc.2: `docs/INDEPENDENT-REVIEW-V010-RC2.md` (preserved
+unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 
 | Item | Value |
 |---|---|
 | Branch | `implementation-v010` (from `main` @ `4665530`), not pushed |
-| Target | v0.1.0 release candidate (`0.1.0-rc.2`) |
-| Current phase | 6 — release readiness; rc.2 independently re-reviewed 2026-12-15 (`docs/INDEPENDENT-REVIEW-V010-RC2.md`): G19 BLOCKED by N-01, N-02 awaits owner decision |
-| RC source commit | `39e09b90a4aa525d4a4dccc28e8d51406c33dbbda71a6710843eb6af455f9c2f` (binaries in `dist/`, provenance in `docs/evidence/rc2/artifacts/`) |
+| Target | v0.1.0 release candidate (`0.1.0-rc.3`) |
+| Current phase | 6 — release readiness; rc.3 remediation of the rc.2 re-review (N-01…N-05) implemented and locally verified; **awaiting independent re-verification** (G19 BLOCKED) |
+| RC source commit | `387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808` (binaries in `dist/`, provenance in `docs/evidence/rc3/artifacts/`); rc.2 was `39e09b9…` |
 | License | Apache-2.0 (owner-selected) |
 | Toolchain | Rust 1.94.0 pinned (`rust-toolchain.toml`), edition 2024, MSRV 1.94 |
 
@@ -22,11 +24,11 @@ unchanged); its remediation: `docs/REMEDIATION-V010-RC2.md`.
 |---|---|---|
 | 0 Feasibility | G00–G03 | PASS (aarch64 via emulation) |
 | 1 Foundation | G04 | PASS |
-| 2 Backends | G05–G07 | G05, G07 PASS (x86_64 native; arm64/aarch64 emulated); G06 BLOCKED (re-review N-01) |
+| 2 Backends | G05–G07 | PASS locally on rc.3 (x86_64 native; arm64/aarch64 emulated); G06's N-01 fix awaits independent verification |
 | 3 Lifecycle | G08–G10 | PASS |
 | 4 Interfaces | G11–G13 | PASS |
 | 5 Security/durability | G14–G16 | PASS |
-| 6 Release readiness | G17–G20 | G18 PASS; G17 (emulated-arm64 disposition), G19 (re-review: N-01 open, N-02 owner decision, CI not run), G20 (production signing, publication) BLOCKED |
+| 6 Release readiness | G17–G20 | G18 PASS; G17 (emulated-arm64 disposition), G19 (independent re-verification of rc.3, O-11, CI not run), G20 (production signing, publication) BLOCKED |
 
 ## Decisions (implementation-level, recorded per spec §6)
 
@@ -47,6 +49,8 @@ unchanged); its remediation: `docs/REMEDIATION-V010-RC2.md`.
 | D-13 | Exports contain only a publication's own files (inventory `retained` flag) | Avoids shipping files kept only for superseded metadata. |
 | D-14 | Cross-repository promotion excluded in v0.1.0 | Allowed by S-060. |
 | D-15 | Repository signing key rotation via `PUT /v1/repositories/{repo}/signing-key` | Rotation without URL change; audited, administrator scope. |
+| D-16 | Package-signing authorization per signing key (rc.3, N-01): record `SignerIdentity` (primary + actual key) at import; re-evaluate that key at every boundary; any revocation withdraws all signatures by the key regardless of time or reason; certificate copies merged; seen revocations persisted (catalog v2) | Review N-01; `docs/REMEDIATION-V010-RC3.md` §4 |
+| D-17 | Non-blocking admission with a bounded wait queue (`max_pending_connections` 64, `admission_wait_secs` 10); per-address cap counts waiting connections, IPv6 per /64 (rc.3, N-02) | Review N-02; defaults 128 / 32 unchanged |
 
 ## Owner decisions
 
@@ -56,8 +60,8 @@ unchanged); its remediation: `docs/REMEDIATION-V010-RC2.md`.
 | O-02 | aarch64/arm64 native-client installations need arm64 userspace execution | RESOLVED 2026-12-14: owner authorized registering qemu binfmt on the host. Done via `docker run --privileged --rm tonistiigi/binfmt --install arm64` (host-wide until reboot; remove with `--uninstall qemu-aarch64`). arm64 evidence is **emulated** (qemu user mode), labeled as such; no native arm64 hardware was used. |
 | O-03 | Production release signing identity, key bootstrap/disclosure channel, release signing method | OPEN (G20). RC checksums are signed with an ephemeral test key only. |
 | O-04 | Security contact / private reporting route for `SECURITY.md` | OPEN |
-| O-05 | Independent reviewer | Review performed 2026-12-14 on `abfa226` (`docs/INDEPENDENT-REVIEW-V010.md`). Owner decisions 2026-12-15: all 7 blockers must be resolved, no risk acceptance for R-04, Santa signs with Ed25519 only, RSA verification of external signatures stays. All 7 blockers remediated in rc.2 (`docs/REMEDIATION-V010-RC2.md`); **independent re-review of rc.2 required** (G19 BLOCKED until then). | **Re-review of rc.2 performed 2026-12-15 on `39e09b9`** (`docs/INDEPENDENT-REVIEW-V010-RC2.md`): 6 of 7 blockers verified fixed; R-02 partially fixed → new blocker N-01; G19 remains BLOCKED.
-| O-11 | Residual serving-capacity risk N-02 of the rc.2 re-review (progressing slow clients from a few addresses or one IPv6 /64; serialized admission); related to O-10 (dnf5 does not retry 503) | OPEN — accept with sizing documentation, or require a fix; not approved by the reviewer |
+| O-05 | Independent reviewer | Review performed 2026-12-14 on `abfa226` (`docs/INDEPENDENT-REVIEW-V010.md`). Owner decisions 2026-12-15: all 7 blockers must be resolved, no risk acceptance for R-04, Santa signs with Ed25519 only, RSA verification of external signatures stays. All 7 blockers remediated in rc.2 (`docs/REMEDIATION-V010-RC2.md`); **independent re-review of rc.2 required** (G19 BLOCKED until then). | **Re-review of rc.2 performed 2026-12-15 on `39e09b9`** (`docs/INDEPENDENT-REVIEW-V010-RC2.md`): 6 of 7 blockers verified fixed; R-02 partially fixed → new blocker N-01; G19 remains BLOCKED. rc.3 remediation (`docs/REMEDIATION-V010-RC3.md`): N-01…N-05 addressed; **independent re-verification of rc.3 required** (G19 BLOCKED).
+| O-11 | Residual serving-capacity risk N-02 of the rc.2 re-review | rc.3 removed the serialized admission (bounded, independent waiting; IPv6 /64 aggregation). **Remaining:** progressing slow clients from a few addresses/prefixes can still hold every slot; new clients then get a bounded `503` after `admission_wait_secs`. OPEN — owner to accept with the sizing guidance (`docs/OPERATIONS.md` §11) or require more; **not accepted** |
 | O-06 | RHEL / SLES proper vs. labeled derivatives (AlmaLinux 9/10, openSUSE Leap 16) | OPEN — S-130 requires RHEL evidence for RHEL claims; current evidence is derivative-labeled. |
 | O-07 | Push branch / run CI on the hosting platform | OPEN — not authorized; workflow written, not executed. |
 | O-08 | Publication of v0.1.0 | OPEN (G20) |
@@ -73,6 +77,8 @@ unchanged); its remediation: `docs/REMEDIATION-V010-RC2.md`.
 - R-05: (rc.1) Slow-read clients could occupy serving connections up to the request timeout. rc.2: stalled connections are closed after `idle_timeout_secs` without progress and reclaimed under pressure (review R-04); a distributed attacker with many source addresses can still consume capacity up to `max_connections` while making minimal progress (documented in `docs/OPERATIONS.md`).
 - R-06: Package-signing trust withdrawal stops future membership and publication; it cannot recall packages already downloaded or copied (documented, `docs/OPERATIONS.md` §9a).
 - R-07: The CI workflow has never executed on a CI host (O-07).
+- R-08: The catalog schema is v2 since rc.3 (`key_revocations`); older binaries refuse it. Downgrade needs the automatic pre-migration backup.
+- R-09: `santa serve` in `openat2` mode requires procfs (`/proc/self/fd`) and refuses to start without it (N-03).
 
 ## Environment (observed 2026-12-14)
 

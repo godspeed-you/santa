@@ -5,50 +5,66 @@ not a specification. Status values: `PASS`, `FAIL`, `BLOCKED`, `NOT RUN`.
 *spike* = Phase 0 prototype (`examples/feasibility.rs`); *RC* = release
 candidate binary (`dist/`, hashes in §RC). Logs live in `docs/evidence/`.
 
-**Current candidate: `0.1.0-rc.2`**, built from commit
-`39e09b90a4aa525d4a4dccc28e8d51406c33dbbda71a6710843eb6af455f9c2f`. Every
-gate below was re-run on rc.2 source or rc.2 binaries; rc.2 logs are in
-`docs/evidence/rc2/` and `docs/evidence/remediation/`. rc.1 logs
-(`docs/evidence/rc/`) are kept as history and are **not** evidence for
-rc.2. The independent review of rc.1 and its remediation:
-`docs/INDEPENDENT-REVIEW-V010.md` (unchanged), `docs/REMEDIATION-V010-RC2.md`.
+**Current candidate: `0.1.0-rc.3`**, built from commit
+`387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808`. Every
+gate below was re-run on rc.3 source or rc.3 binaries
+(`tests/run-gates.sh`); rc.3 logs are in `docs/evidence/rc3/` (raw gate
+output with local paths redacted, see its README) and
+`docs/evidence/remediation-rc3/`. rc.2 and rc.1 logs (`docs/evidence/rc2/`,
+`docs/evidence/rc/`) are history and **not** evidence for rc.3. Reviews and
+remediations: `docs/INDEPENDENT-REVIEW-V010.md` → `docs/REMEDIATION-V010-RC2.md`
+→ `docs/INDEPENDENT-REVIEW-V010-RC2.md` → `docs/REMEDIATION-V010-RC3.md`.
 
 Environment for all runs: 4 vCPU x86_64 (Intel i7-6600U), 19 GiB RAM, ZFS,
-Linux 7.0 host, Docker 29.10; containers pinned by digest (recorded in each
-log line `== server/client <image> (<digest>)`).
+Linux 7.0 host, Docker 29.10. Every container image is pinned by digest in
+`tests/images.lock`; matrix logs record readable name, image reference,
+platform, emulation and the full binary digest.
 
-## Gate status (rc.2)
+## Gate status (rc.3)
 
-| Gate | Status | rc.2 evidence |
+| Gate | Status | rc.3 evidence |
 |---|---|---|
-| G00 | PASS | Owner files and history preserved (review preserved unchanged in `dedc039`); toolchain pinned (1.94.0, `Cargo.lock`); dependency/license policy `cargo deny check` ok (`rc2/static-gates.log`); owner decisions in `STATE.md` |
-| G01 | PASS | APT capabilities re-proven on rc.2 binaries by the client matrix (`rc2/matrix-*.log`); phase-0 *spike* logs are history |
-| G02 | PASS | RPM capabilities re-proven on rc.2 binaries by the client matrix; `tests/backends.rs` in the suite |
-| G03 | PASS (x86_64 native; aarch64 emulated, labeled) | `rc2/elf-static.log` (static, no PT_INTERP/DT_NEEDED, runs in `FROM scratch`), `rc2/offline-smoke.log`, `rc2/aarch64-smoke.log`, `rc2/matrix-arm64-server.log` |
-| G04 | PASS | full suite 5 consecutive runs, 105 passed / 0 failed / 0 ignored (`remediation/suite-5x.log`) |
-| G05 | PASS (amd64 native; arm64 emulated) | `rc2/matrix-server-*.log`, `rc2/matrix-arm64-*.log` (§Client matrix) |
-| G06 | **BLOCKED** (independent re-review N-01) | matrix evidence as G05; but revocation of an RPM package-signing *subkey* is not re-evaluated for RPMs imported earlier (`docs/INDEPENDENT-REVIEW-V010-RC2.md` N-01, `tests/review_rc2.rs`) |
-| G07 | PASS | generic backend tests; `santa verify` offline (`rc2/offline-smoke.log`); `gpgv` of aarch64-served metadata (`rc2/aarch64-smoke.log`); binary-only detached signatures (`remediation_rc2::detached_data_requires_binary_signatures`) |
-| G08 | PASS | suite (`tests/manager.rs`, `tests/e2e.rs`, `tests/remediation_rc2.rs` trust-at-every-boundary) |
-| G09 | PASS | suite (fault injection, real aborts, interrupted activation recovery), matrix transition/stale-install cases, `rc2/static-export.log`, 64×512 MiB concurrent downloads (`rc2/perf.log`) |
-| G10 | PASS | suite (GC, backup/restore, supersession-based retention on management and receiving hosts) |
-| G11 | PASS | suite (`tests/contract.rs` incl. new trusted-keys path, mTLS/scope tests, scope before body: `tests/availability.rs`) |
-| G12 | PASS | suite (CLI exit codes, `Expect: 100-continue` uploads; R-14 loops in `remediation/after-r14.log`) |
-| G13 | PASS (residual N-02 pending owner disposition) | suite serving section, `tests/availability.rs`, `rc2/availability.log`, matrix through `santa serve`, serve after manage shutdown (`rc2/isolation.log`); containment and R-04 independently re-verified (`review-rc2/`); slow-but-progressing multi-address clients and serialized admission remain (re-review N-02, no owner acceptance) |
-| G14 | PASS | §Security; targeted fuzzing of rc.2-modified code (`remediation/fuzz-targeted.log`, 1,080 s, 0 crashes); parser/policy negative tests |
-| G15 | PASS (identity separation) | `rc2/isolation.log` (23/23); systemd sandbox validated offline only |
-| G16 | PASS | `rc2/diskfull.log` (10/10), crash tests, tamper detection, `remediation/unsafe-inventory.txt` |
-| G17 | BLOCKED (owner disposition) | Full declared matrix on rc.2 with 0 failures; arm64/aarch64 parts emulated (S-141 → O-09); EL/openSUSE via labeled derivatives (O-06) |
-| G18 | PASS (budgets met) | `rc2/perf.log`, `rc2/serve-ab.log` (§Resources) |
-| G19 | **BLOCKED** | Independent re-review of rc.2 performed 2026-12-15 (`docs/INDEPENDENT-REVIEW-V010-RC2.md`, evidence `docs/evidence/review-rc2/`): fmt, clippy, 3 consecutive full suite runs (105 tests), rustdoc, deny, audit PASS on `39e09b9`; byte-identical independent rebuild; R-01, R-03, R-04 (reported attack), R-11, R-12, R-14 verified fixed; **R-02 only partially fixed (N-01, release-blocking)**; N-02 needs an owner disposition; CI workflow never executed on a CI host (O-07) |
-| G20 | BLOCKED | reproducible double build (independently reproduced), provenance, negative provenance tests, test-signed checksums, offline verification PASS (§RC); production signing identity (O-03), G19 and publication authorization (O-08) outstanding |
+| G00 | PASS | review material preserved unchanged (`dedc039`, `acf6696`); toolchain pinned (1.94.0, `Cargo.lock`); `cargo deny check` ok (`rc3/deny.log`); owner decisions in `STATE.md` |
+| G01 | PASS | APT capabilities on rc.3 binaries (`rc3/matrix-*.log`) |
+| G02 | PASS | RPM capabilities on rc.3 binaries; `tests/backends.rs` in the suite |
+| G03 | PASS (x86_64 native; aarch64 emulated, labeled) | `rc3/offline-smoke.log`, `rc3/aarch64-smoke.log`, `rc3/matrix-arm64-server.log`; static ELF, no `PT_INTERP`/`DT_NEEDED`, runs in `FROM scratch` (`remediation-rc3/elf-static.log`) |
+| G04 | PASS | five consecutive full suite runs at the RC commit, each 122 passed / 0 failed / 0 ignored (`rc3/suite-1..5.log`) |
+| G05 | PASS (amd64 native; arm64 emulated) | `rc3/matrix-server-*.log` 142/53/37 PASS, `rc3/matrix-arm64-*.log` 88/37 PASS, 0 FAIL |
+| G06 | PASS locally (N-01 remediation **not yet independently verified**) | matrix RPM clients; `tests/remediation_rc3.rs` (signer identity, subkey/primary revocation after import at every boundary, sibling subkeys, stale certificates, merging, incomplete evidence, races); `tests/review_rc2.rs` un-ignored |
+| G07 | PASS | suite; `santa verify` offline (`rc3/offline-smoke.log`); `gpgv` of aarch64-served metadata (`rc3/aarch64-smoke.log`) |
+| G08 | PASS | suite (`tests/manager.rs`, `tests/e2e.rs`, `tests/remediation_rc2.rs`, `tests/remediation_rc3.rs`) |
+| G09 | PASS | suite (fault injection, real aborts, interrupted activation), matrix transitions, `rc3/static-export.log`, 64×512 MiB downloads (`rc3/perf.log`) |
+| G10 | PASS | suite (GC, backup/restore, retention, catalog v1→v2 migration with backup) |
+| G11 | PASS | suite (`tests/contract.rs`, mTLS/scope tests, scope before body) |
+| G12 | PASS | suite (CLI exit codes, uploads) |
+| G13 | PASS locally; residual availability risk O-11 (owner, **not accepted**) | `tests/availability.rs` (incl. N-02 admission tests), `rc3/availability-review.log`, `rc3/saturation.log` (bounded 503 after 10 s for every victim instead of 10…60 s), `rc3/overload.log` |
+| G14 | PASS | targeted fuzzing of rc.3-modified code, 1,620 s, 0 crashes (`remediation-rc3/fuzz-targeted.log`); negative tests |
+| G15 | PASS (identity separation) | `rc3/isolation.log` 23/0; booted-systemd sandbox not verified |
+| G16 | PASS | `rc3/diskfull.log` 10/0, crash tests, tamper detection |
+| G17 | **BLOCKED** (owner disposition) | full declared matrix on rc.3 with 0 failures; arm64/aarch64 parts emulated (S-141 → O-09); EL/openSUSE via labeled derivatives (O-06) |
+| G18 | PASS (budgets met) | `rc3/perf.log`, `rc3/serve-ab.log` (`docs/REMEDIATION-V010-RC3.md` §10) |
+| G19 | **BLOCKED** | fmt, clippy, rustdoc, deny, audit, gitleaks (all commits), private-context scan, SBOM, provenance PASS at the RC commit (`rc3/`); rc.3 remediation of N-01…N-05 implemented and locally verified, **independent re-verification outstanding**; CI never executed on a CI host (O-07) |
+| G20 | **BLOCKED** | reproducible double build, provenance, negative provenance tests, test-signed checksums, offline verification PASS (§RC rc.3); production signing identity (O-03), G19 and publication authorization (O-08) outstanding |
 
-### rc.1 gate status (history, not evidence for rc.2)
+### rc.2 gate status (history, not evidence for rc.3)
+
+Recorded for rc.2 (`39e09b9`) and independently re-reviewed on 2026-12-15
+(`docs/INDEPENDENT-REVIEW-V010-RC2.md`): G06 BLOCKED by N-01, G13
+conditional on N-02, G17/G19/G20 BLOCKED, others PASS. Full table in git
+history (`docs/ACCEPTANCE.md` at `acf6696`).
+
+### rc.1 gate status (history)
 
 As recorded before remediation: G00–G16 and G18 PASS, G17/G19/G20
 BLOCKED; independent review of `abfa226` found 7 release blockers
 (R-01, R-02, R-03, R-04, R-11, R-12, R-14). Details in git history
 (`docs/ACCEPTANCE.md` at `dedc039`).
+
+> **Note.** The detailed sections from here to "Supply chain" describe the
+> method and the rc.2 measurements; the methods are unchanged for rc.3.
+> rc.3 results are in the gate table above, in `docs/evidence/rc3/` and in
+> `docs/REMEDIATION-V010-RC3.md` §8–§11 (tests, fuzzing, gates, resources,
+> artifacts).
 
 ## G00 — Dependency and license assessment
 
@@ -250,7 +266,20 @@ re-evaluated after import) is release-blocking; N-02 (residual serving
 capacity exhaustion, serialized admission) requires an owner decision; CI
 has not run (O-07).
 
-## RC — release candidate evidence (rc.2)
+## RC — release candidate evidence (rc.3)
+
+| Item | Value |
+|---|---|
+| Source commit | `387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808`, tree `87550af2711ad9e848405bd896519efc7a7e455e19722edac2c238b2f289a2e6`; `git archive` sha256 `63fd623c2ca1d4cfc584d29ff37401d6a0180f022a43777e12063fafaca48f74`; `Cargo.lock` sha256 `a3041f8b45976759351bf11b9b94ef8e5255c82dcda0adb2de6393248d8c2137` |
+| `santa-0.1.0-rc.3-x86_64-linux-musl` | sha256 `c93e21723e5041e7d5889b9afc1f8334869f2035c05800cfd6ff9e0ced584839`, 7,991,056 B |
+| `santa-0.1.0-rc.3-aarch64-linux-musl` | sha256 `8af6a6c29ce29c70d0fcc722cc171520f4b2476549ecc404723c1838159c7e3c`, 6,933,632 B |
+| Reproducibility | two fresh-clone builds per architecture, byte-identical (`rc3/artifacts/provenance.json`) |
+| SBOM, provenance, checksums | `rc3/artifacts/` |
+| RC signature | ephemeral **RC test key** `31346E4B5A3236510F8B2F84DAF37E7B28353BE0`; **not a production identity, no production authenticity claimed** |
+| Verification | `rc3/provenance-verify.log` VERIFY OK; `rc3/provenance-negative.log` 5/5 rejected |
+| Runtime gates | `rc3/gates-status.txt`: all 29 steps rc=0 |
+
+## RC — release candidate evidence (rc.2, history)
 
 | Item | Value |
 |---|---|

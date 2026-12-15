@@ -1,0 +1,115 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate overload, commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, 2026-12-15T13:21:54Z
+# command: <repo>/tests/clients/overload.sh <repo>/dist/santa-0.1.0-rc.3-x86_64-linux-musl 5
+# binary under test: santa-0.1.0-rc.3-x86_64-linux-musl sha256 c93e21723e5041e7d5889b9afc1f8334869f2035c05800cfd6ff9e0ced584839 (santa 0.1.0-rc.3 (source commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, tree 87550af2711ad9e848405bd896519efc7a7e455e19722edac2c238b2f289a2e6))
+# clients: dnf5 in fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5 (fedora:43, native x86_64), apt in debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75 (debian:12, native x86_64); --network host; distribution repositories removed
+# dnf5: dnf5-5.2.18.0-5.fc43.x86_64; apt: 2.6.2
+== config A: [limits] (defaults)
+  run 1 dnf5: makecache rc=0 install rc=0; 503 seen: 0
+  run 1 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 2 dnf5: makecache rc=0 install rc=0; 503 seen: 0
+  run 2 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 3 dnf5: makecache rc=0 install rc=0; 503 seen: 0
+  run 3 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 4 dnf5: makecache rc=0 install rc=0; 503 seen: 0
+  run 4 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 5 dnf5: makecache rc=0 install rc=0; 503 seen: 0
+  run 5 apt:  update rc=0 install rc=0; 503 lines: 0
+  serve log: 56 responses with 200
+== config B: [limits] max_connections_per_ip = 1
+  run 1 dnf5: makecache rc=0 install rc=0; 503 seen: 1
+            1 >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  run 1 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 2 dnf5: makecache rc=0 install rc=0; 503 seen: 1
+            1 >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  run 2 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 3 dnf5: makecache rc=0 install rc=0; 503 seen: 2
+            1 >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+            1 >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/repodata/repomd.xm
+  run 3 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 4 dnf5: makecache rc=0 install rc=0; 503 seen: 1
+            1 >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  run 4 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 5 dnf5: makecache rc=0 install rc=0; 503 seen: 1
+            1 >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  run 5 apt:  update rc=0 install rc=0; 503 lines: 0
+  serve log: 56 responses with 200
+== config C: [limits] max_connections = 1;max_connections_per_ip = 0
+  run 1 dnf5: makecache rc=0 install rc=0; 503 seen: 0
+  run 1 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 2 dnf5: makecache rc=0 install rc=0; 503 seen: 0
+  run 2 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 3 dnf5: makecache rc=0 install rc=0; 503 seen: 0
+  run 3 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 4 dnf5: makecache rc=0 install rc=0; 503 seen: 0
+  run 4 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 5 dnf5: makecache rc=0 install rc=0; 503 seen: 0
+  run 5 apt:  update rc=0 install rc=0; 503 lines: 0
+  serve log: 56 responses with 200
+== config D: [limits] max_connections = 1;max_connections_per_ip = 0;max_pending_connections = 0
+  run 1 dnf5: makecache rc=0 install rc=0; 503 seen: 1
+            1 >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  run 1 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 2 dnf5: makecache rc=0 install rc=0; 503 seen: 1
+            1 >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  run 2 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 3 dnf5: makecache rc=0 install rc=0; 503 seen: 1
+            1 >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  run 3 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 4 dnf5: makecache rc=0 install rc=0; 503 seen: 1
+            1 >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  run 4 apt:  update rc=0 install rc=0; 503 lines: 0
+  run 5 dnf5: makecache rc=0 install rc=0; 503 seen: 1
+            1 >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  run 5 apt:  update rc=0 install rc=0; 503 lines: 0
+  serve log: 56 responses with 200
+== reviewer procedure tests/review/client_503.sh, run 1 (images by tag as in the original: fedora:43 -> fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5, debian:12 -> debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75)
+  == dnf5 (max_parallel_downloads default) against max_connections_per_ip=1
+  makecache rc=0
+  install rc=0
+  >>> repomd.xml GPG signature verification error: Signing key not found          
+  >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  Complete!
+  == apt against max_connections_per_ip=1
+  update rc=0
+  install rc=0
+== reviewer procedure tests/review/client_503.sh, run 2 (images by tag as in the original: fedora:43 -> fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5, debian:12 -> debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75)
+  == dnf5 (max_parallel_downloads default) against max_connections_per_ip=1
+  makecache rc=0
+  install rc=0
+  >>> repomd.xml GPG signature verification error: Signing key not found          
+  >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  Complete!
+  == apt against max_connections_per_ip=1
+  update rc=0
+  install rc=0
+== reviewer procedure tests/review/client_503.sh, run 3 (images by tag as in the original: fedora:43 -> fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5, debian:12 -> debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75)
+  == dnf5 (max_parallel_downloads default) against max_connections_per_ip=1
+  makecache rc=0
+  install rc=0
+  >>> repomd.xml GPG signature verification error: Signing key not found          
+  >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  Complete!
+  == apt against max_connections_per_ip=1
+  update rc=0
+  install rc=0
+== reviewer procedure tests/review/client_503.sh, run 4 (images by tag as in the original: fedora:43 -> fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5, debian:12 -> debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75)
+  == dnf5 (max_parallel_downloads default) against max_connections_per_ip=1
+  makecache rc=0
+  install rc=0
+  >>> repomd.xml GPG signature verification error: Signing key not found          
+  >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  Complete!
+  == apt against max_connections_per_ip=1
+  update rc=0
+  install rc=0
+== reviewer procedure tests/review/client_503.sh, run 5 (images by tag as in the original: fedora:43 -> fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5, debian:12 -> debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75)
+  == dnf5 (max_parallel_downloads default) against max_connections_per_ip=1
+  makecache rc=0
+  install rc=0
+  >>> repomd.xml GPG signature verification error: Signing key not found          
+  >>> Status code: 503 for http://127.0.0.1:18100/rpm/el/stable/packages/sha256/d4
+  Complete!
+  == apt against max_connections_per_ip=1
+  update rc=0
+  install rc=0
