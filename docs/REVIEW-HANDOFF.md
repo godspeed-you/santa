@@ -1,87 +1,78 @@
-# Independent re-verification handoff — Santa v0.1.0-rc.3
+# Targeted independent re-verification — Santa v0.1.0-rc.4
 
-For a reviewer **distinct from the implementing agent** (S-142, G19). The
-rc.2 re-review (`docs/INDEPENDENT-REVIEW-V010-RC2.md`) found N-01 (MEDIUM,
-release-blocking), N-02 (MEDIUM, owner decision), N-03 to N-05. The rc.3
-remediation record is `docs/REMEDIATION-V010-RC3.md`. **G19 stays BLOCKED
-until this re-verification is done.** The implementing agent's results are
-not independent verification. The rc.2 handoff is in git history
-(`docs/REVIEW-HANDOFF.md` at `27ddabe`).
+The final independent review (`docs/INDEPENDENT-REVIEW-V010-RC3.md`)
+passed G19 for rc.3 (`387a5c8`). During release preparation the first
+hosted CI run found a **production defect, RP-02**, which required a code
+change. This handoff asks a reviewer **distinct from the implementing
+agent** to verify that change in a targeted way, before v0.1.0 is built.
+The rc.3 handoff is in git history (`docs/REVIEW-HANDOFF.md` at `943ee59`).
 
-## Exact source and artifacts
+## Exact delta to review
 
-* RC source commit `387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808`
-  (SHA-256 object format), branch `implementation-v010`, not pushed. Tree,
-  archive and lock digests and the artifact hashes:
-  `docs/REMEDIATION-V010-RC3.md` §11 and `docs/evidence/rc3/artifacts/`.
-* Commits after the RC commit change only `docs/`, `STATE.md` and
-  `.gitleaksignore`
-  (check: `git diff 387a5c8 HEAD -- src Cargo.toml Cargo.lock build.rs
-  scripts tests fuzz examples` must be empty).
-* Delta to review: `git diff 39e09b9 387a5c8` (rc.2 source → rc.3 source).
+* Reviewed baseline: `387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808` (rc.3).
+* Candidate: `28c33d8698847fe4dcb025ac6e96d9a94360b0ded945eb96f6856d54f4f6a43d` (rc.4).
+* Production delta: `git diff 387a5c8 28c33d8 -- src build.rs Cargo.toml Cargo.lock`
+  — **only** `src/serve.rs` (`open_beneath`, `OPENAT2_ATTEMPTS`, and the new
+  unit test) plus the version number. Everything else in `387a5c8..28c33d8`
+  is documentation, tests, CI and release tooling (`git diff --stat
+  387a5c8 28c33d8`).
 
-## Focus
+## RP-02
 
-1. **N-01, signer trust lifecycle** — `src/openpgp.rs` (`SignerIdentity`,
-   `verify_typed`, `check_current_key`, `check_subkey_usable`,
-   `merge_cert`, `add_certs`, `revocations`, `apply_revocation`),
-   `src/backend/rpm.rs` (`header_signers`, `verify_header_signers`,
-   `signer_keys`), `src/manager/trust.rs` (revocation persistence,
-   legacy re-verification), `src/manager/repos.rs` (`rpm_authorized` and
-   its callers), `src/manager/artifacts.rs` (re-import refresh, trust
-   view), `src/catalog.rs` (schema v2). Challenge in particular:
-   * can any path admit or publish an RPM whose signing (sub)key is
-     revoked, expired, unbound, not signing-capable, or not part of the
-     current certificate?
-   * can certificate merging be abused (e.g. a crafted copy adding a
-     binding that makes a revoked or foreign key usable)? `trusted_keys_dir`
-     is administrator-controlled and merged bindings are re-verified;
-   * can stored revocation records be bypassed, or poisoned to revoke an
-     unrelated key (they are verified against the loaded certificate
-     before being applied)?
-   * is the legacy re-verification fail-closed?
-2. **N-02, bounded admission** — `src/conn.rs` (`try_admit`, `Waiter`,
-   `addr_key`, eviction), accept loops in `src/serve.rs` and `src/api.rs`,
-   new limits in `src/limits.rs`. Challenge: unbounded tasks or
-   descriptors, per-address accounting races, IPv6 aggregation, starvation
-   of waiters, regressions of R-03/R-04/R-10, legitimate slow or ranged
-   downloads cut.
-3. **N-03** — `check_fd_resolution` and the startup refusal.
-4. **N-04** — `tests/images.lock`, `tests/lib/images.sh`, the pinned
-   scripts, `tests/run-gates.sh`, and whether the rc.3 evidence is raw.
-5. **N-05** — re-import refresh semantics.
-6. **Preserved properties** — the rc.2 review verified R-01, R-03, R-04,
-   R-11, R-12, R-14 and the LOW/INFO fixes; confirm none regressed, in
-   particular retention (S-062), scope-before-body, Ed25519-only signing,
-   provenance and reproducibility.
+* **Defect:** `openat2(RESOLVE_BENEATH)` returns `EAGAIN` when the kernel
+  cannot rule out that a `..` component escaped because a rename or mount
+  happened anywhere on the system during the lookup. Every channel path
+  resolves the relative symlink `../../.generations/…`, so on busy hosts a
+  small fraction of legitimate requests failed with 404 (rc.3: 47–55 of
+  20,000 requests under concurrent renames,
+  `docs/evidence/release/rp-02-rename-race.log`). Seen first as a 404 for a
+  published pool file in hosted CI run 49613117724 (Debian 13 client).
+* **Fix:** `open_beneath` repeats the complete, unchanged lookup
+  (`RESOLVE_BENEATH | RESOLVE_NO_MAGICLINKS`) up to 32 times when — and only
+  when — the error is `EAGAIN`; every other error is returned as before.
+  The R-17 dot-component check on the resolved path is unchanged.
+* **Please challenge:** that containment is not weakened (no fallback, no
+  change of flags, no path rewriting); that the retry is bounded and cannot
+  be turned into a CPU amplification by a remote client (lookups run per
+  request; a remote client cannot cause renames on the host); behaviour when
+  every attempt returns `EAGAIN` (404, fail closed); and that no other
+  serving behaviour changed.
+* **Tests:** `serve::tests::beneath_lookup_survives_concurrent_renames`
+  (50,000 lookups under concurrent renames: 2,551–3,273 failures without the
+  retry, 0 with it); `tests/serve-rename-race.sh <binary>`; the full suite.
 
-New regression tests: `docs/REMEDIATION-V010-RC3.md` §8.
+## Also changed since rc.3 (no production code)
+
+* N3-01 documentation (`docs/OPERATIONS.md` §9a, §10, §10a, §12) and
+  `tests/recovery-trust.sh`.
+* Release tooling: `SANTA_RELEASE_SIGNING=external` in
+  `scripts/release-candidate.sh`, unsigned mode (`-`) in
+  `scripts/verify-provenance.sh` and `tests/provenance-negative.sh`,
+  `scripts/sign-release.sh` (owner signing). These do not affect binaries;
+  please confirm that the test-signing path is unchanged and that the
+  external mode cannot produce a release that claims a signature it lacks.
+* Test harness: platform-specific arm64 image pins, explicit client-kind
+  detection, 404 diagnostics in `tests/clients/matrix.sh`.
+* CI workflow: plain `git clone` (SHA-256 repository), additional jobs.
+
+## Artifacts and evidence
+
+rc.4 artifact digests, provenance and gate evidence:
+`docs/RELEASE-READINESS-V010.md` and `docs/evidence/rc4/`. Hosted CI runs:
+`docs/RELEASE-READINESS-V010.md` §6.
 
 ## Reproduce
 
 ```sh
-git checkout --detach 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808
-cargo test --locked --features fault-injection           # includes tests/review_rc2.rs, nothing ignored
-scripts/release-candidate.sh /tmp/rc3                    # two fresh-clone builds per arch; compare digests with §11
-tests/run-gates.sh /tmp/rc3 /tmp/rc3-gates <rc.2-binary>  # every local gate, raw logs
-tests/saturation.sh /tmp/rc3/santa-0.1.0-rc.3-x86_64-linux-musl
-tests/clients/overload.sh /tmp/rc3/santa-0.1.0-rc.3-x86_64-linux-musl 5
-docker run --rm -v "$PWD/tests/fixtures:/f" ubuntu:24.04 sh /f/rc3/build-fixtures.sh   # regenerates fixtures with NEW keys
+git checkout --detach 28c33d8698847fe4dcb025ac6e96d9a94360b0ded945eb96f6856d54f4f6a43d
+cargo test --locked --features fault-injection
+cargo test --locked --lib serve::tests::beneath_lookup_survives_concurrent_renames
+scripts/release-candidate.sh /tmp/rc4          # compare digests with the readiness document
+tests/serve-rename-race.sh /tmp/rc4/santa-0.1.0-rc.4-x86_64-linux-musl on 20000
 ```
-
-## Known limitations (not defects to rediscover)
-
-* Progressing slow clients can still hold every serving slot (bounded
-  503 after `admission_wait_secs`); owner decision O-11.
-* arm64 evidence is emulated (O-09); RHEL/SLES proper not tested (O-06);
-  hosted CI never executed (O-07); booted-systemd sandbox not verified;
-  release material is signed with an ephemeral test key only (O-03).
-* Revocation cannot recall packages already distributed; superseded
-  generations stay reachable for the retention window (S-062).
 
 ## Expected output
 
-Per finding (N-01…N-05, and the preserved R-findings): verified fixed /
-not fixed / regressed, with evidence; any new findings with severity,
-location, failure scenario and fix; reviewer identity and date recorded
-under G19 in `docs/ACCEPTANCE.md`.
+A verdict on RP-02 (verified fixed / not fixed / regressed), confirmation
+that no other production behaviour changed, any new findings, and the
+reviewer identity and date recorded under G19 in `docs/ACCEPTANCE.md`.
