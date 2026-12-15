@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "name": "santa-0.1.0-aarch64-linux-musl",
+  "sha256": "0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b",
+  "size": 6933632
+ },
+ "build": {
+  "cargo_incremental": 0,
+  "command": "cargo build --release --locked --target aarch64-unknown-linux-musl --bin santa",
+  "profile": "release",
+  "rustflags": "-C target-feature=+crt-static --remap-path-prefix=/build/santa=/santa --remap-path-prefix=/root/.cargo=/cargo --remap-path-prefix=/root/.rustup=/rustup",
+  "source_date_epoch": 1797370100,
+  "target": "aarch64-unknown-linux-musl"
+ },
+ "builder": {
+  "cargo_V": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+  "image": "ghcr.io/rust-cross/rust-musl-cross@sha256:02e790506c5f15a533bc05b3af8719b16a8a2314480f6f0fdc0166432035d9b4",
+  "rust_toolchain": "1.94.0",
+  "rustc_vV": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8"
+ },
+ "schema": "santa-build-info/1",
+ "source": {
+  "cargo_lock_sha256": "8b131be01cd53def6e1c4f7cebacc4198556ec7befbf8ca0d35e652a468d8a71",
+  "commit": "b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37",
+  "git_archive_sha256": "eebb02c096999b7f10e487f98de96717d5df0f311c00d55dd3e359be180fbc34",
+  "object_format": "sha256",
+  "tree": "6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496"
+ },
+ "version": "0.1.0"
+}

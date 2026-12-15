@@ -1,0 +1,16 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate diskfull, commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, 2026-12-15T22:03:37Z
+# command: <repo>/tests/diskfull.sh
+# binary under test: santa-0.1.0-x86_64-linux-musl sha256 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+PASS: baseline publication
+tmpfs              65536  2432     63104   4% /data
+PASS: import larger than free space refused explicitly (rc=1: santa: 507 (insufficient_storage): insufficient free space (configured disk reserve would be violated) [request req-228a)
+PASS: staging cleaned after refused import
+tmpfs              65536 64512      1024  99% /data
+PASS: import refused when the disk reserve would be violated (rc=1: santa: 507 (insufficient_storage): insufficient free space (configured disk reserve would be violate)
+PASS: publication refused under disk exhaustion (rc=1: santa: 507 (insufficient_storage): insufficient free space (configured disk reserve would be violate)
+PASS: last valid publication unchanged
+PASS: no partial staging left in the published tree
+PASS: management still healthy
+PASS: publication succeeds after space is freed
+PASS: import succeeds after space is freed

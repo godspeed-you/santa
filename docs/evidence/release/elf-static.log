@@ -1,0 +1,11 @@
+== santa-0.1.0-aarch64-linux-musl sha256 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, stripped
+PT_INTERP: 0
+DT_NEEDED: 0
+== santa-0.1.0-x86_64-linux-musl sha256 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, stripped
+PT_INTERP: 0
+DT_NEEDED: 0
+== x86_64 binary in an empty FROM scratch image, --network none
+santa 0.1.0 (source commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, tree 6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496)
+key generate output lines with a fingerprint: 1

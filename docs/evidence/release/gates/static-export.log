@@ -1,0 +1,42 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate static-export, commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, 2026-12-15T22:03:03Z
+# command: <repo>/tests/clients/static-export.sh
+# binary under test: santa-0.1.0-x86_64-linux-musl sha256 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+PASS: exported trees contain only regular files and directories
+== APT client (debian:13) against nginx-served static export
+client: Debian GNU/Linux 13 (trixie) amd64
+apt 3.0.4 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+== DNF client (almalinux:10) against nginx-served static export
+client: AlmaLinux 10.3 (Mauve Lion) x86_64
+dnf-4.20.0-28.el10.alma.1.noarch
+rpm-4.19.1.1-29.el10_3.alma.1.x86_64
+PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+PASS: scriptlet ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: rpm-6-format signed package installed
+== receiving distribution host: santa activate + santa serve (no catalog, no signing key)
+activated apt/deb/stable (publication pub-8382b2d8b5adbd435a18df04dcec6d7a, signer 698A36FAB60A1867EAD78643F6B6F79EB79C038A)
+activated rpm/el/stable (publication pub-4cb4bc6a96edfd3fc9e884c9ad09e0f9, signer 698A36FAB60A1867EAD78643F6B6F79EB79C038A)
+PASS: activation with an untrusted key refused
+apt
+rpm
+client: Ubuntu 24.04.5 LTS amd64
+apt 2.8.4 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)

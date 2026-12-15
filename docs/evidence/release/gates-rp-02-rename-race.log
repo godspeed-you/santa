@@ -1,0 +1,7 @@
+# RP-02 check on the v0.1.0 release binary 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881, 2026-12-15T22:29:53Z, tests/serve-rename-race.sh, 20,000 requests per run
+{200: 20000}
+serve log warnings: 0
+{200: 20000}
+serve log warnings: 0
+{200: 20000}
+serve log warnings: 0

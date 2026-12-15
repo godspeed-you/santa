@@ -1,0 +1,28 @@
+# DRY RUN of scripts/sign-release.sh with a THROWAWAY key (not a release key; it exists only inside a disposable container), on a copy of the unsigned v0.1.0 release directory, 2026-12-15T21:45:18Z
+# image: python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+gpg: checking the trustdb
+gpg: marginals needed: 3  completes needed: 1  trust model: pgp
+gpg: depth: 0  valid:   1  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 1u
+gpg: next trustdb check due at 2026-12-16
+throwaway fingerprint: 2B01C5FF4221255FF38CAFED924C4BC45B004A77
+== refusal: directory containing an RC test key
+refused (expected)
+== signing
+gpg: Signature made Tue Dec 15 21:45:38 2026 UTC
+gpg:                using EDDSA key 2B01C5FF4221255FF38CAFED924C4BC45B004A77
+gpg: Good signature from "THROWAWAY dry-run key - not the Santa release key <dry-run@example.invalid>" [ultimate]
+signed: /d/SHA256SUMS.asc by 2B01C5FF4221255FF38CAFED924C4BC45B004A77; public key: /d/SANTA-RELEASE-KEY.asc
+== refusal: second run
+refused to overwrite SHA256SUMS.asc (expected)
+== host verification with the exported public key
+ok: SHA256SUMS signature (sqv) and all digests
+ok: provenance binds commit b3722e974b86 tree 6a878b53948c to 2 artifacts
+ok: santa-0.1.0-x86_64-linux-musl --version embeds the source identity
+ok: every artifact embeds commit and tree
+VERIFY OK
+PASS: unmodified release verifies against b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37
+PASS: verification against a different commit (1ad8626d473821317d8d3fa852a26b5c046002554828acb15e4c328957b8e497) fails
+PASS: a modified artifact fails verification
+PASS: provenance re-pointed to another commit (checksums recomputed, not re-signed) fails
+PASS: tampered provenance fails
+== the real release directory is untouched: 0 signature/key files

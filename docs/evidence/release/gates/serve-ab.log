@@ -1,0 +1,9 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate serve-ab, commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, 2026-12-15T22:14:04Z
+# command: <repo>/tests/perf/serve-ab.sh /tmp/santa-ci-rc4/santa-0.1.0-rc.4-x86_64-linux-musl <repo>/dist/santa-0.1.0-x86_64-linux-musl 3
+{"round":1,"binary":"A","name":"santa 0.1.0-rc.4","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":153.95,"aggregate_MiB_s":212.8,"p50_s":152.60,"p95_s":153.79,"serve_peak_rss_kb":18292}
+{"round":1,"binary":"B","name":"santa 0.1.0","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":150.00,"aggregate_MiB_s":218.5,"p50_s":148.04,"p95_s":149.89,"serve_peak_rss_kb":18088}
+{"round":2,"binary":"A","name":"santa 0.1.0-rc.4","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":142.67,"aggregate_MiB_s":229.7,"p50_s":141.07,"p95_s":142.64,"serve_peak_rss_kb":17488}
+{"round":2,"binary":"B","name":"santa 0.1.0","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":142.13,"aggregate_MiB_s":230.5,"p50_s":141.07,"p95_s":142.09,"serve_peak_rss_kb":18692}
+{"round":3,"binary":"A","name":"santa 0.1.0-rc.4","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":152.48,"aggregate_MiB_s":214.9,"p50_s":151.24,"p95_s":152.36,"serve_peak_rss_kb":17936}
+{"round":3,"binary":"B","name":"santa 0.1.0","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":154.07,"aggregate_MiB_s":212.7,"p50_s":153.00,"p95_s":153.95,"serve_peak_rss_kb":18868}

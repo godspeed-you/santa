@@ -1,0 +1,36 @@
+# gate run 2026-12-15T21:44:50Z
+# source commit (provenance): b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37
+# x86_64:  santa-0.1.0-x86_64-linux-musl sha256 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+# aarch64: santa-0.1.0-aarch64-linux-musl sha256 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+# host: x86_64, 4 CPUs, kernel 7.0.0-44-generic, docker 29.10.2
+fmt rc=0
+clippy rc=0
+suite-1 rc=0
+suite-2 rc=0
+suite-3 rc=0
+suite-4 rc=0
+suite-5 rc=0
+rustdoc rc=0
+deny rc=0
+audit rc=0
+gitleaks-history rc=0
+private-context-scan rc=0
+# release verification key: none (unsigned build)
+provenance-verify rc=0
+provenance-negative rc=0
+offline-smoke rc=0
+matrix-server-debian12 rc=0
+matrix-server-almalinux9 rc=0
+matrix-server-debian13 rc=0
+matrix-arm64-clients rc=0
+matrix-arm64-server rc=0
+static-export rc=0
+isolation rc=0
+diskfull rc=0
+aarch64-smoke rc=0
+availability-review rc=0
+saturation rc=0
+overload rc=0
+perf rc=0
+serve-ab rc=0
+done

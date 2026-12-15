@@ -11,10 +11,10 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 
 | Item | Value |
 |---|---|
-| Branch | `implementation-v010` (from `main` @ `4665530`), not pushed |
-| Target | v0.1.0; current candidate `0.1.0-rc.4` (rc.3 + RP-02 fix) |
-| Current phase | 6 — release preparation for v0.1.0 (`docs/RELEASE-READINESS-V010.md`); rc.3 independently re-verified (**G19 PASS**); owner decisions of 2026-12-15 recorded below; remaining: hosted CI, production signing, private reporting setting, publication authorization |
-| RC source commit | `387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808` (binaries in `dist/`, provenance in `docs/evidence/rc3/artifacts/`); rc.2 was `39e09b9…` |
+| Branch | `implementation-v010` (from `main` @ `4665530`), pushed to `origin` on 2026-12-15 with owner authorization (O-07); not merged, not tagged |
+| Target | v0.1.0 (release commit `b3722e9`; candidate history rc.1 → rc.4) |
+| Current phase | 6 — release preparation for v0.1.0 (`docs/RELEASE-READINESS-V010.md`): release commit built, verified, reproducible and green in hosted CI; **blocked by** the targeted independent re-verification of RP-02 (G19), production signing (O-03) and publication authorization (O-08) |
+| Release source commit | `b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37` (v0.1.0, unsigned artifacts x86_64 `45091f52…`, aarch64 `0ae544dd…`; production code = rc.4 `28c33d8`); rc.3 was `387a5c8…` |
 | License | Apache-2.0 (owner-selected) |
 | Toolchain | Rust 1.94.0 pinned (`rust-toolchain.toml`), edition 2024, MSRV 1.94 |
 
@@ -28,7 +28,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 | 3 Lifecycle | G08–G10 | PASS |
 | 4 Interfaces | G11–G13 | PASS |
 | 5 Security/durability | G14–G16 | PASS |
-| 6 Release readiness | G17–G20 | G18, G19 PASS; G17 (emulated-arm64 disposition, RHEL/SLES), G20 (production signing, publication) BLOCKED; hosted CI not run (O-07) |
+| 6 Release readiness | G17–G20 | G17 PASS by owner exception (O-06, O-09); G18 PASS; G19 BLOCKED (targeted re-verification of RP-02); G20 BLOCKED (production signature, publication authorization); hosted CI PASS (run 49651797600) |
 
 ## Decisions (implementation-level, recorded per spec §6)
 

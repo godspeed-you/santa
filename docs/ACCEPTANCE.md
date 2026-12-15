@@ -5,22 +5,46 @@ not a specification. Status values: `PASS`, `FAIL`, `BLOCKED`, `NOT RUN`.
 *spike* = Phase 0 prototype (`examples/feasibility.rs`); *RC* = release
 candidate binary (`dist/`, hashes in §RC). Logs live in `docs/evidence/`.
 
-**Current candidate: `0.1.0-rc.3`**, built from commit
-`387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808`. Every
-gate below was re-run on rc.3 source or rc.3 binaries
-(`tests/run-gates.sh`); rc.3 logs are in `docs/evidence/rc3/` (raw gate
-output with local paths redacted, see its README) and
-`docs/evidence/remediation-rc3/`. rc.2 and rc.1 logs (`docs/evidence/rc2/`,
-`docs/evidence/rc/`) are history and **not** evidence for rc.3. Reviews and
-remediations: `docs/INDEPENDENT-REVIEW-V010.md` → `docs/REMEDIATION-V010-RC2.md`
-→ `docs/INDEPENDENT-REVIEW-V010-RC2.md` → `docs/REMEDIATION-V010-RC3.md`.
+**Current state: v0.1.0 release source commit**
+`b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37`
+(production code identical to `0.1.0-rc.4` `28c33d8`; rc.4 = rc.3 plus the
+RP-02 fix). Release state and remaining prerequisites:
+`docs/RELEASE-READINESS-V010.md`. Gate evidence for the release artifacts:
+`docs/evidence/release/` (local, `tests/run-gates.sh`) and hosted CI run
+49651797600; rc.4 evidence in `docs/evidence/rc4/`. Earlier logs
+(`docs/evidence/rc3/`, `rc2/`, `rc/`) are history and **not** evidence for
+the release. Reviews and remediations: `docs/INDEPENDENT-REVIEW-V010.md` →
+`docs/REMEDIATION-V010-RC2.md` → `docs/INDEPENDENT-REVIEW-V010-RC2.md` →
+`docs/REMEDIATION-V010-RC3.md` → `docs/INDEPENDENT-REVIEW-V010-RC3.md`.
 
-Environment for all runs: 4 vCPU x86_64 (Intel i7-6600U), 19 GiB RAM, ZFS,
-Linux 7.0 host, Docker 29.10. Every container image is pinned by digest in
-`tests/images.lock`; matrix logs record readable name, image reference,
-platform, emulation and the full binary digest.
+Environment for all local runs: 4 vCPU x86_64 (Intel i7-6600U), 19 GiB RAM,
+ZFS, Linux 7.0 host, Docker 29.10; hosted CI: GitHub Actions `ubuntu-24.04`.
+Every container image is pinned by digest in `tests/images.lock`
+(per-platform digests for emulated arm64); matrix logs record readable
+name, image reference, platform, emulation and the full binary digest.
 
-## Gate status (rc.3)
+## Gate status (v0.1.0 release commit `b3722e9`)
+
+| Gate | Status | Evidence |
+|---|---|---|
+| G00 | PASS | reviews preserved unchanged (`dedc039`, `acf6696`, `d6f2b9f`); toolchain and `Cargo.lock` pinned; `cargo deny` ok |
+| G01, G02 | PASS | APT and RPM capabilities on the release binary (`release/gates/matrix-*.log`, CI native-clients) |
+| G03 | PASS (aarch64 emulated; O-09 exception for v0.1.0) | `release/elf-static.log`, `release/gates/offline-smoke.log`, `aarch64-smoke.log`, `matrix-arm64-server.log` |
+| G04 | PASS | 5 × (125 passed / 0 failed / 1 ignored — the reviewer's N3-01 demonstration) at the release commit (`release/gates/suite-1..5.log`); CI checks |
+| G05 | PASS (arm64 emulated; O-09) | matrix 142/53/37/88/37 PASS, 0 FAIL; CI native-clients (8) and arm64-emulated (7) |
+| G06 | PASS | N-01 independently verified on rc.3 (unchanged since); RPM clients |
+| G07 | PASS | `santa verify`, `gpgv`/`sqv` |
+| G08–G12 | PASS | suite |
+| G13 | PASS (finite capacity accepted, O-11; RP-03 known issue, O-15) | availability tests, `release/gates/saturation.log`, `overload.log`, `release/gates-rp-02-rename-race.log` |
+| G14 | PASS | CI fuzz smoke (7 targets) on the release commit; targeted campaigns on rc.3 (`remediation-rc3/fuzz-targeted.log`) |
+| G15 | PASS (identity separation; booted systemd not verified) | `release/gates/isolation.log` 23/0 |
+| G16 | PASS | `release/gates/diskfull.log` 10/0, crash tests |
+| G17 | **PASS by owner exception** | full declared matrix with 0 failures; arm64/aarch64 emulated, accepted for v0.1.0 only (O-09); tested distributions only, no RHEL/SLES claim (O-06) |
+| G18 | PASS | `release/gates/perf.log`, `serve-ab.log`: budgets met |
+| G19 | **BLOCKED** | PASS for rc.3 (`docs/INDEPENDENT-REVIEW-V010-RC3.md`); the RP-02 change in `src/serve.rs` requires the targeted independent re-verification (`docs/REVIEW-HANDOFF.md`); hosted CI PASS (run 49651797600) |
+| G20 | **BLOCKED** | reproducible (local double build and hosted CI byte-identical), provenance and negative tests PASS, offline smoke PASS; unsigned — production signature (O-03) and publication authorization (O-08) outstanding |
+
+### rc.3 gate status (history)
 
 | Gate | Status | rc.3 evidence |
 |---|---|---|
@@ -265,6 +289,14 @@ review agent on `39e09b9` (`docs/INDEPENDENT-REVIEW-V010-RC2.md`). Outcome:
 re-evaluated after import) is release-blocking; N-02 (residual serving
 capacity exhaustion, serialized admission) requires an owner decision; CI
 has not run (O-07).
+
+## Release artifacts (v0.1.0)
+
+Unsigned v0.1.0 artifacts of the release commit `b3722e9`, their hashes,
+provenance and reproducibility (local double build and hosted CI
+byte-identical): `docs/RELEASE-READINESS-V010.md` §7–§8 and
+`docs/evidence/release/artifacts/`. rc.4 artifacts:
+`docs/evidence/rc4/artifacts/`.
 
 ## RC — release candidate evidence (rc.3)
 

@@ -1,0 +1,45 @@
+{
+ "conclusion": "success",
+ "createdAt": "2026-12-15T21:28:25Z",
+ "id": 49651797600,
+ "jobs": [
+  {
+   "completed": "2026-12-15T21:37:31Z",
+   "conclusion": "success",
+   "id": 152926318461,
+   "name": "release-candidate",
+   "started": "2026-12-15T21:28:27Z"
+  },
+  {
+   "completed": "2026-12-15T21:34:19Z",
+   "conclusion": "success",
+   "id": 152926318849,
+   "name": "checks",
+   "started": "2026-12-15T21:28:28Z"
+  },
+  {
+   "completed": "2026-12-15T21:41:56Z",
+   "conclusion": "success",
+   "id": 152926319011,
+   "name": "fuzz-smoke",
+   "started": "2026-12-15T21:28:27Z"
+  },
+  {
+   "completed": "2026-12-15T21:40:20Z",
+   "conclusion": "success",
+   "id": 152932763348,
+   "name": "native-clients",
+   "started": "2026-12-15T21:37:33Z"
+  },
+  {
+   "completed": "2026-12-15T21:44:35Z",
+   "conclusion": "success",
+   "id": 152932763437,
+   "name": "arm64-emulated",
+   "started": "2026-12-15T21:37:33Z"
+  }
+ ],
+ "sha": "b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37",
+ "updatedAt": "2026-12-15T21:44:36Z",
+ "url": "<project repository>/actions/runs/49651797600"
+}

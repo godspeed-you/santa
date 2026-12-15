@@ -17,6 +17,12 @@ The rc.3 handoff is in git history (`docs/REVIEW-HANDOFF.md` at `943ee59`).
   is documentation, tests, CI and release tooling (`git diff --stat
   387a5c8 28c33d8`).
 
+**Release commit:** `b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37`
+(version `0.1.0`). `git diff 28c33d8 b3722e9 -- src build.rs` is empty: the
+release commit's production code is exactly rc.4; the delta is the version
+number, documentation, evidence and the test changes listed below. A
+verdict on rc.4 therefore applies to the release commit.
+
 ## RP-02
 
 * **Defect:** `openat2(RESOLVE_BENEATH)` returns `EAGAIN` when the kernel
@@ -52,7 +58,17 @@ The rc.3 handoff is in git history (`docs/REVIEW-HANDOFF.md` at `943ee59`).
   please confirm that the test-signing path is unchanged and that the
   external mode cannot produce a release that claims a signature it lacks.
 * Test harness: platform-specific arm64 image pins, explicit client-kind
-  detection, 404 diagnostics in `tests/clients/matrix.sh`.
+  detection, 404 diagnostics in `tests/clients/matrix.sh`; tampered
+  metadata now gets an mtime newer than the original
+  (`tests/clients/server-ctl.sh`) — the earlier harness could get a 304 and
+  report a false "tampered InRelease was accepted" (see RP-03 in
+  `STATE.md`, documented, owner decision O-15: fix in v0.1.1).
+* **Your rc.1 test `review_v010::expired_data_signature_is_rejected`**
+  was changed (test only, `b3722e9`): it evaluated "valid today" against
+  the wall clock, and the fixture signature from 2026-12-14 has a one-day
+  expiration, so it started failing on 2026-12-15. It now evaluates both
+  assertions relative to the signature's creation time and also asserts
+  the rejection code. Please confirm that the intent is preserved.
 * CI workflow: plain `git clone` (SHA-256 repository), additional jobs.
 
 ## Artifacts and evidence

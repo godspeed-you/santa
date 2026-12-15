@@ -1,0 +1,6 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate gitleaks-history, commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, 2026-12-15T21:51:15Z
+# command: docker run --rm -v <repo>:/repo:ro ghcr.io/gitleaks/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854 detect --source /repo --no-banner --redact --log-opts=--all
+[90m9:51PM[0m [32mINF[0m [1m56 commits scanned.[0m
+[90m9:51PM[0m [32mINF[0m [1mscanned ~3423832 bytes (3.42 MB) in 1.65s[0m
+[90m9:51PM[0m [32mINF[0m [1mno leaks found[0m

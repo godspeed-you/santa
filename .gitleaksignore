@@ -27,3 +27,9 @@ docs/evidence/rc4/suite-2.log:generic-api-key:181
 docs/evidence/rc4/suite-3.log:generic-api-key:181
 docs/evidence/rc4/suite-4.log:generic-api-key:181
 docs/evidence/rc4/suite-5.log:generic-api-key:181
+# Public fixture certificate fingerprint in warning lines of the v0.1.0 release gate suite logs; not secrets.
+docs/evidence/release/gates/suite-1.log:generic-api-key:383
+docs/evidence/release/gates/suite-2.log:generic-api-key:181
+docs/evidence/release/gates/suite-3.log:generic-api-key:181
+docs/evidence/release/gates/suite-4.log:generic-api-key:181
+docs/evidence/release/gates/suite-5.log:generic-api-key:181

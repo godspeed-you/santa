@@ -1,0 +1,8 @@
+# PATH-REDACTED COPY of the raw gate log: the local checkout path -> '<repo>', the home directory -> '<home>', the temporary clone directory -> '<clone>'; no other change (see README.md)
+# gate provenance-verify, commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, 2026-12-15T21:51:22Z
+# command: <repo>/scripts/verify-provenance.sh <repo>/dist <repo> b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37 -
+ok: all digests (signature NOT checked: unsigned build)
+ok: provenance binds commit b3722e974b86 tree 6a878b53948c to 2 artifacts
+ok: santa-0.1.0-x86_64-linux-musl --version embeds the source identity
+ok: every artifact embeds commit and tree
+VERIFY OK
