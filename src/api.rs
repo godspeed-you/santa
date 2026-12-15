@@ -32,11 +32,16 @@ pub struct Identity {
     pub id: String,
     /// `None`: authenticated transport but no authorization mapping.
     pub scope: Option<Scope>,
+    /// Arrived over the local Unix socket (separate capacity from remote).
+    pub local: bool,
 }
 
 pub struct ApiState {
     pub mgr: Arc<Manager>,
-    imports: Arc<Semaphore>,
+    /// Import concurrency is reserved per transport so remote clients can
+    /// never occupy the slots a local administrator needs.
+    imports_local: Arc<Semaphore>,
+    imports_remote: Arc<Semaphore>,
 }
 
 impl ApiState {
@@ -44,9 +49,45 @@ impl ApiState {
         let n = mgr.cfg.limits.max_concurrent_imports as usize;
         Arc::new(ApiState {
             mgr,
-            imports: Arc::new(Semaphore::new(n)),
+            imports_local: Arc::new(Semaphore::new(n)),
+            imports_remote: Arc::new(Semaphore::new(n)),
         })
     }
+}
+
+/// Scope a route requires, decided from method and path alone so that it is
+/// enforced *before* any request body is read (R-03). `None` for unknown
+/// routes (the router answers 404/405 without reading a body).
+pub fn required_scope(seg: &[&str], m: &Method) -> Option<Scope> {
+    use Scope::*;
+    let get = *m == Method::GET;
+    Some(match (seg, m) {
+        (["audit"], _) if get => Administrator,
+        (["publications", _, "export"], _) if get => Publisher,
+        (_, _) if get => Reader,
+        (["repositories"], &Method::POST) => Administrator,
+        (["repositories", _], &Method::DELETE) => Administrator,
+        (["repositories", _, "channels"], &Method::POST) => Administrator,
+        (["repositories", _, "signing-key" | "trusted-keys"], &Method::PUT) => Administrator,
+        (["repositories", _, "channels", _, "draft"], &Method::PUT) => Publisher,
+        (
+            [
+                "repositories",
+                _,
+                "channels",
+                _,
+                "promote" | "publish" | "rollback",
+            ],
+            &Method::POST,
+        ) => Publisher,
+        (["repositories", _, "snapshots"], &Method::POST) => Publisher,
+        (["repositories", _, "snapshots", _], &Method::DELETE) => Administrator,
+        (["repositories", _, "snapshots", _, "pin"], &Method::POST) => Publisher,
+        (["artifacts"], &Method::POST) => Publisher,
+        (["publications", _, "export"], &Method::POST) => Publisher,
+        (["gc", "plan" | "apply"], &Method::POST) => Administrator,
+        _ => return None,
+    })
 }
 
 fn method_not_allowed(allow: &str, rid: &str) -> Response<HttpBody> {
@@ -68,6 +109,25 @@ fn segment_ok(s: &str) -> bool {
 }
 
 async fn read_json<T: serde::de::DeserializeOwned>(
+    req: Request<Incoming>,
+    max: u64,
+    allow_empty: bool,
+) -> Result<T> {
+    let deadline = Duration::from_secs(BODY_TIMEOUT.load(std::sync::atomic::Ordering::Relaxed));
+    tokio::time::timeout(deadline, read_json_inner(req, max, allow_empty))
+        .await
+        .map_err(|_| {
+            Error::invalid(
+                "malformed_request",
+                "request body not received within the body deadline",
+            )
+        })?
+}
+
+/// JSON body deadline (seconds), set from configuration at startup.
+static BODY_TIMEOUT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(30);
+
+async fn read_json_inner<T: serde::de::DeserializeOwned>(
     req: Request<Incoming>,
     max: u64,
     allow_empty: bool,
@@ -140,7 +200,7 @@ pub async fn handle(
                 scope,
                 request_id: rid.clone(),
             };
-            route(&st, actor, req, &rid).await
+            route(&st, actor, ident.local, req, &rid).await
         }
     };
     let resp = match res {
@@ -184,6 +244,7 @@ pub async fn handle(
 async fn route(
     st: &Arc<ApiState>,
     actor: Actor,
+    local: bool,
     req: Request<Incoming>,
     rid: &str,
 ) -> Result<Response<HttpBody>> {
@@ -195,6 +256,9 @@ async fn route(
     let seg: Vec<&str> = rest.split('/').collect();
     if seg.iter().any(|s| !segment_ok(s)) {
         return Err(Error::not_found("not_found", "no such API resource"));
+    }
+    if let Some(sc) = required_scope(&seg, req.method()) {
+        actor.require(sc)?;
     }
     let m = st.mgr.clone();
     let max_json = m.cfg.limits.max_json_body_bytes;
@@ -421,7 +485,7 @@ async fn route(
                 rid,
             )
         }
-        (["artifacts"], &M::POST) => import(st, a, req, query, rid).await,
+        (["artifacts"], &M::POST) => import(st, a, local, req, query, rid).await,
         (["artifacts"], _) => Ok(method_not_allowed("GET, POST", rid)),
         (["artifacts", d], &M::GET) => {
             let d = d.to_string();
@@ -492,6 +556,7 @@ async fn route(
 async fn import(
     st: &Arc<ApiState>,
     actor: Actor,
+    local: bool,
     req: Request<Incoming>,
     q: BTreeMap<String, String>,
     rid: &str,
@@ -555,7 +620,12 @@ async fn import(
                 .ok_or_else(|| Error::invalid("malformed_request", "invalid Content-Length"))
         })
         .transpose()?;
-    let permit = st.imports.clone().try_acquire_owned().map_err(|_| {
+    let pool = if local {
+        &st.imports_local
+    } else {
+        &st.imports_remote
+    };
+    let permit = pool.clone().try_acquire_owned().map_err(|_| {
         Error::new(
             Kind::Busy,
             "too_many_imports",
@@ -572,7 +642,20 @@ async fn import(
             return Err(e);
         }
     };
-    while let Some(frame) = body.frame().await {
+    let stall = Duration::from_secs(st.mgr.cfg.limits.idle_timeout_secs);
+    loop {
+        // No-progress deadline per frame: a stalled upload releases its
+        // import slot and staging reservation (dropped with `staging`).
+        let next = match tokio::time::timeout(stall, body.frame()).await {
+            Ok(n) => n,
+            Err(_) => {
+                return Err(Error::invalid(
+                    "malformed_request",
+                    "upload made no progress within the idle deadline",
+                ));
+            }
+        };
+        let Some(frame) = next else { break };
         let frame = frame.map_err(|_| Error::invalid("malformed_request", "upload interrupted"))?;
         if let Ok(data) = frame.into_data()
             && let Err(e) = tokio::task::block_in_place(|| staging.write(&data))
@@ -684,32 +767,79 @@ fn local_identity(cfg: &ManageConfig, uid: Option<u32>, gid: Option<u32>) -> Ide
     } else {
         s.other_scope
     };
-    Identity { id, scope }
+    Identity {
+        id,
+        scope,
+        local: true,
+    }
 }
-
-/// Remote listener, TLS acceptor and fingerprint -> (name, scope) mapping.
-type RemoteListener = (
-    TcpListener,
-    tokio_rustls::TlsAcceptor,
-    Arc<BTreeMap<String, (String, Scope)>>,
-);
 
 /// Runs the management service until SIGTERM/SIGINT.
 pub async fn run_manage(cfg: ManageConfig) -> Result<()> {
     let c2 = cfg.clone();
     let mgr = blocking(move || Manager::open(c2)).await?;
+    BODY_TIMEOUT.store(
+        cfg.limits.body_timeout_secs,
+        std::sync::atomic::Ordering::Relaxed,
+    );
     let st = ApiState::new(mgr.clone());
     let unix = bind_socket(&cfg)?;
-    let conns = Arc::new(Semaphore::new(cfg.limits.max_connections as usize));
-    let limits = cfg.limits.clone();
+    let limits = Arc::new(cfg.limits.clone());
+    // Independent capacity: remote clients can never take the slots that
+    // local administration needs (R-03).
+    let mk = |per_ip: u32| {
+        crate::conn::Registry::new(
+            limits.max_connections as usize,
+            per_ip as usize,
+            Duration::from_secs(limits.idle_timeout_secs),
+            Duration::from_secs(limits.evict_idle_secs),
+        )
+    };
+    let local_reg = mk(0);
+    let remote_reg = mk(limits.max_connections_per_ip);
     crate::log::info(
         "manage",
         "listening",
         serde_json::json!({"socket": cfg.paths.socket.display().to_string(), "remote": cfg.remote.as_ref().map(|r| r.listen.clone())}),
     );
-    let shutdown = shutdown_signal();
-    tokio::pin!(shutdown);
-    let mut tls: Option<RemoteListener> = None;
+    let mut tasks = Vec::new();
+    {
+        let (st, limits, reg, cfg) = (st.clone(), limits.clone(), local_reg.clone(), cfg.clone());
+        tasks.push(tokio::spawn(async move {
+            loop {
+                let Ok((stream, _)) = unix.accept().await else {
+                    continue;
+                };
+                let crate::conn::Admit::Ok(ticket) = reg
+                    .admit(None, Duration::from_secs(limits.header_timeout_secs))
+                    .await
+                else {
+                    continue;
+                };
+                let cred = stream.peer_cred().ok();
+                let ident = local_identity(
+                    &cfg,
+                    cred.as_ref().map(|c| c.uid()),
+                    cred.as_ref().map(|c| c.gid()),
+                );
+                let (st, limits, reg) = (st.clone(), limits.clone(), reg.clone());
+                tokio::spawn(async move {
+                    let io = reg.guard(stream, &ticket);
+                    let svc = hyper::service::service_fn(move |req| {
+                        let st = st.clone();
+                        let id = ident.clone();
+                        async move { Ok::<_, std::convert::Infallible>(handle(st, id, req).await) }
+                    });
+                    let _ = tokio::time::timeout(
+                        Duration::from_secs(limits.request_timeout_secs),
+                        http1(&limits).serve_connection(TokioIo::new(io), svc),
+                    )
+                    .await;
+                    drop(ticket);
+                });
+            }
+        }));
+    }
     if let Some(r) = &cfg.remote {
         let sc = crate::tls::mtls_server_config(&r.cert, &r.key, &r.client_ca)?;
         let addr: SocketAddr = r
@@ -719,71 +849,101 @@ pub async fn run_manage(cfg: ManageConfig) -> Result<()> {
         let l = TcpListener::bind(addr)
             .await
             .map_err(|e| Error::io("bind remote listener", e))?;
-        let map: BTreeMap<String, (String, Scope)> = r
-            .clients
-            .iter()
-            .map(|c| {
-                (
-                    c.fingerprint.to_ascii_lowercase(),
-                    (c.name.clone(), c.scope),
-                )
-            })
-            .collect();
-        tls = Some((l, tokio_rustls::TlsAcceptor::from(sc), Arc::new(map)));
-    }
-    loop {
-        let permit = tokio::select! {
-            _ = &mut shutdown => break,
-            p = conns.clone().acquire_owned() => p.map_err(|_| Error::internal("semaphore"))?,
-        };
-        tokio::select! {
-            _ = &mut shutdown => break,
-            a = unix.accept() => {
-                let Ok((stream, _)) = a else { continue };
-                let cred = stream.peer_cred().ok();
-                let ident = local_identity(&cfg, cred.as_ref().map(|c| c.uid()), cred.as_ref().map(|c| c.gid()));
-                let st = st.clone();
-                let b = http1(&limits);
-                let lifetime = Duration::from_secs(limits.request_timeout_secs);
+        let map: Arc<BTreeMap<String, (String, Scope)>> = Arc::new(
+            r.clients
+                .iter()
+                .map(|c| {
+                    (
+                        c.fingerprint.to_ascii_lowercase(),
+                        (c.name.clone(), c.scope),
+                    )
+                })
+                .collect(),
+        );
+        let acc = tokio_rustls::TlsAcceptor::from(sc);
+        let (st, limits, reg) = (st.clone(), limits.clone(), remote_reg.clone());
+        tasks.push(tokio::spawn(async move {
+            loop {
+                let Ok((stream, peer)) = l.accept().await else {
+                    continue;
+                };
+                let crate::conn::Admit::Ok(ticket) = reg
+                    .admit(
+                        Some(peer.ip()),
+                        Duration::from_secs(limits.header_timeout_secs),
+                    )
+                    .await
+                else {
+                    drop(stream);
+                    continue;
+                };
+                let (acc, map, st, limits, reg) = (
+                    acc.clone(),
+                    map.clone(),
+                    st.clone(),
+                    limits.clone(),
+                    reg.clone(),
+                );
                 tokio::spawn(async move {
-                    let svc = hyper::service::service_fn(move |req| { let st = st.clone(); let id = ident.clone(); async move { Ok::<_, std::convert::Infallible>(handle(st, id, req).await) } });
-                    let _ = tokio::time::timeout(lifetime, b.serve_connection(TokioIo::new(stream), svc)).await;
-                    drop(permit);
-                });
-            }
-            a = async { match &tls { Some((l, _, _)) => l.accept().await, None => std::future::pending().await } } => {
-                let Ok((stream, peer)) = a else { continue };
-                let Some((_, acc, map)) = &tls else { continue };
-                let (acc, map, st) = (acc.clone(), map.clone(), st.clone());
-                let b = http1(&limits);
-                let hs = Duration::from_secs(limits.header_timeout_secs);
-                let lifetime = Duration::from_secs(limits.request_timeout_secs);
-                tokio::spawn(async move {
-                    let Ok(Ok(tls)) = tokio::time::timeout(hs, acc.accept(stream)).await else {
-                        crate::log::warn("manage", "tls handshake failed", serde_json::json!({"peer": peer.ip().to_string()}));
-                        drop(permit);
+                    let io = reg.guard(stream, &ticket);
+                    let Ok(Ok(tls)) = tokio::time::timeout(
+                        Duration::from_secs(limits.header_timeout_secs),
+                        acc.accept(io),
+                    )
+                    .await
+                    else {
+                        crate::log::warn(
+                            "manage",
+                            "tls handshake failed",
+                            serde_json::json!({"peer": peer.ip().to_string()}),
+                        );
                         return;
                     };
-                    let fp = tls.get_ref().1.peer_certificates().and_then(|c| c.first()).map(|c| crate::tls::cert_fingerprint(c.as_ref()));
+                    let fp = tls
+                        .get_ref()
+                        .1
+                        .peer_certificates()
+                        .and_then(|c| c.first())
+                        .map(|c| crate::tls::cert_fingerprint(c.as_ref()));
                     let ident = match fp.as_ref().and_then(|f| map.get(f)) {
-                        Some((name, scope)) => Identity { id: format!("mtls:{name}"), scope: Some(*scope) },
-                        None => Identity { id: format!("mtls-unmapped:{}", fp.unwrap_or_default()), scope: None },
+                        Some((name, scope)) => Identity {
+                            id: format!("mtls:{name}"),
+                            scope: Some(*scope),
+                            local: false,
+                        },
+                        None => Identity {
+                            id: format!("mtls-unmapped:{}", fp.unwrap_or_default()),
+                            scope: None,
+                            local: false,
+                        },
                     };
-                    let svc = hyper::service::service_fn(move |req| { let st = st.clone(); let id = ident.clone(); async move { Ok::<_, std::convert::Infallible>(handle(st, id, req).await) } });
-                    let _ = tokio::time::timeout(lifetime, b.serve_connection(TokioIo::new(tls), svc)).await;
-                    drop(permit);
+                    let svc = hyper::service::service_fn(move |req| {
+                        let st = st.clone();
+                        let id = ident.clone();
+                        async move { Ok::<_, std::convert::Infallible>(handle(st, id, req).await) }
+                    });
+                    let _ = tokio::time::timeout(
+                        Duration::from_secs(limits.request_timeout_secs),
+                        http1(&limits).serve_connection(TokioIo::new(tls), svc),
+                    )
+                    .await;
+                    drop(ticket);
                 });
             }
-        }
+        }));
     }
+    shutdown_signal().await;
     crate::log::info("manage", "shutting down", serde_json::json!({}));
+    for t in &tasks {
+        t.abort();
+    }
     let _ = std::fs::remove_file(&cfg.paths.socket);
-    // Wait briefly for in-flight blocking work (bounded).
-    let _ = tokio::time::timeout(
-        Duration::from_secs(30),
-        conns.acquire_many(cfg.limits.max_connections),
-    )
-    .await;
+    // Wait briefly for in-flight requests (bounded).
+    let t0 = std::time::Instant::now();
+    while (local_reg.live() > 0 || remote_reg.live() > 0) && t0.elapsed() < Duration::from_secs(30)
+    {
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
     Ok(())
 }
 

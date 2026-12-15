@@ -318,8 +318,29 @@ refused (no downgrade); migrations write a consistent backup first.
 | staging quota | 8 GiB; disk reserve 1 GiB (507 when violated) |
 | JSON request body | 4 MiB |
 | HTTP header budget | 16 KiB |
-| connections per listener | 128 |
-| header / request timeout | 10 s / 3600 s |
+| connections per listener class | 128 (public; management Unix socket and remote mTLS each have their own 128) |
+| connections per peer address | 32 (`max_connections_per_ip`, 0 = unlimited; public and remote management) |
+| header / idle-keep-alive timeout | 10 s (`header_timeout_secs`) |
+| no-progress deadline | 30 s (`idle_timeout_secs`): a pending response write or an upload body that makes no progress for this long ends the connection |
+| reclaim under pressure | when all slots are taken, the connection with no progress for the longest time (≥ `evict_idle_secs`, 5 s) is closed for the new one |
+| JSON body deadline | 30 s (`body_timeout_secs`) |
+| management connection lifetime | 3600 s (`request_timeout_secs`); the public server has no total-duration limit |
+
+**Availability model and its limits.** The public server distinguishes
+stalled from progressing clients: transfers that keep making progress,
+however slowly and however long, are never cut; stalled, idle and
+half-open connections are ended by the no-progress and header deadlines and
+are reclaimed first when capacity is exhausted. The per-address cap keeps one
+host from holding all slots; size it generously when many clients share a
+NAT gateway or proxy (a refused connection gets `503` with `Retry-After`).
+Management authorization is decided from method and path **before** any
+request body is read, and local Unix-socket administration has capacity and
+import slots of its own, so remote clients cannot lock out local
+recovery. These are application-level protections only: they do not
+withstand volumetric or widely distributed denial of service, and an
+attacker with many addresses that keeps reading slowly can still consume
+capacity (size `max_connections`, put a filtering proxy or network
+controls in front for hostile environments).
 
 ## 12. Security boundaries and residual risks
 

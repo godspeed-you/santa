@@ -1897,6 +1897,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "smallvec",
+ "socket2",
  "tar",
  "tempfile",
  "tokio",

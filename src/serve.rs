@@ -20,7 +20,6 @@ use hyper::header::HeaderValue;
 use hyper::{Method, Request, Response, StatusCode};
 use hyper_util::rt::{TokioIo, TokioTimer};
 use tokio::net::TcpListener;
-use tokio::sync::Semaphore;
 
 use crate::config::ServeConfig;
 use crate::error::{Error, Result};
@@ -355,12 +354,8 @@ pub fn check_root(cfg: &ServeConfig) -> Result<PathBuf> {
     Ok(root)
 }
 
-async fn serve_conn<S>(
-    st: Arc<ServeState>,
-    io: S,
-    limits: &crate::limits::Limits,
-    permit: tokio::sync::OwnedSemaphorePermit,
-) where
+async fn serve_conn<S>(st: Arc<ServeState>, io: S, limits: &crate::limits::Limits)
+where
     S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send + 'static,
 {
     let mut b = hyper::server::conn::http1::Builder::new();
@@ -372,12 +367,24 @@ async fn serve_conn<S>(
         let st = st.clone();
         async move { Ok::<_, std::convert::Infallible>(handle(st, req).await) }
     });
-    let _ = tokio::time::timeout(
-        Duration::from_secs(limits.request_timeout_secs),
-        b.serve_connection(TokioIo::new(io), svc),
+    // No total-duration deadline: progressing transfers continue; stalled or
+    // idle connections are ended by the no-progress and header deadlines
+    // and reclaimed under pressure (crate::conn).
+    let _ = b.serve_connection(TokioIo::new(io), svc).await;
+}
+
+/// Best-effort minimal refusal for connections that cannot be admitted.
+fn refuse(s: &tokio::net::TcpStream) {
+    let _ = s.try_write(b"HTTP/1.1 503 Service Unavailable\r\nRetry-After: 5\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+}
+
+fn registry(l: &crate::limits::Limits) -> Arc<crate::conn::Registry> {
+    crate::conn::Registry::new(
+        l.max_connections as usize,
+        l.max_connections_per_ip as usize,
+        Duration::from_secs(l.idle_timeout_secs),
+        Duration::from_secs(l.evict_idle_secs),
     )
-    .await;
-    drop(permit);
 }
 
 pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
@@ -397,7 +404,8 @@ pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
         beneath,
         health: cfg.health_path.clone(),
     });
-    let conns = Arc::new(Semaphore::new(cfg.limits.max_connections as usize));
+    // One registry for all public listeners: plain and TLS share capacity.
+    let conns = registry(&cfg.limits);
     let mut plain = Vec::new();
     for l in &cfg.listen {
         let addr: SocketAddr = l
@@ -436,15 +444,22 @@ pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
         let (st, conns, limits) = (st.clone(), conns.clone(), limits.clone());
         tasks.push(tokio::spawn(async move {
             loop {
-                let Ok(permit) = conns.clone().acquire_owned().await else {
-                    return;
+                let Ok((s, peer)) = l.accept().await else {
+                    continue;
                 };
-                let Ok((s, _)) = l.accept().await else {
+                let wait = Duration::from_secs(limits.header_timeout_secs);
+                let crate::conn::Admit::Ok(ticket) = conns.admit(Some(peer.ip()), wait).await
+                else {
+                    refuse(&s);
                     continue;
                 };
                 let _ = s.set_nodelay(true);
-                let (st, limits) = (st.clone(), limits.clone());
-                tokio::spawn(async move { serve_conn(st, s, &limits, permit).await });
+                let (st, limits, conns) = (st.clone(), limits.clone(), conns.clone());
+                tokio::spawn(async move {
+                    let io = conns.guard(s, &ticket);
+                    serve_conn(st, io, &limits).await;
+                    drop(ticket);
+                });
             }
         }));
     }
@@ -452,22 +467,28 @@ pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
         let (st, conns, limits) = (st.clone(), conns.clone(), limits.clone());
         tasks.push(tokio::spawn(async move {
             loop {
-                let Ok(permit) = conns.clone().acquire_owned().await else {
-                    return;
-                };
-                let Ok((s, _)) = l.accept().await else {
+                let Ok((s, peer)) = l.accept().await else {
                     continue;
                 };
-                let (st, limits, acc) = (st.clone(), limits.clone(), acc.clone());
+                let wait = Duration::from_secs(limits.header_timeout_secs);
+                let crate::conn::Admit::Ok(ticket) = conns.admit(Some(peer.ip()), wait).await
+                else {
+                    drop(s);
+                    continue;
+                };
+                let (st, limits, acc, conns) =
+                    (st.clone(), limits.clone(), acc.clone(), conns.clone());
                 tokio::spawn(async move {
+                    let io = conns.guard(s, &ticket);
                     if let Ok(Ok(t)) = tokio::time::timeout(
                         Duration::from_secs(limits.header_timeout_secs),
-                        acc.accept(s),
+                        acc.accept(io),
                     )
                     .await
                     {
-                        serve_conn(st, t, &limits, permit).await;
+                        serve_conn(st, t, &limits).await;
                     }
+                    drop(ticket);
                 });
             }
         }));

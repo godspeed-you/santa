@@ -9,6 +9,7 @@ pub mod catalog;
 pub mod cli;
 pub mod client;
 pub mod config;
+pub mod conn;
 pub mod error;
 pub mod faults;
 pub mod fsutil;

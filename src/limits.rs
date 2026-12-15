@@ -39,10 +39,23 @@ pub struct Limits {
     pub max_connections: u32,
     /// Request header read timeout in seconds (default 10).
     pub header_timeout_secs: u64,
-    /// Idle keep-alive timeout in seconds (default 30).
+    /// No-progress deadline in seconds (default 30): a connection whose
+    /// pending response write, or whose request body, makes no progress for
+    /// this long is closed. Idle keep-alive connections are closed after
+    /// `header_timeout_secs` while waiting for the next request.
     pub idle_timeout_secs: u64,
-    /// Upper bound for a single request/response exchange in seconds (default 3600).
+    /// Management only: upper bound for one connection in seconds
+    /// (default 3600). The public server does not cut progressing
+    /// transfers by total duration.
     pub request_timeout_secs: u64,
+    /// Maximum concurrent connections from one peer address (default 32;
+    /// 0 = unlimited). Keep it generous for clients behind NAT or proxies.
+    pub max_connections_per_ip: u32,
+    /// Under pressure (all slots taken), a connection without any progress
+    /// for at least this many seconds is reclaimed for a new one (default 5).
+    pub evict_idle_secs: u64,
+    /// Deadline for receiving a complete JSON request body (default 30).
+    pub body_timeout_secs: u64,
 }
 
 impl Default for Limits {
@@ -65,6 +78,9 @@ impl Default for Limits {
             header_timeout_secs: 10,
             idle_timeout_secs: 30,
             request_timeout_secs: 3600,
+            max_connections_per_ip: 32,
+            evict_idle_secs: 5,
+            body_timeout_secs: 30,
         }
     }
 }
@@ -89,6 +105,8 @@ impl Limits {
         if self.header_timeout_secs == 0
             || self.idle_timeout_secs == 0
             || self.request_timeout_secs == 0
+            || self.evict_idle_secs == 0
+            || self.body_timeout_secs == 0
         {
             return bad("timeouts must be positive");
         }
