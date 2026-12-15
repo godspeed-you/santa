@@ -11,3 +11,8 @@ docs/evidence/rc3/suite-3.log:generic-api-key:179
 docs/evidence/rc3/suite-4.log:generic-api-key:180
 docs/evidence/rc3/suite-5.log:generic-api-key:180
 docs/evidence/remediation-rc3/release-candidate-raw.log:generic-api-key:875
+# Public OpenPGP fingerprints of test fixtures in the N3-01 recovery check output; not secrets.
+docs/evidence/release/n3-01-recovery-check-rc3.log:generic-api-key:3
+docs/evidence/release/n3-01-recovery-check-rc3.log:generic-api-key:6
+docs/evidence/release/n3-01-recovery-check-rc3.log:generic-api-key:10
+docs/evidence/release/n3-01-recovery-check-rc3.log:generic-api-key:12
