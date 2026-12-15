@@ -1,0 +1,75 @@
+reader     GET    /v1/health                                              -> 200 
+reader     GET    /v1/repositories                                        -> 200 
+reader     POST   /v1/repositories                                        -> 403 forbidden
+reader     PUT    /v1/repositories/tools/signing-key                      -> 403 forbidden
+reader     DELETE /v1/repositories/tools?confirm=tools                    -> 403 forbidden
+reader     POST   /v1/repositories/tools/channels                         -> 403 forbidden
+reader     PUT    /v1/repositories/tools/channels/stable/draft            -> 403 forbidden
+reader     POST   /v1/repositories/tools/snapshots                        -> 403 forbidden
+reader     DELETE /v1/repositories/tools/snapshots/snap-9c28edc3886a9491b1865eac82d5f699?confirm=true -> 403 forbidden
+reader     POST   /v1/repositories/tools/snapshots/snap-9c28edc3886a9491b1865eac82d5f699/pin -> 403 forbidden
+reader     POST   /v1/repositories/tools/channels/stable/publish          -> 403 forbidden
+reader     POST   /v1/publications/pub-dbdb37382b6ab2c6a1c41c743cdc10d1/export -> 403 forbidden
+reader     GET    /v1/publications/pub-dbdb37382b6ab2c6a1c41c743cdc10d1/export?metadata=true -> 403 forbidden
+reader     GET    /v1/audit                                               -> 403 forbidden
+reader     POST   /v1/gc/plan                                             -> 403 forbidden
+publisher  GET    /v1/health                                              -> 200 
+publisher  GET    /v1/repositories                                        -> 200 
+publisher  POST   /v1/repositories                                        -> 403 forbidden
+publisher  PUT    /v1/repositories/tools/signing-key                      -> 403 forbidden
+publisher  DELETE /v1/repositories/tools?confirm=tools                    -> 403 forbidden
+publisher  POST   /v1/repositories/tools/channels                         -> 403 forbidden
+publisher  PUT    /v1/repositories/tools/channels/stable/draft            -> 200 
+publisher  POST   /v1/repositories/tools/snapshots                        -> 201 
+publisher  DELETE /v1/repositories/tools/snapshots/snap-9c28edc3886a9491b1865eac82d5f699?confirm=true -> 403 forbidden
+publisher  POST   /v1/repositories/tools/snapshots/snap-9c28edc3886a9491b1865eac82d5f699/pin -> 200 
+publisher  POST   /v1/repositories/tools/channels/stable/publish          -> 200 
+publisher  POST   /v1/publications/pub-dbdb37382b6ab2c6a1c41c743cdc10d1/export -> 201 
+publisher  GET    /v1/publications/pub-dbdb37382b6ab2c6a1c41c743cdc10d1/export?metadata=true -> 200 
+publisher  GET    /v1/audit                                               -> 403 forbidden
+publisher  POST   /v1/gc/plan                                             -> 403 forbidden
+unmapped   GET    /v1/health                                              -> 403 unknown_identity
+unmapped   GET    /v1/repositories                                        -> 403 unknown_identity
+unmapped   POST   /v1/repositories                                        -> 403 unknown_identity
+unmapped   PUT    /v1/repositories/tools/signing-key                      -> 403 unknown_identity
+unmapped   DELETE /v1/repositories/tools?confirm=tools                    -> 403 unknown_identity
+unmapped   POST   /v1/repositories/tools/channels                         -> 403 unknown_identity
+unmapped   PUT    /v1/repositories/tools/channels/stable/draft            -> 403 unknown_identity
+unmapped   POST   /v1/repositories/tools/snapshots                        -> 403 unknown_identity
+unmapped   DELETE /v1/repositories/tools/snapshots/snap-9c28edc3886a9491b1865eac82d5f699?confirm=true -> 403 unknown_identity
+unmapped   POST   /v1/repositories/tools/snapshots/snap-9c28edc3886a9491b1865eac82d5f699/pin -> 403 unknown_identity
+unmapped   POST   /v1/repositories/tools/channels/stable/publish          -> 403 unknown_identity
+unmapped   POST   /v1/publications/pub-dbdb37382b6ab2c6a1c41c743cdc10d1/export -> 403 unknown_identity
+unmapped   GET    /v1/publications/pub-dbdb37382b6ab2c6a1c41c743cdc10d1/export?metadata=true -> 403 unknown_identity
+unmapped   GET    /v1/audit                                               -> 403 unknown_identity
+unmapped   POST   /v1/gc/plan                                             -> 403 unknown_identity
+none       GET    /v1/health                                              -> 000 unknown_identity
+none       GET    /v1/repositories                                        -> 000 unknown_identity
+none       POST   /v1/repositories                                        -> 000 unknown_identity
+none       PUT    /v1/repositories/tools/signing-key                      -> 000 unknown_identity
+none       DELETE /v1/repositories/tools?confirm=tools                    -> 000 unknown_identity
+none       POST   /v1/repositories/tools/channels                         -> 000 unknown_identity
+none       PUT    /v1/repositories/tools/channels/stable/draft            -> 000 unknown_identity
+none       POST   /v1/repositories/tools/snapshots                        -> 000 unknown_identity
+none       DELETE /v1/repositories/tools/snapshots/snap-9c28edc3886a9491b1865eac82d5f699?confirm=true -> 000 unknown_identity
+none       POST   /v1/repositories/tools/snapshots/snap-9c28edc3886a9491b1865eac82d5f699/pin -> 000 unknown_identity
+none       POST   /v1/repositories/tools/channels/stable/publish          -> 000 unknown_identity
+none       POST   /v1/publications/pub-dbdb37382b6ab2c6a1c41c743cdc10d1/export -> 000 unknown_identity
+none       GET    /v1/publications/pub-dbdb37382b6ab2c6a1c41c743cdc10d1/export?metadata=true -> 000 unknown_identity
+none       GET    /v1/audit                                               -> 000 unknown_identity
+none       POST   /v1/gc/plan                                             -> 000 unknown_identity
+foreign    GET    /v1/health                                              -> 000 unknown_identity
+foreign    GET    /v1/repositories                                        -> 000 unknown_identity
+foreign    POST   /v1/repositories                                        -> 000 unknown_identity
+foreign    PUT    /v1/repositories/tools/signing-key                      -> 000 unknown_identity
+foreign    DELETE /v1/repositories/tools?confirm=tools                    -> 000 unknown_identity
+foreign    POST   /v1/repositories/tools/channels                         -> 000 unknown_identity
+foreign    PUT    /v1/repositories/tools/channels/stable/draft            -> 000 unknown_identity
+foreign    POST   /v1/repositories/tools/snapshots                        -> 000 unknown_identity
+foreign    DELETE /v1/repositories/tools/snapshots/snap-9c28edc3886a9491b1865eac82d5f699?confirm=true -> 000 unknown_identity
+foreign    POST   /v1/repositories/tools/snapshots/snap-9c28edc3886a9491b1865eac82d5f699/pin -> 000 unknown_identity
+foreign    POST   /v1/repositories/tools/channels/stable/publish          -> 000 unknown_identity
+foreign    POST   /v1/publications/pub-dbdb37382b6ab2c6a1c41c743cdc10d1/export -> 000 unknown_identity
+foreign    GET    /v1/publications/pub-dbdb37382b6ab2c6a1c41c743cdc10d1/export?metadata=true -> 000 unknown_identity
+foreign    GET    /v1/audit                                               -> 000 unknown_identity
+foreign    POST   /v1/gc/plan                                             -> 000 unknown_identity

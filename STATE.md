@@ -53,7 +53,7 @@ Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:
 | O-02 | aarch64/arm64 native-client installations need arm64 userspace execution | RESOLVED 2026-12-14: owner authorized registering qemu binfmt on the host. Done via `docker run --privileged --rm tonistiigi/binfmt --install arm64` (host-wide until reboot; remove with `--uninstall qemu-aarch64`). arm64 evidence is **emulated** (qemu user mode), labeled as such; no native arm64 hardware was used. |
 | O-03 | Production release signing identity, key bootstrap/disclosure channel, release signing method | OPEN (G20). RC checksums are signed with an ephemeral test key only. |
 | O-04 | Security contact / private reporting route for `SECURITY.md` | OPEN |
-| O-05 | Independent reviewer | OPEN (G19); handoff ready. |
+| O-05 | Independent reviewer | Review performed 2026-12-14 on `abfa226` (`docs/INDEPENDENT-REVIEW-V010.md`); 7 release-blocking findings open; re-verification after fixes required (G19 BLOCKED). R-04 needs a fix or an explicit owner risk acceptance. |
 | O-06 | RHEL / SLES proper vs. labeled derivatives (AlmaLinux 9/10, openSUSE Leap 16) | OPEN — S-130 requires RHEL evidence for RHEL claims; current evidence is derivative-labeled. |
 | O-07 | Push branch / run CI on the hosting platform | OPEN — not authorized; workflow written, not executed. |
 | O-08 | Publication of v0.1.0 | OPEN (G20) |

@@ -1,0 +1,4 @@
+{"test": "mgmt-preauth-exhaustion", "unauthenticated_tcp_holders": 4, "local_admin_status": "exit 0", "elapsed_s": 7.0}
+{"test": "mgmt-preauth-exhaustion", "unauthenticated_tcp_holders": 12, "local_admin_status": "exit 0", "elapsed_s": 8.5}
+{"test": "mgmt-preauth-exhaustion", "unauthenticated_tcp_holders": 12, "local_admin_status": "exit 0", "elapsed_s": 8.5}
+{"test": "mgmt-reader-slow-body", "reader_connections": 4, "local_admin_status": "TIMEOUT after 60 s", "elapsed_s": 60.1}

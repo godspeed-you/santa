@@ -1,0 +1,22 @@
+test certify_only_primary_key_cannot_sign ... FAILED
+test revoked_certificate_is_rejected ... ok
+test rsa_1024_signer_is_rejected ... FAILED
+test expired_data_signature_is_rejected ... FAILED
+test withdrawn_package_signing_key_blocks_membership ... FAILED
+test activation_rejects_older_publication_than_active ... FAILED
+test successive_activations_succeed ... FAILED
+test activation_retains_superseded_generation_after_switch ... FAILED
+thread 'certify_only_primary_key_cannot_sign' (476691) panicked at tests/review_v010.rs:129:5:
+signature by a certify-only primary key accepted
+thread 'rsa_1024_signer_is_rejected' (476695) panicked at tests/review_v010.rs:67:5:
+RSA-1024 signature accepted as trusted: Some("7E32FF7992DD91D425DA5B953C5A0125F4DD6FCF")
+thread 'expired_data_signature_is_rejected' (476692) panicked at tests/review_v010.rs:87:5:
+expired signature accepted
+thread 'withdrawn_package_signing_key_blocks_membership' (476698) panicked at tests/review_v010.rs:195:5:
+thread 'activation_rejects_older_publication_than_active' (476689) panicked at tests/review_v010.rs:381:5:
+older revision activated over a newer one without explicit operator override: Some(Object {"activated": String("generic/tools/stable"), "expired_generations_removed": Number(0), "files": Number(3), "generation": String("g1-0a1cd72c-a018b38"), "publication": String("pub-7a664e7d08f8e7020607747dc2d4e0b4"), "retained_files_carried": Number(1), "signer": String("41E6086E7CDEE66826794E761930C9AD7412BDC8")})
+thread 'successive_activations_succeed' (476696) panicked at tests/review_v010.rs:415:5:
+second activation failed: Some(Error { kind: Storage, code: "io_error", message: "open: permission denied", details: None })
+thread 'activation_retains_superseded_generation_after_switch' (476690) panicked at tests/review_v010.rs:344:5:
+superseded generation deleted at supersession
+test result: FAILED. 1 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s

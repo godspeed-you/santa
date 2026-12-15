@@ -32,7 +32,7 @@ log line `== server/client <image> (<digest>)`).
 | G16 | PASS | `tests/diskfull.sh` (`diskfull.log`), `tests/crash.rs`, tamper detection (scrub, publication verification), no egress (isolation + internal networks), `unsafe-inventory.txt` |
 | G17 | BLOCKED (owner disposition) | Full declared matrix executed with 0 failures (§RC): x86_64 natively; arm64/aarch64 clients and an aarch64 server under qemu user emulation. S-141 says emulation is not a native-client result, so the arm64 part needs owner acceptance of the emulation evidence or a native arm64 run. EL and openSUSE coverage uses labeled derivatives (AlmaLinux, Leap); no RHEL/SLES claims |
 | G18 | PASS (budgets met) | `docs/evidence/rc/perf.jsonl` (§Resources): binary 7.3/6.4 MiB, idle RSS manage 4.5 MiB / serve 2.7 MiB |
-| G19 | BLOCKED | fmt/clippy/tests/rustdoc/deny/audit/SBOM/reproducibility/secret scan PASS (§Supply chain); **independent review not performed** (handoff `docs/REVIEW-HANDOFF.md`); CI workflow written but not executed on a CI host (no push authorization) |
+| G19 | BLOCKED | fmt/clippy/rustdoc/deny/SBOM/secret scan PASS (§Supply chain); **independent review performed 2026-12-14 on `abfa226`** (`docs/INDEPENDENT-REVIEW-V010.md`): release-blocking findings R-01, R-02, R-03, R-04, R-11, R-12, R-14 open; test suite non-deterministic (R-14); CI workflow not executed on a CI host |
 | G20 | BLOCKED | Clean-checkout build, checksums, RC-test-key signature, independent offline verification and smoke PASS (§RC); production signing identity, independent review and owner publication authorization outstanding |
 
 ## G00 — Dependency and license assessment
@@ -191,7 +191,7 @@ public RC test-key fingerprint in `rc-evidence.log` — plus untracked
 build/fuzz outputs only), SPDX 2.3 SBOM per artifact (`scripts/sbom.py`),
 reproducibility via two independent clean-checkout builds (§RC). CI
 workflow `.github/workflows/ci.yml` encodes the same gates; it has not run
-on a CI host. Independent review: not performed (BLOCKED).
+on a CI host. Independent review: performed 2026-12-14 by an independent review agent (Claude Code, distinct from the implementing agent) on `abfa226`; see `docs/INDEPENDENT-REVIEW-V010.md`. G19 stays BLOCKED until the mandatory findings are fixed and re-verified.
 
 ## RC — release candidate evidence
 

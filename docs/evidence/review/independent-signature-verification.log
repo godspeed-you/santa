@@ -1,0 +1,12 @@
+== independent gpgv gpgv (GnuPG) 2.4.4 verification of RC-binary output; key 51452BAB08EFC1102E8A0A37AD87E7135EECFC94
+InRelease: gpgv: Korrekte Signatur von "Santa repository signing key"
+Release.gpg: gpgv: Korrekte Signatur von "Santa repository signing key"
+repomd.xml.asc: gpgv: Korrekte Signatur von "Santa repository signing key"
+manifest.json.asc: gpgv: Korrekte Signatur von "Santa repository signing key"
+tampered repomd (negative control): gpgv: FALSCHE Signatur von "Santa repository signing key"
+Release SHA256 main/binary-amd64/Packages: OK
+Release SHA256 main/binary-amd64/Packages.gz: OK
+Packages->pool ../../pool/sha256/84d64000ac21aa3ad2417fe1fc5db06fffdf76796946437de5b48945d76b8dbf/santa-hello_1.0-1_amd64.deb: OK
+santa-common-1.0-1.noarch.rpm published==fixture: yes
+santa-hello-1.0-1.x86_64.rpm published==fixture: yes
+(gpgv messages are in the host's German locale: 'Korrekte Signatur' = good signature, 'FALSCHE Signatur' = bad signature)

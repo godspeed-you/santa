@@ -1,0 +1,21 @@
+{"path": "/generic/tools/stable/manifest.json", "status": "HTTP/1.1 200 OK", "leak": false}
+{"path": "/generic/tools/stable/.santa-inventory.json", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/.generations/generic/tools/stable/g1-799187f7/manifest.json", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/.santa-published", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/.staging/gX/x", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/generic/abs-escape", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/generic/rel-escape", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/generic/staged", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/generic/privdir/catalog.sqlite3", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/%2e%2e/secret.txt", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/generic/%2e%2e/%2e%2e/secret.txt", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/generic//tools", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/generic/tools/stable/files/sha256/aae61746194200d338579ef3556bb3e2ba4cb7c7763a6a77cb77f57d62e1ca50/big.bin", "status": "HTTP/1.1 200 OK", "leak": false}
+{"path": "/keys/", "status": "HTTP/1.1 404 Not Found", "leak": false}
+{"path": "/healthz", "status": "HTTP/1.1 200 OK", "leak": false}
+{"method": "PUT", "status": "HTTP/1.1 405 Method Not Allowed"}
+{"method": "POST", "status": "HTTP/1.1 405 Method Not Allowed"}
+{"method": "DELETE", "status": "HTTP/1.1 405 Method Not Allowed"}
+{"method": "OPTIONS", "status": "HTTP/1.1 405 Method Not Allowed"}
+{"method": "TRACE", "status": "HTTP/1.1 405 Method Not Allowed"}
+{"method": "CONNECT", "status": "HTTP/1.1 405 Method Not Allowed"}

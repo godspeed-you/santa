@@ -1,0 +1,2 @@
+{"test": "slow-read", "slow_clients": 4, "victim": "TIMEOUT (no response in 20 s)", "elapsed_s": 20.0}
+{"test": "idle-keepalive", "closed_by_server": true, "after_s": 10.0, "configured_idle_timeout_secs": 30}

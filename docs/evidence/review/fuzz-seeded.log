@@ -1,0 +1,10 @@
+# Independent seeded fuzz run (reviewed commit abfa226), cargo-fuzz -O, nightly, seed=7, 300 s each
+# corpora seeded with tests/fixtures/{rpm,deb} (reference-tool built); kept outside the repository
+== rpm_parse seeded with fixtures, 300 s, seed=7
+#3315249	DONE   cov: 4135 ft: 8277 corp: 390/2537Kb lim: 7614 exec/s: 11014 rss: 451Mb
+Done 3315249 runs in 301 second(s)
+== deb_parse seeded with fixtures, 300 s, seed=7
+#5338585	DONE   cov: 4061 ft: 10562 corp: 1405/2574Kb lim: 20672 exec/s: 17736 rss: 427Mb
+Done 5338585 runs in 301 second(s)
+# no crash, leak, timeout or OOM artifacts were produced
+# comparison: unseeded RC smoke rpm_parse reached cov 3300 in 60 s (docs/evidence/rc/fuzz-smoke.log)
