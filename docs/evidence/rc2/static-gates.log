@@ -26,3 +26,7 @@ ghcr.io/gitleaks/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065
 exit 0
 == private-context scan over all reachable blobs and commit messages (owner-local identifiers, host paths, unrelated project names; pattern list kept outside the repository)
   7 patterns, total hits: 0
+
+== re-run after the evidence commit 35232f96c619 2026-12-15T08:55:49Z
+gitleaks (digest-pinned) --log-opts=--all: 29 commits scanned, no leaks found
+private-context scan over all reachable blobs and commit messages: 7 patterns, total hits: 0

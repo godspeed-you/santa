@@ -9,5 +9,5 @@ isolation rc=0
 diskfull rc=0
 aarch64-smoke rc=0
 availability rc=0
-perf rc=0
+perf rc=0  (NOTE: this first perf run hid failed download steps — harness defect; see perf-attempt1.log. Rerun after the fix: rc=0, perf.log; A/B: serve-ab.log rc=0)
 done
