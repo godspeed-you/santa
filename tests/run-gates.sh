@@ -69,8 +69,14 @@ if [ -n "$patterns" ]; then
     [ "$n" -eq 0 ]' sh "$here" "$patterns"
 fi
 # --- release verification
-run provenance-verify "$here/scripts/verify-provenance.sh" "$dist" "$here" "$commit" "$dist/RC-TEST-SIGNING-KEY.asc"
-run provenance-negative "$here/tests/provenance-negative.sh" "$dist" "$here" "$commit"
+# Release-candidate directories carry the RC test key; an unsigned release
+# build (SANTA_RELEASE_SIGNING=external) is checked without the signature
+# step, or against SANTA_VERIFY_KEY once the release key holder has signed.
+vkey=${SANTA_VERIFY_KEY:-$dist/RC-TEST-SIGNING-KEY.asc}
+[ -e "$vkey" ] || vkey=-
+echo "# release verification key: $( [ "$vkey" = - ] && echo 'none (unsigned build)' || basename "$vkey")" >> "$st"
+run provenance-verify "$here/scripts/verify-provenance.sh" "$dist" "$here" "$commit" "$vkey"
+run provenance-negative "$here/tests/provenance-negative.sh" "$dist" "$here" "$commit" "$vkey"
 # --- runtime gates on the release binaries
 export SANTA_BIN="$X"
 run offline-smoke "$here/tests/offline-smoke.sh" "$dist"
