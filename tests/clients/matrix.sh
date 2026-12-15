@@ -20,7 +20,7 @@ mkdir -p "$work/exchange"; chmod 777 "$work/exchange"
 docker network create --internal "$net" >/dev/null
 [ -n "$platform$cplatform" ] && echo "# execution method: containers for non-native platforms run under qemu user-mode emulation (binfmt)"
 echo "# host $(uname -m); server platform ${platform:-native}; client platform ${cplatform:-native}; images resolved through tests/images.lock; clients on an internal network without Internet"
-sref=$(image_ref "$server")
+sref=$(image_ref "$server" "$platform")
 echo "== server $server [${platform:-native}] image $sref, binary $(basename "$bin") sha256 $(sha256sum "$bin" | cut -c1-64)"
 docker run -d --name "$net-srv" --network "$net" --network-alias repo ${platform:+--platform $platform} \
   -v "$bin:/usr/local/bin/santa:ro" -v "$here/tests:/santa-tests:ro" -v "$work/exchange:/exchange" "$sref" sleep 7200 >/dev/null
@@ -33,9 +33,15 @@ cp "$gpgkey" "$work/exchange/other-key.asc"; chmod a+r "$work/exchange/other-key
 srv() { docker exec "$net-srv" sh /santa-tests/clients/server-ctl.sh "$@"; }
 failed=""
 for img in "$@"; do
-  ref=$(image_ref "$img")
+  ref=$(image_ref "$img" "$cplatform")
   name=$net-cli-$(echo "$img" | tr ':/.' '___')
-  if docker run --rm ${cplatform:+--platform $cplatform} --entrypoint sh "$ref" -c 'command -v apt-get' >/dev/null 2>&1; then kind=apt; url=http://repo:8080/apt/deb/stable/; else kind=rpm; url=http://repo:8080/rpm/el/stable/; fi
+  # Client kind from the image itself; a failing container is an error, never "rpm".
+  kind=$(docker run --rm ${cplatform:+--platform $cplatform} --entrypoint sh "$ref" -c 'if command -v apt-get >/dev/null; then echo apt; elif command -v dnf >/dev/null || command -v zypper >/dev/null; then echo rpm; fi' 2>/dev/null) || kind=""
+  case $kind in
+    apt) url=http://repo:8080/apt/deb/stable/ ;;
+    rpm) url=http://repo:8080/rpm/el/stable/ ;;
+    *) echo "== client $img [${cplatform:-native}] image $ref: cannot start the client image"; failed="$failed $img"; echo "RESULT: $img FAILED"; continue ;;
+  esac
   if ! (
   set -e
   echo "== client $img [${cplatform:-native}] image $ref kind=$kind"
@@ -68,4 +74,6 @@ for img in "$@"; do
   docker rm -f "$name" >/dev/null
 done
 echo "== server logs (tail)"; docker exec "$net-srv" sh -c 'tail -n 3 /var/log/santa-manage.log; tail -n 2 /var/log/santa-serve.log'
+echo "== serve 404 responses (excluding the expected traversal and missing-path probes): $(docker exec "$net-srv" sh -c 'grep -c "\"status\":404" /var/log/santa-serve.log' || true)"
+docker exec "$net-srv" sh -c 'grep "\"status\":404" /var/log/santa-serve.log | head -5' || true
 [ -z "$failed" ] || { echo "FAILED clients:$failed"; exit 1; }

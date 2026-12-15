@@ -15,3 +15,13 @@ fedora:43              fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab06
 opensuse/leap:16.0     opensuse/leap@sha256:4aabe81160354b70500ec91944ae99f8cbc6686a1846b58691e10995baeda9f8
 nginx:alpine           nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
 python:3.12-slim       python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#
+# Platform-specific manifest digests for emulated arm64 runs. Docker can
+# refuse to pull a second platform under an index digest that is already
+# present for another platform ("cannot overwrite digest"), so arm64 runs
+# use the arm64 manifest of the same index directly.
+debian:12@linux/arm64          debian@sha256:4184f9eb21de4caff3f5437c44cabdd00732da98610ea65135159cba2d9d31dc
+ubuntu:24.04@linux/arm64       ubuntu@sha256:0441d7a15b4d567b3e581c598cea45bd2f38cb2834c3b706550c8bebf075064f
+almalinux:9@linux/arm64        almalinux@sha256:bdf7eb2a14ecc124e9266dce40c2dcbb6aab8da0e4ef5eaa0f99b580d63b2f38
+fedora:43@linux/arm64          fedora@sha256:be722e68838737842052f993e5815e9877b1b3a3a48ab6bc908951fb4f14d5c9
+opensuse/leap:16.0@linux/arm64 opensuse/leap@sha256:c95cd47b004a7dace6aa4caa7bf230f77466da826b7dfdaed14e8a9fa65da528
