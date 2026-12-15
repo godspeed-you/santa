@@ -294,7 +294,8 @@ New tests in rc.2: 12 in `tests/remediation_rc2.rs`, 8 in
 `ae7482620e8548cf0e424a66c0c7d79b3cf3f55ae5453e9f35e3110b99476256` (SHA-256
 object format), branch `implementation-v010`, not pushed. The rc.2
 binaries are built from exactly this commit. Commits after it change only
-`docs/`, `tests/perf/` and the load generator `examples/loadgen.rs`
+`docs/`, `README.md`, `STATE.md`, `.gitleaksignore`, `tests/perf/` and the
+load generator `examples/loadgen.rs`
 (`git diff 39e09b9 HEAD -- src Cargo.toml Cargo.lock build.rs scripts` is
 empty; check this).
 

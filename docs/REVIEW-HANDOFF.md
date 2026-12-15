@@ -16,8 +16,8 @@ do not count as review.
   SHA-256 object format) on branch `implementation-v010` (not pushed).
   The rc.2 binaries are built from exactly this commit.
 * **Delta:** `git diff abfa226 39e09b9` (`src/`: 14 files, +1,642 / −308 lines). Later
-  commits change only `docs/`, `tests/perf/` and the load generator
-  `examples/loadgen.rs` (check: `git diff 39e09b9 HEAD -- src Cargo.toml
+  commits change only `docs/`, `README.md`, `STATE.md`, `.gitleaksignore`,
+  `tests/perf/` and the load generator `examples/loadgen.rs` (check: `git diff 39e09b9 HEAD -- src Cargo.toml
   Cargo.lock build.rs scripts` must be empty).
 * **Re-verify every finding** R-01…R-21 against its disposition
   (`docs/REMEDIATION-V010-RC2.md` §5 and §7). The seven blockers R-01,
