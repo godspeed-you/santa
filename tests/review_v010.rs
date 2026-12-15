@@ -78,11 +78,22 @@ fn expired_data_signature_is_rejected() {
     let t = trust_of("sigexp.asc");
     let data = review_fixture("data.txt");
     let sig = review_fixture("sigexp-sig.asc");
-    // Valid today.
-    t.verify_detached(&data, &sig, now()).unwrap();
+    // Evaluated relative to the signature's creation time rather than the
+    // wall clock: the fixture's signature (created 2026-12-14) expires after
+    // one day, so "valid today" stopped holding on 2026-12-15 (release
+    // preparation; both assertions are unchanged in meaning).
+    let created = i64::from(
+        santa::openpgp::parse_signatures(&sig).unwrap()[0]
+            .created()
+            .unwrap()
+            .as_secs(),
+    );
+    // Valid one hour after it was made.
+    t.verify_detached(&data, &sig, created + 3600).unwrap();
     // Three days later the signature has expired.
-    let r = t.verify_detached(&data, &sig, now() + 3 * 86_400);
+    let r = t.verify_detached(&data, &sig, created + 3 * 86_400);
     assert!(r.is_err(), "expired signature accepted");
+    assert_eq!(r.unwrap_err().code, "expired_signature");
 }
 
 /// R-05: a primary key whose self-signature does not grant the signing
