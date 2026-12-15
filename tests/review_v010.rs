@@ -56,7 +56,6 @@ fn revoked_certificate_is_rejected() {
 /// R-07: docs/OPERATIONS.md §3 states RSA package signatures are verified for
 /// keys of at least 2048 bits. A trusted RSA-1024 certificate is accepted.
 #[test]
-#[ignore = "R-07: no minimum public-key strength is enforced"]
 fn rsa_1024_signer_is_rejected() {
     let t = trust_of("rsa1024.asc");
     let r = t.verify_detached(
@@ -75,7 +74,6 @@ fn rsa_1024_signer_is_rejected() {
 /// (critical, 1 day) must not verify after it expired. The signing key itself
 /// never expires.
 #[test]
-#[ignore = "R-06: signature expiration time subpacket is ignored"]
 fn expired_data_signature_is_rejected() {
     let t = trust_of("sigexp.asc");
     let data = review_fixture("data.txt");
@@ -92,7 +90,6 @@ fn expired_data_signature_is_rejected() {
 /// ("applicable trust purpose", S-101). GnuPG refuses to produce such a
 /// signature; it is crafted here with rPGP, which does not check key flags.
 #[test]
-#[ignore = "R-05: key flags of the primary key are not evaluated"]
 fn certify_only_primary_key_cannot_sign() {
     use pgp::composed::{
         ArmorOptions, DetachedSignature, KeyType, SecretKeyParamsBuilder, SignedPublicKey,

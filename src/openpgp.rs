@@ -5,9 +5,17 @@
 //! matching, signing-capability checks, revocation and expiry evaluation
 //! (rPGP does not evaluate these semantically) and a minimum hash strength.
 //!
-//! Supported signing profile for repository metadata (proven against the
-//! client matrix, see docs/ACCEPTANCE.md): OpenPGP v4 key, EdDSA over
-//! Ed25519 (legacy encoding, algorithm 22), SHA-512 signature digests.
+//! Santa's own signing (repository metadata, manifests, export inventories)
+//! is restricted to the proven profile: OpenPGP v4, EdDSA over Ed25519
+//! (legacy encoding, algorithm 22), SHA-512 digests. Keys of any other type
+//! are refused at generation and load, so no RSA (or NIST/448-curve)
+//! private-key operation is reachable (review R-11).
+//!
+//! Verification policy for externally signed data: binary signatures for
+//! detached data and text signatures for cleartext only; SHA-256 or
+//! stronger; the signing component must be EdDSA/Ed25519 or RSA with at
+//! least 2048 bits; a primary key must carry the signing flag; signature
+//! and key expiry and revocation are evaluated.
 
 use std::io::Cursor;
 
@@ -39,10 +47,8 @@ fn sign_err(e: impl std::fmt::Display) -> Error {
 /// Key algorithm profiles Santa can generate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyProfile {
-    /// v4 EdDSA/Ed25519 (legacy encoding). Default.
+    /// v4 EdDSA/Ed25519 (legacy encoding): the only supported signing profile.
     Ed25519,
-    /// v4 RSA 4096. Offered for environments that require RSA.
-    Rsa4096,
 }
 
 impl std::str::FromStr for KeyProfile {
@@ -50,12 +56,40 @@ impl std::str::FromStr for KeyProfile {
     fn from_str(s: &str) -> Result<Self> {
         match s {
             "ed25519" => Ok(KeyProfile::Ed25519),
-            "rsa4096" => Ok(KeyProfile::Rsa4096),
             _ => Err(Error::invalid(
                 "invalid_key_profile",
-                "key profile must be ed25519 or rsa4096",
+                "Santa signing keys are Ed25519 only",
             )),
         }
+    }
+}
+
+/// True for the single supported signing-key profile (v4 EdDSA Ed25519).
+fn is_supported_signing_key(k: &impl KeyDetails) -> bool {
+    use pgp::types::{EddsaLegacyPublicParams, KeyVersion, PublicParams};
+    k.version() == KeyVersion::V4
+        && matches!(
+            k.public_params(),
+            PublicParams::EdDSALegacy(EddsaLegacyPublicParams::Ed25519 { .. })
+        )
+}
+
+/// Verification key policy (R-07): EdDSA/Ed25519, or RSA >= 2048 bits.
+fn check_verifying_key(k: &impl KeyDetails) -> Result<()> {
+    use pgp::types::{EddsaLegacyPublicParams, PublicParams};
+    use rsa::traits::PublicKeyParts;
+    match k.public_params() {
+        PublicParams::EdDSALegacy(EddsaLegacyPublicParams::Ed25519 { .. })
+        | PublicParams::Ed25519(_) => Ok(()),
+        PublicParams::RSA(p) if p.key.size() * 8 >= 2048 => Ok(()),
+        PublicParams::RSA(_) => Err(Error::verification(
+            "weak_key",
+            "RSA signing keys shorter than 2048 bits are not accepted",
+        )),
+        _ => Err(Error::verification(
+            "unsupported_key_algorithm",
+            "only Ed25519 and RSA (>= 2048 bits) signing keys are accepted",
+        )),
     }
 }
 
@@ -77,7 +111,6 @@ impl SigningKey {
     pub fn generate(user_id: &str, profile: KeyProfile) -> Result<Self> {
         let key_type = match profile {
             KeyProfile::Ed25519 => KeyType::Ed25519Legacy,
-            KeyProfile::Rsa4096 => KeyType::Rsa(4096),
         };
         let mut p = SecretKeyParamsBuilder::default();
         p.key_type(key_type)
@@ -92,6 +125,12 @@ impl SigningKey {
     }
 
     fn from_secret(secret: SignedSecretKey) -> Result<Self> {
+        if !is_supported_signing_key(&secret.primary_key) {
+            return Err(Error::invalid(
+                "unsupported_signing_key",
+                "Santa signing keys must be OpenPGP v4 Ed25519 (EdDSA) keys",
+            ));
+        }
         let public = SignedPublicKey::from(secret.clone());
         public.verify_bindings().map_err(|_| {
             Error::invalid("invalid_key", "signing key self-signatures do not verify")
@@ -271,11 +310,33 @@ impl TrustSet {
 
     /// Verifies a parsed signature over `data` against the trust set.
     /// Returns the primary fingerprint of the trusted signer.
+    /// Verifies a parsed **binary** signature over exact bytes (detached
+    /// data, RPM headers).
     pub fn verify_signature(&self, sig: &Signature, data: &[u8], now: i64) -> Result<String> {
-        if !matches!(sig.typ(), Some(SignatureType::Binary | SignatureType::Text)) {
+        self.verify_typed(sig, data, now, SignatureType::Binary)
+    }
+
+    fn verify_typed(
+        &self,
+        sig: &Signature,
+        data: &[u8],
+        now: i64,
+        want: SignatureType,
+    ) -> Result<String> {
+        if sig.typ() != Some(want) {
             return Err(Error::verification(
                 "bad_signature",
                 "unexpected OpenPGP signature type",
+            ));
+        }
+        // Signature Expiration Time (R-06).
+        if let (Some(c), Some(pgp::types::ExpirationDuration::Expiring { duration })) =
+            (sig.created(), sig.signature_expiration_time())
+            && i64::from(c.as_secs()) + i64::from(duration.get()) < now
+        {
+            return Err(Error::verification(
+                "expired_signature",
+                "signature has expired",
             ));
         }
         if !acceptable_hash(sig.hash_alg()) {
@@ -295,6 +356,8 @@ impl TrustSet {
             if pk_match {
                 matched_any = true;
                 check_primary_usable(&c.cert, now)?;
+                check_primary_can_sign(&c.cert)?;
+                check_verifying_key(pk)?;
                 if sig.verify(pk, Cursor::new(data)).is_ok() {
                     check_sig_time(sig, now)?;
                     return Ok(c.fingerprint.clone());
@@ -309,6 +372,7 @@ impl TrustSet {
                 matched_any = true;
                 check_primary_usable(&c.cert, now)?;
                 check_subkey_usable(&c.cert, sk, now)?;
+                check_verifying_key(&sk.key)?;
                 if sig.verify(&sk.key, Cursor::new(data)).is_ok() {
                     check_sig_time(sig, now)?;
                     return Ok(c.fingerprint.clone());
@@ -348,7 +412,7 @@ impl TrustSet {
         let text = msg.signed_text();
         let mut last = Error::verification("bad_signature", "no signature");
         for s in msg.signatures() {
-            match self.verify_signature(s, text.as_bytes(), now) {
+            match self.verify_typed(s, text.as_bytes(), now, SignatureType::Text) {
                 Ok(f) => return Ok((msg.text().to_string(), f)),
                 Err(e) => last = e,
             }
@@ -440,6 +504,21 @@ fn check_primary_usable(cert: &SignedPublicKey, now: i64) -> Result<()> {
         return Err(Error::verification("expired_key", "signing key is expired"));
     }
     Ok(())
+}
+
+/// The latest valid primary self-signature must grant signing (R-05).
+fn check_primary_can_sign(cert: &SignedPublicKey) -> Result<()> {
+    let sigs = primary_self_sigs(cert);
+    let latest = sigs
+        .iter()
+        .max_by_key(|s| s.created().map(|t| t.as_secs()).unwrap_or(0));
+    match latest {
+        Some(s) if s.key_flags().sign() => Ok(()),
+        _ => Err(Error::verification(
+            "bad_key",
+            "primary key is not signing-capable",
+        )),
+    }
 }
 
 fn check_subkey_usable(

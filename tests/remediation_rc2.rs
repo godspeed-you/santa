@@ -676,3 +676,111 @@ fn trust_withdrawal_cannot_race_publication() {
         .unwrap();
     }
 }
+
+// ---------------------------------------------------------------------------
+// R-11 / R-20: signing restricted to Ed25519; verification policy
+// ---------------------------------------------------------------------------
+
+fn foreign_secret_key(kt: pgp::composed::KeyType) -> String {
+    use pgp::composed::{ArmorOptions, SecretKeyParamsBuilder};
+    let mut p = SecretKeyParamsBuilder::default();
+    p.key_type(kt)
+        .can_certify(true)
+        .can_sign(true)
+        .primary_user_id("Unsupported <u@example.invalid>".into());
+    p.build()
+        .unwrap()
+        .generate(rand::rngs::OsRng)
+        .unwrap()
+        .to_armored_string(ArmorOptions::default())
+        .unwrap()
+}
+
+#[test]
+fn unsupported_signing_keys_cannot_be_loaded_or_selected() {
+    use pgp::composed::KeyType;
+    use pgp::crypto::ecc_curve::ECCCurve;
+    for (name, kt) in [
+        ("rsa2048", KeyType::Rsa(2048)),
+        ("ecdsa-p256", KeyType::ECDSA(ECCCurve::P256)),
+        ("ed25519-v6-style", KeyType::Ed25519),
+    ] {
+        let armored = foreign_secret_key(kt);
+        let e = santa::openpgp::SigningKey::from_armored(&armored).unwrap_err();
+        assert_eq!(e.code, "unsupported_signing_key", "{name}");
+        // A management root with such a key in keys_dir refuses to start.
+        let env = env();
+        let p = env.cfg.paths.keys_dir.join(format!("{name}.key"));
+        fs::write(&p, &armored).unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&p, fs::Permissions::from_mode(0o600)).unwrap();
+        assert_eq!(
+            Manager::open(env.cfg.clone()).unwrap_err().code,
+            "unsupported_signing_key",
+            "{name}"
+        );
+    }
+    // Only the Ed25519 profile exists.
+    assert!("rsa4096".parse::<santa::openpgp::KeyProfile>().is_err());
+    let o = std::process::Command::new(env!("CARGO_BIN_EXE_santa"))
+        .args([
+            "key",
+            "generate",
+            "--out-dir",
+            "/nonexistent",
+            "--profile",
+            "rsa4096",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(
+        o.status.code(),
+        Some(2),
+        "RSA key generation option must not exist"
+    );
+    // Rotation can only select loaded (hence Ed25519) keys.
+    let e = env();
+    let m = e.open();
+    generic_repo(&m, &e, 7);
+    assert_eq!(
+        m.set_signing_key(&admin(), "tools", &"AB".repeat(20))
+            .unwrap_err()
+            .code,
+        "unknown_signing_key"
+    );
+}
+
+#[test]
+fn detached_data_requires_binary_signatures() {
+    use pgp::composed::Deserializable;
+    use pgp::composed::{ArmorOptions, DetachedSignature, SignedSecretKey};
+    use pgp::crypto::hash::HashAlgorithm;
+    use pgp::types::Password;
+    let k = santa::openpgp::SigningKey::generate("t", santa::openpgp::KeyProfile::Ed25519).unwrap();
+    let (sk, _) = SignedSecretKey::from_string(&k.secret_armored().unwrap()).unwrap();
+    let data = b"exact bytes\r\n";
+    let text_sig = DetachedSignature::sign_text_data(
+        rand::rngs::OsRng,
+        &sk.primary_key,
+        &Password::empty(),
+        HashAlgorithm::Sha512,
+        &data[..],
+    )
+    .unwrap()
+    .to_armored_string(ArmorOptions::default())
+    .unwrap();
+    let mut t = TrustSet::new();
+    t.add_certs(k.public_armored().unwrap().as_bytes()).unwrap();
+    let now = santa::util::now_unix();
+    assert_eq!(
+        t.verify_detached(data, text_sig.as_bytes(), now)
+            .unwrap_err()
+            .code,
+        "bad_signature"
+    );
+    // Binary signatures and cleartext (text) signatures still verify.
+    t.verify_detached(data, k.sign_detached(data).unwrap().as_bytes(), now)
+        .unwrap();
+    t.verify_cleartext(&k.sign_cleartext("Origin: x\n").unwrap(), now)
+        .unwrap();
+}

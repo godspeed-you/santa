@@ -1888,6 +1888,7 @@ dependencies = [
  "proptest",
  "rand 0.8.8",
  "rcgen",
+ "rsa",
  "rusqlite",
  "rustix",
  "rustls",

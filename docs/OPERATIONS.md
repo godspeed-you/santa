@@ -107,10 +107,18 @@ compare the fingerprint (`santa keys`, `santa key show <file>`) before
 installing it. Downloading the key from the same repository is not a trust
 decision.
 
-Supported and tested profile: OpenPGP v4, EdDSA/Ed25519, SHA-512 digests
-(verified by gpgv, sqv, DNF4/librepo, DNF5, Zypper). RPM package signatures
-from Ed25519 and RSA (≥ 2048) keys with SHA-256 or stronger are verified;
-SHA-1/MD5 are rejected.
+Santa's own signing keys are **Ed25519 only**: OpenPGP v4, EdDSA/Ed25519,
+SHA-512 digests (verified by gpgv, sqv, DNF4/librepo, DNF5, Zypper). `santa
+key generate` produces only this profile, and `santa manage` refuses to
+start if `keys_dir` contains any other key type, so no other key can be
+selected for signing or rotation.
+
+Verification of externally signed data (RPM package signatures, trusted
+inventories): the signing key must be Ed25519 or RSA with at least 2048
+bits (DSA, ElGamal, ECDSA, Ed448 are refused); a primary key must carry the
+signing flag; signatures must be binary for detached data and text only for
+cleartext; SHA-256 or stronger (SHA-1/MD5 refused); expired signatures,
+expired or revoked keys are refused.
 
 ## 4. Repositories and publishing
 

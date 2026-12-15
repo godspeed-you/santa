@@ -34,7 +34,7 @@ Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:
 | D-03 | Own bounded RPM header parser + rPGP | `rpm` 0.30.2 verifies re-serialized (not exact) header bytes, buffers payload, pins `pgp` 0.20. |
 | D-04 | Own RPM-MD writer | `createrepo_rs` GPL-2.0-or-later; `rpmrepo_metadata` MPL-2.0 + C codecs. |
 | D-05 | Reject `sequoia-openpgp` | LGPL + nettle C. |
-| D-06 | Signing profile v4 Ed25519 / SHA-512 | Proven on gpgv, sqv, DNF4, DNF5, Zypper. RSA-4096 generation exists, not advertised. |
+| D-06 | Signing profile v4 Ed25519 / SHA-512, enforced | Proven on gpgv, sqv, DNF4, DNF5, Zypper. rc.2: the only generatable and loadable signing profile (owner decision 3; review R-11). RSA remains for verification of external signatures (≥ 2048 bits). |
 | D-07 | RPM primary lists in-repository file-dependency targets | DNF ≥ 4.19 / DNF5 skip filelists by default. |
 | D-08 | Static builds in digest-pinned `rust-musl-cross` images | Host unmodified; C limited to SQLite and ring. |
 | D-09 | Publication layout: immutable generation trees + relative channel symlink switched by `rename(2)`; immutable paths of retained generations hard-linked into new generations | Atomic same-filesystem commit; old by-hash/repodata/payload paths reachable through the mutable channel URL; static exports contain no links. |

@@ -355,8 +355,6 @@ pub enum KeyCmd {
         out_dir: PathBuf,
         #[arg(long, default_value = "Santa repository signing key")]
         uid: String,
-        #[arg(long, default_value = "ed25519")]
-        profile: String,
     },
     /// (local-only) Show the fingerprint of a public or secret key file.
     Show { file: PathBuf },
@@ -585,13 +583,11 @@ async fn dispatch(cli: Cli) -> Result<(), CliError> {
 fn key_cmd(k: &KeyCmd, json: bool) -> Result<(), CliError> {
     use std::os::unix::fs::PermissionsExt;
     match k {
-        KeyCmd::Generate {
-            out_dir,
-            uid,
-            profile,
-        } => {
-            let p: crate::openpgp::KeyProfile = profile.parse().map_err(local_err)?;
-            let key = crate::openpgp::SigningKey::generate(uid, p).map_err(local_err)?;
+        KeyCmd::Generate { out_dir, uid } => {
+            // Santa signing keys are always v4 Ed25519 (review R-11).
+            let key =
+                crate::openpgp::SigningKey::generate(uid, crate::openpgp::KeyProfile::Ed25519)
+                    .map_err(local_err)?;
             let fpr = key.fingerprint().to_string();
             let sk = out_dir.join(format!("{fpr}.key"));
             let pk = out_dir.join(format!("{fpr}.asc"));

@@ -19,10 +19,26 @@ license-files = []
 [advisories]
 # RUSTSEC-2023-0071 (rsa, Marvin timing side channel): Santa performs only RSA
 # public-key (verification) operations; Santa's signing keys are Ed25519.
+# Each exception was re-assessed for rc.2 (docs/REMEDIATION-V010-RC2.md §8;
+# reachability evidence docs/evidence/remediation/r11-reachability.txt).
 ignore = [
-  { id = "RUSTSEC-2023-0071", reason = "rsa via pgp: Santa performs only RSA public-key verification; its signing keys are Ed25519" },
-  { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5 via pgp/elliptic-curve: timing issues affect secret-key operations on NIST/448 curves, which Santa never performs (verification only); no pgp release with elliptic-curve 0.14 yet" },
-  { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3: only the AVX-512 backend is affected, which 4.x selects only when compiled with nightly; release builds use stable rustc 1.94 (serial/AVX2 backends)" },
+  # rsa 0.9.10 via pgp: the advisory concerns RSA *private-key* operations.
+  # Santa's own signing keys are restricted to v4 Ed25519 at generation and
+  # at load (SigningKey::from_secret refuses any other key; Manager::open
+  # fails on such a key), and Santa never decrypts. RSA is used only to
+  # verify externally made package signatures (public-key operations) and
+  # to read RSA modulus sizes for the >= 2048-bit policy. TLS uses ring's
+  # own RSA code, not this crate.
+  { id = "RUSTSEC-2023-0071", reason = "rsa used for public-key verification only; Santa signing keys are Ed25519-only (enforced at load)" },
+  # crypto-bigint 0.5.5 via pgp -> elliptic-curve/cx448: timing issues in
+  # secret-key arithmetic on NIST/secp256k1/448 curves. Santa loads only
+  # Ed25519 secret keys, and the verification policy refuses ECDSA, ECDH,
+  # Ed448 and X448 signing keys before any curve arithmetic runs.
+  { id = "RUSTSEC-2026-0387", reason = "no secret-key or verification arithmetic on affected curves is reachable (Ed25519-only signing, ECDSA/Ed448 refused)" },
+  # curve25519-dalek 4.1.3: only the AVX-512 backend is affected; 4.x selects
+  # it only when compiled with nightly (cfg(nightly)). Release builds use the
+  # pinned stable 1.94.0 toolchain.
+  { id = "RUSTSEC-2026-0620", reason = "AVX-512 backend only selected on nightly; release builds use stable rustc 1.94.0" },
 ]
 
 [bans]

@@ -25,10 +25,7 @@ fn write(root: &Path, f: &GeneratedFile) {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (kind, out) = (&args[0], Path::new(&args[1]));
-    let profile = match std::env::var("SANTA_KEY_PROFILE").as_deref() {
-        Ok("rsa4096") => KeyProfile::Rsa4096,
-        _ => KeyProfile::Ed25519,
-    };
+    let profile = KeyProfile::Ed25519;
     // Ephemeral test key; SANTA_TEST_KEY lets a second run reuse the key of the first.
     let key = match std::env::var("SANTA_TEST_KEY") {
         Ok(p) if !p.is_empty() && Path::new(&p).exists() => {
