@@ -568,3 +568,10 @@ remote clients cannot lock out local recovery.
   affected.
 * `santa serve` in `openat2` mode requires procfs (§2) and refuses to start
   without it.
+* Known issue RP-03 (v0.1.0): after more than one publication per second,
+  mutable files (`InRelease`, `repomd.xml`, …) get modification times
+  ahead of the clock (they are kept strictly increasing, D-11) and
+  `santa serve` sends a `Last-Modified` later than `Date`, which RFC 9110
+  does not allow. Clients still verify every signature; conditional
+  requests are decided on the real modification time. The drift disappears
+  once the clock catches up. Fix planned for v0.1.1.

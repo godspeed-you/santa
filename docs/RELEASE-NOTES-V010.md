@@ -88,6 +88,10 @@ authorization is re-evaluated per signing key at every lifecycle boundary
   mirrored or exported.
 * **Known issue RP-01:** `santa artifact show sha256:<hex>` answers 404;
   pass the 64-hex digest without the prefix. Fix planned for v0.1.1 (O-13).
+* **Known issue RP-03:** after more than one publication per second,
+  `Last-Modified` of mutable metadata can be later than `Date` (RFC 9110
+  deviation) until the clock catches up; no effect on verification. Fix
+  planned for v0.1.1 (O-15).
 * Not verified: systemd sandboxing under a booted systemd (validated
   offline only); native arm64 hardware; RHEL/SLES.
 * Not supported: source packages, RPM delta/module/advisory metadata, APT
