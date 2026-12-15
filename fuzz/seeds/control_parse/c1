@@ -1,0 +1,10 @@
+Package: a-b
+Version: 1:2.0-1
+Architecture: all
+Maintainer: m
+Depends: x (>= 1),
+ y
+Description: d
+ long
+ .
+ x

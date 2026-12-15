@@ -1,4 +1,5 @@
 # Santa CI. Mandatory gates run on every push/PR; nothing is allowed to fail.
+# Third-party actions and images are pinned by commit SHA / digest.
 name: ci
 on:
   push:
@@ -7,70 +8,70 @@ permissions:
   contents: read
 env:
   CARGO_TERM_COLOR: always
+  FUZZ_NIGHTLY: nightly-2026-12-01
 jobs:
   checks:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with: {fetch-depth: 0}
       - name: Toolchain (pinned by rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets --features fault-injection -- -D warnings
+      # Includes tests/review_v010.rs (independent review), tests/remediation_rc2.rs
+      # and tests/availability.rs; no test is ignored.
       - run: cargo test --locked --features fault-injection
       - run: RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
-      - name: Dependency policy and advisories
+      - name: Dependency policy, licenses and advisories
         run: |
-          cargo install --locked cargo-deny@0.20.2
+          cargo install --locked cargo-deny@0.20.2 cargo-audit@0.22.2
           cargo deny check
-      - name: Secret scan
-        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.28.0 detect --source /repo --no-banner --redact
+          cargo audit   # policy: .cargo/audit.toml
+      - name: Secret scan (full history)
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854 detect --source /repo --no-banner --redact
+      - name: Unsafe inventory
+        run: python3 -I scripts/unsafe-inventory.py x86_64-unknown-linux-musl
 
   fuzz-smoke:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install nightly --profile minimal && cargo install --locked cargo-fuzz@0.13.1
-      - name: Bounded fuzz smoke (60 s per target)
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: rustup toolchain install "$FUZZ_NIGHTLY" --profile minimal && cargo install --locked cargo-fuzz@0.13.1
+      - name: Bounded fuzz smoke from the committed seed corpus (60 s per target)
         run: |
           cd fuzz
-          for t in deb_parse rpm_parse control_parse serve_path manifest_inventory; do
-            mkdir -p corpus/$t
-            cargo +nightly fuzz run -O $t corpus/$t -- -max_total_time=60 -seed=1 -rss_limit_mb=2048
+          for t in deb_parse rpm_parse rpm_extract control_parse serve_path manifest_inventory; do
+            mkdir -p "/tmp/corpus/$t"; cp -r "seeds/$t/." "/tmp/corpus/$t/" 2>/dev/null || true
+            cargo +"$FUZZ_NIGHTLY" fuzz run -O "$t" "/tmp/corpus/$t" -- -max_total_time=60 -seed=1 -rss_limit_mb=2048
           done
 
-  release-build:
+  release-candidate:
     runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        arch: [x86_64, aarch64]
     steps:
-      - uses: actions/checkout@v4
-      - run: scripts/build-release.sh ${{ matrix.arch }}
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with: {fetch-depth: 0}
+      - name: Double build from fresh clones, provenance, SBOM, test signature, verification
+        run: scripts/release-candidate.sh dist
+      - name: Provenance negative tests
+        run: tests/provenance-negative.sh dist . "$(git rev-parse HEAD)"
       - name: Static linkage inspection
         run: |
-          f=$(ls dist/santa-*-${{ matrix.arch }}-linux-musl)
-          file "$f"
-          ! readelf -l "$f" | grep -q INTERP
-          ! readelf -d "$f" | grep -q NEEDED
-      - run: python3 -I scripts/sbom.py ${{ matrix.arch }}-unknown-linux-musl dist/santa-*-${{ matrix.arch }}-linux-musl > dist/santa-${{ matrix.arch }}.spdx.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: santa-${{ matrix.arch }}
-          path: dist/
+          for f in dist/santa-*-linux-musl; do file "$f"; ! readelf -l "$f" | grep -q INTERP; ! readelf -d "$f" | grep -q NEEDED; done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: {name: release-candidate, path: dist/}
 
   native-clients:
-    needs: release-build
+    needs: release-candidate
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {name: santa-x86_64, path: dist}
-      - run: chmod +x dist/santa-*
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: release-candidate, path: dist}
+      - run: chmod +x dist/santa-*-linux-musl
       - name: Real APT / DNF / Zypper against the release binary
         run: tests/clients/matrix.sh debian:12 debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 almalinux:9 almalinux:10 fedora:43 opensuse/leap:16.0
+      - run: tests/clients/static-export.sh
       - run: tests/isolation.sh
       - run: tests/diskfull.sh
-      - name: aarch64 functional smoke (qemu user-mode)
-        uses: actions/download-artifact@v4
-        with: {name: santa-aarch64, path: dist}
-      - run: chmod +x dist/santa-* && tests/aarch64-smoke.sh
+      - run: tests/aarch64-smoke.sh

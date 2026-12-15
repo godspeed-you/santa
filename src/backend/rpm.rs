@@ -493,6 +493,27 @@ pub fn parse_and_verify<R: Read + Seek>(
     trust: &TrustSet,
     now: i64,
 ) -> Result<RpmInfo> {
+    parse_inner(r, file_len, limits, Some((trust, now)))
+}
+
+/// Fuzzing-only entry point: runs structure parsing and metadata extraction
+/// *without* the signature and digest checks, so that fuzzers can reach the
+/// code behind verification. Never compiled into release builds.
+#[cfg(feature = "fuzzing")]
+pub fn parse_unverified_for_fuzzing<R: Read + Seek>(
+    r: &mut R,
+    file_len: u64,
+    limits: &Limits,
+) -> Result<RpmInfo> {
+    parse_inner(r, file_len, limits, None)
+}
+
+fn parse_inner<R: Read + Seek>(
+    r: &mut R,
+    file_len: u64,
+    limits: &Limits,
+    verify: Option<(&TrustSet, i64)>,
+) -> Result<RpmInfo> {
     if file_len < LEAD_SIZE + 32 {
         return Err(bad("file too short for an RPM"));
     }
@@ -522,105 +543,115 @@ pub fn parse_and_verify<R: Read + Seek>(
     let hdr = Header::parse(&hdr_blob)?;
     let payload_off = hdr_off + hdr_blob.len() as u64;
 
-    // 1. Header digest.
-    let want = sig
-        .string(SIG_SHA256)?
-        .ok_or_else(|| Error::verification("missing_digest", "RPM has no SHA-256 header digest"))?;
-    let got = crate::util::Sha256Digest::of(&hdr_blob).hex();
-    if !want.eq_ignore_ascii_case(&got) {
-        return Err(Error::verification(
-            "header_digest_mismatch",
-            "RPM header digest mismatch",
-        ));
-    }
-
-    // 2. Header-only OpenPGP signature by a trusted key over the exact bytes.
-    let mut sig_packets: Vec<Vec<u8>> = Vec::new();
-    for t in [SIG_RSA, SIG_DSA] {
-        if let Some(b) = sig.bin(t)? {
-            sig_packets.push(b.to_vec());
-        }
-    }
-    if sig.find(SIG_OPENPGP).is_some() {
-        use base64::Engine as _;
-        for s in sig.string_array(SIG_OPENPGP)? {
-            let b = base64::engine::general_purpose::STANDARD
-                .decode(s.trim())
-                .map_err(|_| {
-                    Error::verification("bad_signature", "malformed OPENPGP signature tag")
-                })?;
-            sig_packets.push(b);
-        }
-    }
-    if sig_packets.is_empty() {
-        return Err(Error::verification(
-            "unsigned_package",
-            "RPM has no header OpenPGP signature",
-        ));
-    }
-    // Every trusted signer is recorded so that repository-scoped trust can
-    // be evaluated against any of them (not only the first that verifies).
-    let mut signers: Vec<String> = Vec::new();
-    let mut last_err = Error::verification("bad_signature", "no verifiable signature");
-    for p in &sig_packets {
-        let parsed = match crate::openpgp::parse_signatures(p) {
-            Ok(v) => v,
-            Err(e) => {
-                last_err = e;
-                continue;
-            }
-        };
-        for s in &parsed {
-            match trust.verify_signature(s, &hdr_blob, now) {
-                Ok(f) => {
-                    if !signers.contains(&f) {
-                        signers.push(f);
-                    }
-                }
-                Err(e) => last_err = e,
-            }
-        }
-    }
-    let signer = signers.first().cloned().ok_or(last_err)?;
-
-    // 3. Payload digest from the (now authenticated) header.
-    let algo = hdr.u32(tag::PAYLOADDIGESTALGO)?.unwrap_or(8);
-    let digest_hex = hdr
-        .string_array(tag::PAYLOADDIGEST)?
-        .first()
-        .map(|s| s.to_ascii_lowercase())
-        .ok_or_else(|| {
-            Error::verification(
-                "missing_payload_digest",
-                "RPM header has no payload digest; package integrity cannot be verified",
-            )
+    let (signer, signers, algo) = if let Some((trust, now)) = verify {
+        // 1. Header digest.
+        let want = sig.string(SIG_SHA256)?.ok_or_else(|| {
+            Error::verification("missing_digest", "RPM has no SHA-256 header digest")
         })?;
-    let payload_len = file_len - payload_off;
-    r.seek(SeekFrom::Start(payload_off))
-        .map_err(|e| Error::io("rpm", e))?;
-    let mut limited = r.take(payload_len);
-    let computed = match algo {
-        8 => hash_stream::<sha2::Sha256, _>(&mut limited)?,
-        9 => hash_stream::<sha2::Sha384, _>(&mut limited)?,
-        10 => hash_stream::<sha2::Sha512, _>(&mut limited)?,
-        _ => {
+        let got = crate::util::Sha256Digest::of(&hdr_blob).hex();
+        if !want.eq_ignore_ascii_case(&got) {
             return Err(Error::verification(
-                "unsupported_digest",
-                "unsupported RPM payload digest algorithm",
+                "header_digest_mismatch",
+                "RPM header digest mismatch",
             ));
         }
+
+        // 2. Header-only OpenPGP signature by a trusted key over the exact bytes.
+        let mut sig_packets: Vec<Vec<u8>> = Vec::new();
+        for t in [SIG_RSA, SIG_DSA] {
+            if let Some(b) = sig.bin(t)? {
+                sig_packets.push(b.to_vec());
+            }
+        }
+        if sig.find(SIG_OPENPGP).is_some() {
+            use base64::Engine as _;
+            for s in sig.string_array(SIG_OPENPGP)? {
+                let b = base64::engine::general_purpose::STANDARD
+                    .decode(s.trim())
+                    .map_err(|_| {
+                        Error::verification("bad_signature", "malformed OPENPGP signature tag")
+                    })?;
+                sig_packets.push(b);
+            }
+        }
+        if sig_packets.is_empty() {
+            return Err(Error::verification(
+                "unsigned_package",
+                "RPM has no header OpenPGP signature",
+            ));
+        }
+        // Every trusted signer is recorded so that repository-scoped trust can
+        // be evaluated against any of them (not only the first that verifies).
+        let mut signers: Vec<String> = Vec::new();
+        let mut last_err = Error::verification("bad_signature", "no verifiable signature");
+        for p in &sig_packets {
+            let parsed = match crate::openpgp::parse_signatures(p) {
+                Ok(v) => v,
+                Err(e) => {
+                    last_err = e;
+                    continue;
+                }
+            };
+            for s in &parsed {
+                match trust.verify_signature(s, &hdr_blob, now) {
+                    Ok(f) => {
+                        if !signers.contains(&f) {
+                            signers.push(f);
+                        }
+                    }
+                    Err(e) => last_err = e,
+                }
+            }
+        }
+        let signer = signers.first().cloned().ok_or(last_err)?;
+
+        // 3. Payload digest from the (now authenticated) header.
+        let algo = hdr.u32(tag::PAYLOADDIGESTALGO)?.unwrap_or(8);
+        let digest_hex = hdr
+            .string_array(tag::PAYLOADDIGEST)?
+            .first()
+            .map(|s| s.to_ascii_lowercase())
+            .ok_or_else(|| {
+                Error::verification(
+                    "missing_payload_digest",
+                    "RPM header has no payload digest; package integrity cannot be verified",
+                )
+            })?;
+        let payload_len = file_len - payload_off;
+        r.seek(SeekFrom::Start(payload_off))
+            .map_err(|e| Error::io("rpm", e))?;
+        let mut limited = r.take(payload_len);
+        let computed = match algo {
+            8 => hash_stream::<sha2::Sha256, _>(&mut limited)?,
+            9 => hash_stream::<sha2::Sha384, _>(&mut limited)?,
+            10 => hash_stream::<sha2::Sha512, _>(&mut limited)?,
+            _ => {
+                return Err(Error::verification(
+                    "unsupported_digest",
+                    "unsupported RPM payload digest algorithm",
+                ));
+            }
+        };
+        if computed != digest_hex {
+            return Err(Error::verification(
+                "payload_digest_mismatch",
+                "RPM payload digest mismatch",
+            ));
+        }
+        let _ = &signers;
+        if let Some(sz) = sig.u64(SIG_LONGSIZE)?.or(sig.u32(SIG_SIZE)?.map(u64::from))
+            && sz != file_len - hdr_off
+        {
+            return Err(bad("RPM size tag does not match file"));
+        }
+        (signer, signers, algo)
+    } else {
+        (
+            String::new(),
+            Vec::new(),
+            hdr.u32(tag::PAYLOADDIGESTALGO)?.unwrap_or(8),
+        )
     };
-    if computed != digest_hex {
-        return Err(Error::verification(
-            "payload_digest_mismatch",
-            "RPM payload digest mismatch",
-        ));
-    }
-    if let Some(sz) = sig.u64(SIG_LONGSIZE)?.or(sig.u32(SIG_SIZE)?.map(u64::from))
-        && sz != file_len - hdr_off
-    {
-        return Err(bad("RPM size tag does not match file"));
-    }
 
     // Metadata extraction from the authenticated header.
     let s = |t: u32| -> Result<String> { Ok(hdr.string(t)?.unwrap_or("").to_string()) };
