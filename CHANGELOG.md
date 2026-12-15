@@ -2,10 +2,17 @@
 
 ## 0.1.0 — unreleased (release in preparation)
 
-First release. Functionally identical to `0.1.0-rc.3`, which passed the
-final independent review (`docs/INDEPENDENT-REVIEW-V010-RC3.md`); the
-release differs only by the version number, documentation and release
-tooling (`docs/RELEASE-READINESS-V010.md` §1). Highlights since rc.1:
+First release. Based on `0.1.0-rc.3`, which passed the final independent
+review (`docs/INDEPENDENT-REVIEW-V010-RC3.md`), plus one production fix
+found by the first hosted CI run, released for targeted re-verification as
+`0.1.0-rc.4`:
+
+* **RP-02:** `santa serve` answered a small fraction of legitimate requests
+  with 404 when a rename happened anywhere on the host during the lookup
+  (`openat2` reports that race as `EAGAIN`). The lookup is now retried
+  (bounded, unchanged containment).
+
+Highlights since rc.1:
 
 * Package-signing trust lifecycle: per-signing-key authorization at every
   boundary (draft, snapshot, promotion, publication, refresh, rollback,

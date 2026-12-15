@@ -12,7 +12,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 | Item | Value |
 |---|---|
 | Branch | `implementation-v010` (from `main` @ `4665530`), not pushed |
-| Target | v0.1.0 release candidate (`0.1.0-rc.3`) |
+| Target | v0.1.0; current candidate `0.1.0-rc.4` (rc.3 + RP-02 fix) |
 | Current phase | 6 — release preparation for v0.1.0 (`docs/RELEASE-READINESS-V010.md`); rc.3 independently re-verified (**G19 PASS**); owner decisions of 2026-12-15 recorded below; remaining: hosted CI, production signing, private reporting setting, publication authorization |
 | RC source commit | `387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808` (binaries in `dist/`, provenance in `docs/evidence/rc3/artifacts/`); rc.2 was `39e09b9…` |
 | License | Apache-2.0 (owner-selected) |
@@ -69,6 +69,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 | O-09 | arm64/aarch64 evidence | **DECIDED 2026-12-15: exception for v0.1.0 only.** The emulated arm64/aarch64 evidence (qemu user mode, labeled) is accepted to close G17 **for v0.1.0**; it is not a native-client result (S-141) and does not set a policy for later releases. Native arm64 evidence remains expected for later releases. |
 | O-12 | Catalog schema incompatibility between pre-releases | **ACCEPTED 2026-12-15:** catalogs of rc.1/rc.2 are migrated to schema v2 automatically (pre-migration backup kept); older binaries refuse v2; downgrade only by restoring the backup. Stated in the release notes. |
 | O-13 | RP-01 (LOW, CLI): `santa artifact show sha256:<hex>` answers 404 | **DECIDED 2026-12-15:** no production-code change in v0.1.0; documented workaround (bare 64-hex digest) as known issue; fix planned for v0.1.1. |
+| O-14 | RP-02 (production defect found by hosted CI on 2026-12-15): intermittent 404 from `openat2` EAGAIN | FIXED in `0.1.0-rc.4` (`src/serve.rs` `open_beneath`: bounded retry, containment unchanged). Material production-code change after the reviewed rc.3 → **targeted independent re-verification required** before the final release (task instruction); G19 approval covers rc.3 only until then. |
 
 ## Risks
 

@@ -94,6 +94,14 @@ authorization is re-evaluated per signing key at every lifecycle boundary
   `Contents` indexes, other or post-quantum signature profiles, Windows
   hosts (artifact consumer only).
 
+## Fixed since the reviewed candidate rc.3
+
+* **RP-02:** intermittent `404` for existing files on busy hosts. `openat2`
+  with `RESOLVE_BENEATH` reports a concurrent rename anywhere on the system
+  as `EAGAIN` while resolving the relative channel symlinks; `santa serve`
+  now retries the unchanged lookup (at most 32 times). Package managers
+  could previously fail an installation on such a 404.
+
 ## Upgrading from pre-releases
 
 Catalogs written by `0.1.0-rc.1`/`rc.2` (schema v1) migrate automatically to
