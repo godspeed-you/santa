@@ -304,10 +304,22 @@ subkeys are only added), so an older copy next to a newer one cannot hide a
 revocation. Every verified revocation that `santa manage` has once loaded is
 recorded in the catalog (`key_revocations`, audit
 `trust.revocation_recorded`) and re-applied at every start (audit
-`trust.revocation_reapplied`, warning in the log). Replacing a certificate
-by an older copy, or restoring an old file from a backup, therefore cannot
-resurrect a revoked key. Revocation is permanent: a compromised key is
-replaced by a new key (new subkey or new certificate), never "un-revoked".
+`trust.revocation_reapplied`, warning in the log). As long as **the catalog
+that recorded the revocation is kept**, replacing a certificate by an older
+copy, or restoring an old certificate file, cannot resurrect a revoked key.
+
+**Limit: restoring history.** The catalog knows exactly the revocations it
+recorded up to its own point in time, and `santa backup` does not contain
+`trusted_keys_dir`. If a catalog backup taken *before* a revocation is
+restored *together with* certificate files of the same age, nothing on the
+host knows the revocation any more and the revoked key — and every package
+it signed — **is authorized again**; repository-scoped withdrawals made with
+`set-trusted-keys` after the backup are lost in the same way. Santa cannot
+reconstruct revocations or withdrawals that are absent from the restored
+material. Recovery therefore must follow the procedure in §10, which
+installs current trust material before `santa manage` starts. Revocation is
+permanent: a compromised key is replaced by a new key (new subkey or new
+certificate), never "un-revoked".
 Certificates are read only at startup; changing them requires a restart,
 which holds the exclusive root lock.
 
@@ -345,8 +357,9 @@ Compromise response for a package-signing key:
    `revoked_key`) and list the affected digests.
 3. `santa status` reports channels whose *current* publication still contains
    affected RPMs (`package_trust_warnings`, status `degraded`);
-   `santa artifact show` lists per signing key whether it is currently
-   usable. Remove affected packages from the draft, snapshot and publish.
+   `santa artifact show <64-hex digest>` lists per signing key whether it
+   is currently usable (give the digest **without** the `sha256:` prefix;
+   see the known issue in §12). Remove affected packages from the draft, snapshot and publish.
 4. Notify consumers out of band.
 
 **Limitations (revocation cannot reach what has already left Santa):**
@@ -376,21 +389,70 @@ systemctl stop santa-manage                          # quiesce (lock required)
 sudo -u santa-manage santa backup --config /etc/santa/manage.toml --output /backup/santa-$(date +%F)
 santa backup-verify /backup/santa-2026-12-14          # dry-run integrity check
 systemctl start santa-manage
-# restore onto an empty private root, then provision the signing key(s):
-sudo -u santa-manage santa restore --config /etc/santa/manage.toml --from /backup/santa-2026-12-14
-sudo -u santa-manage santa check --config /etc/santa/manage.toml   # catalog + objects
-santa publish <repo> <channel> --refresh             # reconstruct published pointers
 ```
 
-Backups contain the catalog (SQLite online backup API), referenced objects and
-a digest manifest — not signing keys, not the published tree. Static exports
-preserve publications but not drafts or audit history. `santa manage` on
-start removes interrupted uploads, converges interrupted publications to the
-committed pointer (or discards uncommitted generations) and marks interrupted
-operations; check `santa operation <id>` after a client timeout.
+Backups contain the catalog (SQLite online backup API, including the
+recorded revocations and the repositories' `trusted_keys`), referenced
+objects and a digest manifest — **not** signing keys, **not**
+`trusted_keys_dir`, not the published tree. Back up `keys_dir` separately
+and protected (it holds private keys). Static exports preserve publications
+but not drafts or audit history. `santa manage` on start removes interrupted
+uploads, converges interrupted publications to the committed pointer (or
+discards uncommitted generations) and marks interrupted operations; check
+`santa operation <id>` after a client timeout.
+
+### 10a. Recovery procedure
+
+A restored catalog and any restored certificate files describe trust **as
+it was at backup time**. Revocations and trust withdrawals made later are
+not in them (§9a, "Limit: restoring history"). Recover in this order:
+
+1. **Keep publication disabled.** Stop scheduled `publish --refresh` jobs
+   and other automation, disable the remote management listener (remove the
+   `[remote]` section) so no publisher can connect, and do not publish,
+   refresh, roll back or promote until step 6 succeeds. `santa serve` may
+   keep serving the existing published tree, or stay stopped.
+2. **Restore catalog and artifacts** onto an empty private root and provision
+   the repository signing key(s):
+   ```sh
+   sudo -u santa-manage santa restore --config /etc/santa/manage.toml --from /backup/santa-2026-12-14
+   sudo -u santa-manage santa check --config /etc/santa/manage.toml   # catalog + objects
+   ```
+3. **Obtain current trust material through an independently trusted
+   channel**: the current certificate of every package-signing authority,
+   including every revocation (primary-key and subkey revocations) issued
+   since the backup — from the authority itself or your own key-management
+   records, **not** from the backup that is being restored.
+4. **Install it before the first start.** Replace the contents of
+   `trusted_keys_dir` with the current certificates (root- or
+   `santa-manage`-owned, mode 0644), then start `santa manage`. At start the
+   revocations are verified and recorded (audit
+   `trust.revocation_recorded`), and RPM records are re-evaluated against
+   them.
+5. **Reconcile trust policy and signer evidence.** For every repository
+   compare `santa repo show <repo>` (`trusted_keys`) with the current policy
+   and re-apply withdrawals with `santa repo set-trusted-keys`. Check
+   `santa keys` (loaded certificates) and the startup log for
+   `stored RPM could not be re-verified` (records left without signer
+   evidence are refused until re-imported).
+6. **Verify current publication authorization.** `santa status` must report
+   no `package_trust_warnings`; for warned channels, remove the affected
+   artifacts from the draft, snapshot and publish (step 7) a generation
+   without them. Spot-check affected artifacts with `santa artifact show
+   <64-hex digest>` (`currently_usable` per signing key).
+7. **Resume publication** only then: re-enable remote management and
+   automation, and `santa publish <repo> <channel> --refresh` to reconstruct
+   the published pointers.
+
+**If current trust information cannot be established** (the authority is
+unreachable, the key-management records are lost), **publication must stay
+disabled.** Santa cannot tell a stale certificate from a current one, and
+publishing with stale trust material can re-authorize revoked keys.
 
 Schema policy: the catalog records its schema version; a newer schema is
-refused (no downgrade); migrations write a consistent backup first.
+refused (no downgrade); migrations write a consistent backup first
+(`private/backups/catalog-v<N>-<time>.sqlite3`). Since v0.1.0-rc.3 the
+schema is v2; earlier pre-release binaries refuse it.
 
 ## 11. Limits (defaults)
 
@@ -497,3 +559,12 @@ remote clients cannot lock out local recovery.
 * Remaining v0.1.0 limitations: revocation of remote client certificates requires a
   restart; RPM delta/module/advisory metadata and source packages are not
   supported; APT `Contents` indexes are not generated.
+* Restoring a catalog backup together with backup-age certificates can
+  re-authorize keys revoked after the backup (§9a, §10a); follow the
+  recovery procedure.
+* Known issue (v0.1.0): `santa artifact show sha256:<hex>` answers
+  `404 not_found` because the CLI percent-encodes the `:`; pass the
+  64-hex digest without the `sha256:` prefix. Other commands are not
+  affected.
+* `santa serve` in `openat2` mode requires procfs (§2) and refuses to start
+  without it.
