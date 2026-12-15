@@ -1,0 +1,7 @@
+5c53d28ba9ca260db93424cfd40833cb49c5d9c35b43713cb15998bff0befbc6  santa-0.1.0-rc.2-aarch64-linux-musl
+e93e9488b9e305ca248ed0cb471d08ba54cec120dab7ab9c3a69c3e4bbf3f08f  santa-0.1.0-rc.2-aarch64-linux-musl.spdx.json
+52e03795d7658198c5ba9adcadb151937d7c73e1be956d635191573b124c43e1  santa-0.1.0-rc.2-x86_64-linux-musl
+ea24b94fa3f1f0f06cad64fde9be02bab2da2e6b2ca6f46fb193914da366475e  santa-0.1.0-rc.2-x86_64-linux-musl.spdx.json
+9cb7ca435473879b77d099f4154f9ee866d933671025e38c6e0b58e605960e09  provenance.json
+e0caec8db3d06a5595ba2a723ebb04bd09766d5fbea79b891d8ec46dd167b0e5  build-info-aarch64.json
+62f343f3342e78ad1aa9d5c714b9e174155f03ee51a86f2c2569e6b7e7aac11a  build-info-x86_64.json

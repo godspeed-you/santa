@@ -1,0 +1,13 @@
+offline-smoke rc=0
+matrix-server-debian12 rc=0
+matrix-server-almalinux9 rc=0
+matrix-server-debian13 rc=0
+matrix-arm64-clients rc=0
+matrix-arm64-server rc=0
+static-export rc=0
+isolation rc=0
+diskfull rc=0
+aarch64-smoke rc=0
+availability rc=0
+perf rc=0
+done

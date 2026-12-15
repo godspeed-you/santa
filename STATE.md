@@ -4,12 +4,15 @@ Normative input: `docs/SANTA-SPEC-01.md` (owner-provided, sha256
 `7f179e59e18a51ebe086affb046b320109433c33320316696fa6d154e6bf0823`).
 Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:
 `docs/OPERATIONS.md`. Review handoff: `docs/REVIEW-HANDOFF.md`.
+Independent review of rc.1: `docs/INDEPENDENT-REVIEW-V010.md` (preserved
+unchanged); its remediation: `docs/REMEDIATION-V010-RC2.md`.
 
 | Item | Value |
 |---|---|
 | Branch | `implementation-v010` (from `main` @ `4665530`), not pushed |
-| Target | v0.1.0 release candidate (`0.1.0-rc.1`) |
-| Current phase | 6 — release readiness; RC evidence complete except owner-controlled items |
+| Target | v0.1.0 release candidate (`0.1.0-rc.2`) |
+| Current phase | 6 — release readiness; rc.2 remediation of the independent review complete, awaiting independent re-review |
+| RC source commit | `39e09b90a4aa525d4a4dccc28e8d51406c33dbbda71a6710843eb6af455f9c2f` (binaries in `dist/`, provenance in `docs/evidence/rc2/artifacts/`) |
 | License | Apache-2.0 (owner-selected) |
 | Toolchain | Rust 1.94.0 pinned (`rust-toolchain.toml`), edition 2024, MSRV 1.94 |
 
@@ -23,7 +26,7 @@ Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:
 | 3 Lifecycle | G08–G10 | PASS |
 | 4 Interfaces | G11–G13 | PASS |
 | 5 Security/durability | G14–G16 | PASS |
-| 6 Release readiness | G17–G20 | G18 PASS; G17 (emulated-arm64 disposition), G19 (independent review), G20 (production signing, publication) BLOCKED on owner items |
+| 6 Release readiness | G17–G20 | G18 PASS; G17 (emulated-arm64 disposition), G19 (independent re-review of rc.2), G20 (production signing, publication) BLOCKED |
 
 ## Decisions (implementation-level, recorded per spec §6)
 
@@ -53,10 +56,11 @@ Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:
 | O-02 | aarch64/arm64 native-client installations need arm64 userspace execution | RESOLVED 2026-12-14: owner authorized registering qemu binfmt on the host. Done via `docker run --privileged --rm tonistiigi/binfmt --install arm64` (host-wide until reboot; remove with `--uninstall qemu-aarch64`). arm64 evidence is **emulated** (qemu user mode), labeled as such; no native arm64 hardware was used. |
 | O-03 | Production release signing identity, key bootstrap/disclosure channel, release signing method | OPEN (G20). RC checksums are signed with an ephemeral test key only. |
 | O-04 | Security contact / private reporting route for `SECURITY.md` | OPEN |
-| O-05 | Independent reviewer | Review performed 2026-12-14 on `abfa226` (`docs/INDEPENDENT-REVIEW-V010.md`); 7 release-blocking findings open; re-verification after fixes required (G19 BLOCKED). R-04 needs a fix or an explicit owner risk acceptance. |
+| O-05 | Independent reviewer | Review performed 2026-12-14 on `abfa226` (`docs/INDEPENDENT-REVIEW-V010.md`). Owner decisions 2026-12-15: all 7 blockers must be resolved, no risk acceptance for R-04, Santa signs with Ed25519 only, RSA verification of external signatures stays. All 7 blockers remediated in rc.2 (`docs/REMEDIATION-V010-RC2.md`); **independent re-review of rc.2 required** (G19 BLOCKED until then). |
 | O-06 | RHEL / SLES proper vs. labeled derivatives (AlmaLinux 9/10, openSUSE Leap 16) | OPEN — S-130 requires RHEL evidence for RHEL claims; current evidence is derivative-labeled. |
 | O-07 | Push branch / run CI on the hosting platform | OPEN — not authorized; workflow written, not executed. |
 | O-08 | Publication of v0.1.0 | OPEN (G20) |
+| O-10 | Default `max_connections_per_ip` (32): keep, raise or disable (NAT-heavy deployments share one address; see `docs/REMEDIATION-V010-RC2.md` §10, §13) | OPEN (optional) |
 | O-09 | Accept emulated arm64/aarch64 evidence for G17, or provide native arm64 hardware (S-141: emulation is not a native-client result) | OPEN |
 
 ## Risks
@@ -65,7 +69,9 @@ Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:
 - R-02: arm64/aarch64 evidence is emulated (qemu user mode); no native arm64 hardware run.
 - R-03: Clients may straddle generation switches; fail-closed retry behavior is documented (APT partial `InRelease` resume, detached signature mismatch).
 - R-04: Three transitive advisories are ignored with justification (`deny.toml`); revisit when `pgp` moves to elliptic-curve 0.14 / ed25519-dalek 3.
-- R-05: Slow-read clients can occupy serving connections up to the request timeout (bounded, not prevented).
+- R-05: (rc.1) Slow-read clients could occupy serving connections up to the request timeout. rc.2: stalled connections are closed after `idle_timeout_secs` without progress and reclaimed under pressure (review R-04); a distributed attacker with many source addresses can still consume capacity up to `max_connections` while making minimal progress (documented in `docs/OPERATIONS.md`).
+- R-06: Package-signing trust withdrawal stops future membership and publication; it cannot recall packages already downloaded or copied (documented, `docs/OPERATIONS.md` §9a).
+- R-07: The CI workflow has never executed on a CI host (O-07).
 
 ## Environment (observed 2026-12-14)
 

@@ -1,0 +1,12 @@
+# cargo progress lines (Compiling/Downloading/...) removed; everything else verbatim
+# attempt 1 at commit 1ec62c5 (failed in SBOM generation: relative output path; fixed in 39e09b9). Reproducibility of both architectures had already been established in this attempt.
+== build x86_64 from fresh clone 1
+== build x86_64 from fresh clone 2
+== build aarch64 from fresh clone 1
+== build aarch64 from fresh clone 2
+Traceback (most recent call last):
+  File "/tmp/santa-rc.qWqUgG/clone-1/scripts/sbom.py", line 39, in <module>
+    sha = hashlib.sha256(open(artifact, "rb").read()).hexdigest()
+                         ^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'dist/santa-0.1.0-rc.2-x86_64-linux-musl'
+rc exit 1

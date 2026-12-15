@@ -1,0 +1,16 @@
+# cargo progress lines (Compiling/Downloading/...) removed; everything else verbatim
+== build x86_64 from fresh clone 1
+== build x86_64 from fresh clone 2
+== build aarch64 from fresh clone 1
+== build aarch64 from fresh clone 2
+gpg: checking the trustdb
+gpg: marginals needed: 3  completes needed: 1  trust model: pgp
+gpg: depth: 0  valid:   1  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 1u
+gpg: next trustdb check due at 2027-01-14
+RC test key fingerprint: 06B02510499F0311D91EBC460672FDB5BFDC34BC
+ok: SHA256SUMS signature (sqv) and all digests
+ok: provenance binds commit 39e09b90a4aa tree ae7482620e85 to 2 artifacts
+ok: santa-0.1.0-rc.2-x86_64-linux-musl --version embeds the source identity
+ok: every artifact embeds commit and tree
+VERIFY OK
+rc exit 0

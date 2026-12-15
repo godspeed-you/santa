@@ -1,0 +1,11 @@
+== santa-0.1.0-rc.2-aarch64-linux-musl sha256 5c53d28ba9ca260db93424cfd40833cb49c5d9c35b43713cb15998bff0befbc6
+ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, stripped
+PT_INTERP: 0
+DT_NEEDED: 0
+== santa-0.1.0-rc.2-x86_64-linux-musl sha256 52e03795d7658198c5ba9adcadb151937d7c73e1be956d635191573b124c43e1
+ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, stripped
+PT_INTERP: 0
+DT_NEEDED: 0
+== x86_64 binary in an empty FROM scratch image (no libc, no files), network none
+santa 0.1.0-rc.2 (source commit 39e09b90a4aa525d4a4dccc28e8d51406c33dbbda71a6710843eb6af455f9c2f, tree ae7482620e8548cf0e424a66c0c7d79b3cf3f55ae5453e9f35e3110b99476256)
+key generate inside the scratch image: OK (fingerprint prefix 490B9D03, Ed25519 v4 by construction)

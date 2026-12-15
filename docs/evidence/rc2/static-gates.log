@@ -1,0 +1,28 @@
+# static gates at 1ec62c52f29b63a41d1e256e7c6a3a7aee0f6a33eb9a102502b0a56c9c626385 2026-12-15T07:31:33Z
+== cargo fmt --check
+PASS
+== clippy -D warnings (all targets, fault-injection)
+exit 0
+== rustdoc -D warnings
+exit 0
+== cargo deny check
+      ├── thiserror-impl v2.0.21
+      │   └── thiserror v2.0.21
+      └── tokio-macros v2.7.2
+          └── tokio v1.54.2
+              └── tokio-rustls v0.26.6
+advisories ok, bans ok, licenses ok, sources ok
+== cargo audit
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1650 security advisories (from the local advisory-db checkout)
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (273 crate dependencies)
+exit 0
+== gitleaks (full history, digest-pinned)
+ghcr.io/gitleaks/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854 detect (all commits, redacted)
+7:32AM INF 27 commits scanned.
+7:32AM INF scanned ~1672107 bytes (1.67 MB) in 1.78s
+7:32AM INF no leaks found
+exit 0
+== private-context scan over all reachable blobs and commit messages (owner-local identifiers, host paths, unrelated project names; pattern list kept outside the repository)
+  7 patterns, total hits: 0

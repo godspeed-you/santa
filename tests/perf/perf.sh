@@ -47,16 +47,34 @@ BIGSHA=$(sha256sum $W/big.bin | cut -d' ' -f1)
 t=$(date +%s.%N); S artifact import --format generic --name big --pkg-version 1 --variant any --filename big.bin $W/big.bin >/dev/null
 el=$(echo "$(date +%s.%N) - $t" | bc)
 j import_512MiB "\"seconds\":$el,\"MiB_s\":$(echo "512 / $el" | bc -l | cut -c1-6),\"manage_peak_rss_kb\":$(hwm $MP)"
-du0=$(du -sk $R/private/objects | cut -f1)
+# Apparent size after sync: block accounting on copy-on-write filesystems
+# (ZFS) lags behind writes and made an earlier before/after pair misleading.
+objsize() { sync; du -sk --apparent-size $R/private/objects | cut -f1; }
+du0=$(objsize)
 for i in 1 2 3; do S artifact import --format generic --name big --pkg-version 1 --variant any --filename big.bin $W/big.bin >/dev/null; done
-j repeated_identical_imports "\"repeats\":3,\"objects_kb_before\":$du0,\"objects_kb_after\":$(du -sk $R/private/objects | cut -f1)"
+j repeated_identical_imports "\"repeats\":3,\"objects_kb_apparent_before\":$du0,\"objects_kb_apparent_after\":$(objsize)"
 S draft add tools stable sha256:$BIGSHA >/dev/null
 t=$(date +%s.%N); SN=$(S --json snapshot create tools stable | sed -n 's/.*"id": "\(snap-[0-9a-f]*\)".*/\1/p' | head -1); S publish tools stable --snapshot $SN >/dev/null
 j publish_with_512MiB "\"seconds\":$(echo "$(date +%s.%N) - $t" | bc),\"manage_peak_rss_kb\":$(hwm $MP)"
 BIGPATH=/generic/tools/stable/files/sha256/$BIGSHA/big.bin
-j download_64x512MiB "$($lg download $PORT $BIGPATH 64 $BIGSHA | tr -d '{}'),\"serve_peak_rss_kb\":$(hwm $SP),\"serve_rss_after_kb\":$(rss $SP)"
 SMALL=$(cd $R/published && ls generic/tools/stable/files/sha256/*/bulk-1.bin | head -1)
-j download_128x_small "$($lg download $PORT /$SMALL 128 $(sha256sum $R/published/$SMALL | cut -d' ' -f1) | tr -d '{}'),\"serve_peak_rss_kb\":$(hwm $SP)"
+SMALLSHA=$(sha256sum $R/published/$SMALL | cut -d' ' -f1)
+# 1. Default limits. The load generator opens every stream from 127.0.0.1, so
+#    the per-address cap (max_connections_per_ip, default 32) admits 32 and
+#    refuses the rest with 503: recorded as the default-configuration result.
+o=$($lg download $PORT $BIGPATH 64 $BIGSHA allow-refusals) || { echo "perf: download (default limits) failed: $o" >&2; exit 1; }
+j download_64x512MiB_default_limits "$(echo "$o" | tr -d '{}'),\"max_connections_per_ip\":32"
+# 2. Comparable with rc.1 (64/128 distinct clients simulated from one
+#    address): restart serve with the per-address cap disabled. Every stream
+#    must complete with the correct digest.
+kill $SP; wait $SP 2>/dev/null || true
+printf '[limits]\nmax_connections_per_ip = 0\n' >> $W/serve.toml
+"$bin" serve --config $W/serve.toml 2>/dev/null & SP=$!
+until curl -fsS -o /dev/null http://127.0.0.1:$PORT/healthz 2>/dev/null; do sleep 0.1; done
+o=$($lg download $PORT $BIGPATH 64 $BIGSHA) || { echo "perf: download_64x512MiB failed: $o" >&2; exit 1; }
+j download_64x512MiB "$(echo "$o" | tr -d '{}'),\"max_connections_per_ip\":0,\"serve_peak_rss_kb\":$(hwm $SP),\"serve_rss_after_kb\":$(rss $SP)"
+o=$($lg download $PORT /$SMALL 128 $SMALLSHA) || { echo "perf: download_128x_small failed: $o" >&2; exit 1; }
+j download_128x_small "$(echo "$o" | tr -d '{}'),\"max_connections_per_ip\":0,\"serve_peak_rss_kb\":$(hwm $SP)"
 j storage "\"private_objects_kb\":$(du -sk $R/private/objects | cut -f1),\"catalog_kb\":$(du -sk $R/private/catalog.sqlite3* | awk '{s+=$1} END{print s}'),\"published_kb\":$(du -sk $R/published | cut -f1),\"payload_kb\":$(( (512*1024) + 10000*4 ))"
 t=$(date +%s.%N); PL=$(S --json gc plan | sed -n 's/.*"id": "\(gc-[0-9a-f]*\)".*/\1/p' | head -1)
 j gc_plan "\"seconds\":$(echo "$(date +%s.%N) - $t" | bc),\"items\":$(S --json gc plan | grep -c '"kind"' || true)"

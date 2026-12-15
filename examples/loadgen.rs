@@ -26,6 +26,9 @@ fn http_unix(sock: &str, req: &[u8]) -> (u16, Vec<u8>) {
 }
 
 fn pct(v: &mut [f64], p: f64) -> f64 {
+    if v.is_empty() {
+        return 0.0;
+    }
     v.sort_by(|a, b| a.partial_cmp(b).unwrap());
     v[((v.len() as f64 - 1.0) * p).round() as usize]
 }
@@ -131,61 +134,106 @@ fn main() {
             );
         }
         "download" => {
+            // Every stream must either complete with the expected digest or be
+            // refused with HTTP 503 (admission control); anything else is an
+            // error. Prints counts; exits non-zero unless all streams succeed
+            // or `allow-refusals` is given and the only failures are 503s.
             let port: u16 = a[1].parse().unwrap();
             let path = a[2].clone();
             let streams: usize = a[3].parse().unwrap();
             let want = a[4].clone();
+            let allow_refusals = a.get(5).map(|s| s == "allow-refusals").unwrap_or(false);
             let t0 = Instant::now();
+            enum Outcome {
+                Done(String, u64, f64),
+                Refused,
+                Error(String),
+            }
             let hs: Vec<_> = (0..streams)
                 .map(|_| {
                     let path = path.clone();
-                    std::thread::spawn(move || {
+                    std::thread::spawn(move || -> Outcome {
                         use sha2::Digest;
                         let t = Instant::now();
-                        let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
-                        s.write_all(
-                            format!("GET {path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+                        let run = || -> std::io::Result<Outcome> {
+                            let mut s = std::net::TcpStream::connect(("127.0.0.1", port))?;
+                            s.write_all(
+                                format!(
+                                    "GET {path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
+                                )
                                 .as_bytes(),
-                        )
-                        .unwrap();
-                        let mut r = std::io::BufReader::with_capacity(1 << 16, s);
-                        let mut head = Vec::new();
-                        while !head.ends_with(b"\r\n\r\n") {
-                            let mut b = [0u8; 1];
-                            r.read_exact(&mut b).unwrap();
-                            head.push(b[0]);
-                        }
-                        let mut h = sha2::Sha256::new();
-                        let mut buf = vec![0u8; 1 << 16];
-                        let mut n = 0u64;
-                        loop {
-                            let k = r.read(&mut buf).unwrap();
-                            if k == 0 {
-                                break;
+                            )?;
+                            let mut r = std::io::BufReader::with_capacity(1 << 16, s);
+                            let mut head = Vec::new();
+                            while !head.ends_with(b"\r\n\r\n") {
+                                let mut b = [0u8; 1];
+                                r.read_exact(&mut b)?;
+                                head.push(b[0]);
                             }
-                            h.update(&buf[..k]);
-                            n += k as u64;
-                        }
-                        (
-                            santa::util::hex(&h.finalize()),
-                            n,
-                            t.elapsed().as_secs_f64(),
-                        )
+                            if head.starts_with(b"HTTP/1.1 503") {
+                                return Ok(Outcome::Refused);
+                            }
+                            if !head.starts_with(b"HTTP/1.1 200") {
+                                return Ok(Outcome::Error(
+                                    String::from_utf8_lossy(&head[..head.len().min(40)]).into(),
+                                ));
+                            }
+                            let mut h = sha2::Sha256::new();
+                            let mut buf = vec![0u8; 1 << 16];
+                            let mut n = 0u64;
+                            loop {
+                                let k = r.read(&mut buf)?;
+                                if k == 0 {
+                                    break;
+                                }
+                                h.update(&buf[..k]);
+                                n += k as u64;
+                            }
+                            Ok(Outcome::Done(
+                                santa::util::hex(&h.finalize()),
+                                n,
+                                t.elapsed().as_secs_f64(),
+                            ))
+                        };
+                        run().unwrap_or_else(|e| Outcome::Error(e.to_string()))
                     })
                 })
                 .collect();
-            let res: Vec<_> = hs.into_iter().map(|h| h.join().unwrap()).collect();
+            let res: Vec<Outcome> = hs.into_iter().map(|h| h.join().unwrap()).collect();
             let total = t0.elapsed().as_secs_f64();
-            let ok = res.iter().all(|r| r.0 == want);
-            let bytes: u64 = res.iter().map(|r| r.1).sum();
-            let mut lat: Vec<f64> = res.iter().map(|r| r.2).collect();
+            let done: Vec<(&String, u64, f64)> = res
+                .iter()
+                .filter_map(|o| match o {
+                    Outcome::Done(d, n, t) => Some((d, *n, *t)),
+                    _ => None,
+                })
+                .collect();
+            let refused = res.iter().filter(|o| matches!(o, Outcome::Refused)).count();
+            let errors: Vec<&String> = res
+                .iter()
+                .filter_map(|o| match o {
+                    Outcome::Error(e) => Some(e),
+                    _ => None,
+                })
+                .collect();
+            let ok = !done.is_empty() && done.iter().all(|r| *r.0 == want);
+            let bytes: u64 = done.iter().map(|r| r.1).sum();
+            let mut lat: Vec<f64> = done.iter().map(|r| r.2).collect();
             println!(
-                "{{\"streams\":{streams},\"all_hashes_correct\":{ok},\"bytes\":{bytes},\"seconds\":{total:.2},\"aggregate_MiB_s\":{:.1},\"p50_s\":{:.2},\"p95_s\":{:.2}}}",
+                "{{\"streams\":{streams},\"completed\":{},\"refused_503\":{refused},\"errors\":{},\"all_hashes_correct\":{ok},\"bytes\":{bytes},\"seconds\":{total:.2},\"aggregate_MiB_s\":{:.1},\"p50_s\":{:.2},\"p95_s\":{:.2}}}",
+                done.len(),
+                errors.len(),
                 bytes as f64 / total / 1048576.0,
                 pct(&mut lat.clone(), 0.5),
                 pct(&mut lat, 0.95)
             );
-            assert!(ok);
+            if let Some(e) = errors.first() {
+                eprintln!("loadgen: first stream error: {e}");
+            }
+            let success = ok && errors.is_empty() && (refused == 0 || allow_refusals);
+            if !success {
+                std::process::exit(1);
+            }
         }
         _ => panic!("unknown command"),
     }

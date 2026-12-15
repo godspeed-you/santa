@@ -1,0 +1,6 @@
+PASS: unmodified release verifies against 39e09b90a4aa525d4a4dccc28e8d51406c33dbbda71a6710843eb6af455f9c2f
+PASS: verification against a different commit (1ec62c52f29b63a41d1e256e7c6a3a7aee0f6a33eb9a102502b0a56c9c626385) fails
+PASS: a modified artifact fails verification
+PASS: provenance re-pointed to another commit (checksums recomputed, not re-signed) fails
+PASS: tampered provenance fails
+exit 0

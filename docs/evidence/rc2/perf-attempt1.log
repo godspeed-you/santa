@@ -1,0 +1,22 @@
+# First rc.2 perf run (tests/perf/perf.sh before the harness fix), rc.2 x86_64 binary.
+# The log file was overwritten by the rerun; the metric lines below are copied
+# verbatim from that run's console output. The download steps failed: the
+# load generator opened all streams from 127.0.0.1, connections beyond the
+# per-address cap (32) were refused, loadgen panicked ("Connection reset by
+# peer", 32 + 1 threads) and printed no result, yet perf.sh exited 0.
+{"metric":"env","cpu":"Intel(R) Core(TM) i7-6600U CPU @ 2.60GHz","cpus":4,"mem_kb":20328744,"fs":"zfs","kernel":"7.0.0-44-generic","binary":"santa-0.1.0-rc.2-x86_64-linux-musl","binary_bytes":7798544,"profile":"release opt-level=s lto codegen-units=1 strip"}
+{"metric":"idle_rss_30s_median_kb","manage":5192,"serve":3044}
+{"metric":"idle_rss_serve_30s_median_kb","serve":3044}
+{"metric":"import_10k","imports":10000,"seconds":41.09,"per_second":243.4,"p50_ms":3.63,"p95_ms":7.35}
+{"metric":"list_10k","pages":10,"items":10000,"seconds":0.37}
+{"metric":"draft_10k","draft_members":10000,"put_seconds":0.48,"body_bytes":1000035}
+{"metric":"publish_10k","seconds":12.541535114,"manifest_bytes":2656920}
+{"metric":"after_10k_rss_kb","manage":7908,"manage_peak":31140}
+{"metric":"import_512MiB","seconds":7.250826967,"MiB_s":70.612,"manage_peak_rss_kb":31140}
+{"metric":"repeated_identical_imports","repeats":3,"objects_kb_before":282011,"objects_kb_after":583243}
+{"metric":"publish_with_512MiB","seconds":22.036174350,"manage_peak_rss_kb":33388}
+{"metric":"download_64x512MiB",,"serve_peak_rss_kb":11684,"serve_rss_after_kb":3356}
+{"metric":"download_128x_small",,"serve_peak_rss_kb":11684}
+{"metric":"storage","private_objects_kb":583243,"catalog_kb":8435,"published_kb":764436,"payload_kb":564288}
+{"metric":"gc_plan","seconds":4.449595129,"items":0}
+{"metric":"final_rss_kb","manage":7948,"manage_peak":33388,"serve":3364,"serve_peak":11684}

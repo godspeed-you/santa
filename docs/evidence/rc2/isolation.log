@@ -1,0 +1,27 @@
+# binary under test: santa-0.1.0-rc.2-x86_64-linux-musl sha256 52e03795d7658198c5ba9adcadb151937d7c73e1be956d635191573b124c43e1
+PASS: pid 73 (santa) runs as uid 999 (santa-manage), CapEff=0, NoNewPrivs=1
+PASS: pid 74 (santa) runs as uid 998 (santa-serve), CapEff=0, NoNewPrivs=1
+PASS: manage and serve run under different users
+PASS: serve identity cannot list the private root
+PASS: serve identity cannot read the catalog
+PASS: serve identity cannot read CAS objects
+PASS: serve identity cannot list signing keys
+PASS: serve identity cannot read a signing key
+PASS: serve identity cannot reach the management socket directory
+PASS: serve identity cannot connect to the management socket
+PASS: serve identity cannot create files in the published root
+PASS: serve identity cannot write published metadata
+PASS: serve identity cannot replace the channel pointer
+PASS: serve identity cannot delete published files
+PASS: serve identity cannot read the management process environment
+PASS: serve identity can read published files
+PASS: no keys or catalog under the published root
+PASS: no private key material in published files
+PASS: management identity owns no TCP sockets (local Unix socket only)
+PASS: serve identity has only its public listener (:8080), no outbound connections
+PASS: serve still answers HTTP 200 after management shutdown
+systemd 252 (252.39-1~deb12u2)
+PASS: systemd-analyze verify santa-manage.service
+PASS: systemd-analyze verify santa-serve.service
+santa-manage: → Overall exposure level for santa-manage.service: 1.3 OK :-)
+santa-serve: → Overall exposure level for santa-serve.service: 1.4 OK :-)

@@ -1,0 +1,19 @@
+# binary under test: santa-0.1.0-rc.2-aarch64-linux-musl sha256 5c53d28ba9ca260db93424cfd40833cb49c5d9c35b43713cb15998bff0befbc6
+# execution method: qemu-aarch64 user-mode emulation (explicit invocation)
+qemu: qemu-aarch64 version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)
+ELF e_machine: b700 (b700 = aarch64)
+santa 0.1.0-rc.2 (source commit 39e09b90a4aa525d4a4dccc28e8d51406c33dbbda71a6710843eb6af455f9c2f, tree ae7482620e8548cf0e424a66c0c7d79b3cf3f55ae5453e9f35e3110b99476256)
+published pub-753aa4dbd0ba5890fa1ea7590582543d revision 1 (apt/deb/stable/), valid until 2026-12-22T08:16:48Z
+published pub-e31fe91b84b90dec75dd5d46822c2c90 revision 1 (rpm/el/stable/), valid until -
+PASS: aarch64 manage rejected untrusted RPM signature
+gpgv: Signature made Tue Dec 15 08:16:48 2026 UTC
+gpgv:                using EDDSA key 9926332B1DEB91F23A57AEF622EB906122420AA8
+gpgv: Good signature from "Santa repository signing key"
+PASS: InRelease served by aarch64 santa verifies with gpgv
+gpgv: Signature made Tue Dec 15 08:16:49 2026 UTC
+gpgv:                using EDDSA key 9926332B1DEB91F23A57AEF622EB906122420AA8
+gpgv: Good signature from "Santa repository signing key"
+PASS: repomd.xml signature verifies with gpgv
+PASS: arm64 index present
+PASS: traversal refused (404)
+aarch64 functional smoke: OK

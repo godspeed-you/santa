@@ -84,6 +84,7 @@ tests/diskfull.sh                                       # disk exhaustion on a s
 tests/clients/static-export.sh                          # export on nginx + receiving-side activation
 tests/aarch64-smoke.sh                                  # aarch64 binary under qemu user emulation
 tests/perf/perf.sh                                      # RSS / scale / streaming measurements
+tests/perf/serve-ab.sh <bin-A> <bin-B>                  # A/B serving throughput of two binaries
 scripts/release-candidate.sh                            # double build, provenance, SBOMs, test signature, verification
 tests/offline-smoke.sh dist                             # offline install and smoke test
 cargo +nightly fuzz run deb_parse                       # fuzzing (see fuzz/)
