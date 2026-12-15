@@ -7,11 +7,17 @@
 #    aarch64 (scripts/build-release.sh); the artifacts must be byte-identical.
 # 2. provenance.json binds the source identity (commit, tree, git-archive and
 #    Cargo.lock digests) to the artifact digests and the reproducibility result.
-# 3. SPDX SBOMs per artifact, SHA256SUMS over all release files, and a
-#    detached signature made with an EPHEMERAL RC TEST KEY (not a production
-#    identity; the private key is discarded).
+# 3. SPDX SBOMs per artifact, SHA256SUMS over all release files and, in the
+#    default mode SANTA_RELEASE_SIGNING=test, a detached signature made with
+#    an EPHEMERAL RC TEST KEY (not a production identity; the private key is
+#    discarded). With SANTA_RELEASE_SIGNING=external no signature is made:
+#    the release key holder signs SHA256SUMS afterwards on their own system
+#    (scripts/sign-release.sh, docs/RELEASE-SIGNING.md).
 # 4. scripts/verify-provenance.sh verifies the result.
 set -eu
+signing=${SANTA_RELEASE_SIGNING:-test}
+case $signing in test|external) ;; *) echo "SANTA_RELEASE_SIGNING must be test or external" >&2; exit 2 ;; esac
+export SANTA_RELEASE_SIGNING=$signing
 repo=$(cd "$(dirname "$0")/.." && pwd)
 SANTA_IMAGES_LOCK=$repo/tests/images.lock; . "$repo/tests/lib/images.sh"
 out=${1:-$repo/dist}
@@ -60,7 +66,9 @@ prov = {
     "builds": {a: i["build"] for a, i in infos.items()},
     "artifacts": arts,
     "reproducibility": {"method": "two independent fresh git clones, git archive extraction, fresh target volumes", "results": repro},
-    "signing": {"identity": "ephemeral release-candidate TEST key (not a production identity)"},
+    "signing": ({"mode": "test", "identity": "ephemeral release-candidate TEST key (not a production identity)"}
+                if os.environ["SANTA_RELEASE_SIGNING"] == "test" else
+                {"mode": "external", "identity": "owner-held production OpenPGP release key; detached signature SHA256SUMS.asc over SHA256SUMS, made after the build by the key holder (docs/RELEASE-SIGNING.md)"}),
 }
 json.dump(prov, open(f"{out}/provenance.json", "w"), indent=1, sort_keys=True)
 PY
@@ -69,6 +77,11 @@ for arch in x86_64 aarch64; do
   ( cd "$work/clone-1" && SBOM_CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ) python3 -I scripts/sbom.py "$arch-unknown-linux-musl" "$out/santa-$version-$arch-linux-musl" "$commit" ) > "$out/santa-$version-$arch-linux-musl.spdx.json"
 done
 ( cd "$out" && sha256sum santa-* provenance.json build-info-*.json > SHA256SUMS )
+if [ "$signing" = external ]; then
+  "$repo/scripts/verify-provenance.sh" "$out" "$repo" "$commit" -
+  echo "UNSIGNED: SHA256SUMS is to be signed by the release key holder (scripts/sign-release.sh)"
+  exit 0
+fi
 # Test signing in a throwaway container (gnupg is build/test tooling only).
 docker run --rm -v "$out:/d" "$(image_ref debian:13)" sh -euc '
   apt-get -qq update >/dev/null && apt-get -qq install -y gnupg >/dev/null 2>&1

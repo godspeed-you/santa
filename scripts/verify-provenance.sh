@@ -2,7 +2,10 @@
 # Independently verifies a release(-candidate) directory against a source
 # repository and an expected commit. Exits non-zero on any mismatch.
 #
-#   scripts/verify-provenance.sh <dist-dir> <git-repo> <expected-commit> <signing-key.asc>
+#   scripts/verify-provenance.sh <dist-dir> <git-repo> <expected-commit> <signing-key.asc | ->
+#
+# With "-" instead of a key the signature check is skipped (unsigned build
+# awaiting the release key holder); every other check runs.
 #
 # Checks: OpenPGP signature over SHA256SUMS (Sequoia sqv, offline container),
 # every listed digest, provenance commit == expected commit, provenance tree
@@ -10,16 +13,22 @@
 # archive digest, artifact digests and sizes == files, per-arch build-info
 # consistency, and the source identity embedded in the x86_64 binary.
 set -eu
-dist=$(cd "$1" && pwd); repo=$(cd "$2" && pwd); want=$3; key=$(cd "$(dirname "$4")" && pwd)/$(basename "$4")
+dist=$(cd "$1" && pwd); repo=$(cd "$2" && pwd); want=$3
+if [ "$4" = - ]; then key=-; else key=$(cd "$(dirname "$4")" && pwd)/$(basename "$4"); fi
 fail() { echo "VERIFY FAIL: $*" >&2; exit 1; }
 here=$(cd "$(dirname "$0")/.." && pwd)
 SANTA_IMAGES_LOCK=$here/tests/images.lock; . "$here/tests/lib/images.sh"
 verifier=$(image_ref debian:13)
-cp "$key" "$dist/.verify-key.asc" 2>/dev/null || true
-docker run --rm --network none -v "$dist:/d:ro" "$verifier" sh -euc 'cd /d; sqv --keyring .verify-key.asc SHA256SUMS.asc SHA256SUMS >/dev/null && sha256sum --quiet -c SHA256SUMS' \
-  || { rm -f "$dist/.verify-key.asc"; fail "signature or checksum verification failed"; }
-rm -f "$dist/.verify-key.asc"
-echo "ok: SHA256SUMS signature (sqv) and all digests"
+if [ "$key" = - ]; then
+  ( cd "$dist" && sha256sum --quiet -c SHA256SUMS ) || fail "checksum verification failed"
+  echo "ok: all digests (signature NOT checked: unsigned build)"
+else
+  cp "$key" "$dist/.verify-key.asc" 2>/dev/null || true
+  docker run --rm --network none -v "$dist:/d:ro" "$verifier" sh -euc 'cd /d; sqv --keyring .verify-key.asc SHA256SUMS.asc SHA256SUMS >/dev/null && sha256sum --quiet -c SHA256SUMS' \
+    || { rm -f "$dist/.verify-key.asc"; fail "signature or checksum verification failed"; }
+  rm -f "$dist/.verify-key.asc"
+  echo "ok: SHA256SUMS signature (sqv) and all digests"
+fi
 want=$(git -C "$repo" rev-parse --verify "$want^{commit}") || fail "unknown commit"
 tree=$(git -C "$repo" rev-parse "$want^{tree}")
 lock=$(git -C "$repo" show "$want:Cargo.lock" | sha256sum | cut -c1-64)

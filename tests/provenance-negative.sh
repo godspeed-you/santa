@@ -1,11 +1,13 @@
 #!/bin/sh
 # Negative tests for scripts/verify-provenance.sh on a release(-candidate)
 # directory: each manipulation must make verification fail.
-#   tests/provenance-negative.sh <dist-dir> <git-repo> <commit>
+#   tests/provenance-negative.sh <dist-dir> <git-repo> <commit> [signing-key.asc | -]
+# The key defaults to the RC test key in <dist-dir>; "-" checks an unsigned
+# build (all checks except the signature).
 set -eu
 dist=$1 repo=$2 commit=$3
 here=$(cd "$(dirname "$0")/.." && pwd)
-key=$dist/RC-TEST-SIGNING-KEY.asc
+key=${4:-$dist/RC-TEST-SIGNING-KEY.asc}
 v() { "$here/scripts/verify-provenance.sh" "$1" "$repo" "$2" "$key" >/dev/null 2>&1; }
 w=$(mktemp -d /tmp/santa-provneg.XXXXXX); trap 'rm -rf "$w"' EXIT
 v "$dist" "$commit" && echo "PASS: unmodified release verifies against $commit" || { echo "FAIL: baseline does not verify"; exit 1; }

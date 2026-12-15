@@ -1,6 +1,37 @@
 # Changelog
 
-## 0.1.0-rc.1 — unreleased (release candidate)
+## 0.1.0 — unreleased (release in preparation)
+
+First release. Functionally identical to `0.1.0-rc.3`, which passed the
+final independent review (`docs/INDEPENDENT-REVIEW-V010-RC3.md`); the
+release differs only by the version number, documentation and release
+tooling (`docs/RELEASE-READINESS-V010.md` §1). Highlights since rc.1:
+
+* Package-signing trust lifecycle: per-signing-key authorization at every
+  boundary (draft, snapshot, promotion, publication, refresh, rollback,
+  export), certificate merging, persisted revocations, re-verification of
+  older records (rc.2, rc.3).
+* Retention and activation: supersession-based retention on management and
+  receiving hosts, activation freshness checks (rc.2).
+* Availability: progress-aware connection management, non-blocking bounded
+  admission, per-address limits with IPv6 /64 aggregation, management
+  authorization before body reads (rc.2, rc.3).
+* Cryptography: Santa signs with OpenPGP v4 Ed25519 only; RSA ≥ 2048 bits
+  remains accepted for verifying external package signatures (rc.2).
+* Supply chain: reproducible static builds from `git archive` of an exact
+  commit, embedded source identity, machine-readable provenance, SPDX SBOMs,
+  digest-pinned test images (rc.2, rc.3).
+* Catalog schema v2 (`key_revocations`); pre-release catalogs migrate
+  automatically with a backup; older binaries refuse v2.
+* Documentation: recovery procedure that reconciles current trust material
+  (N3-01), overload and NAT/proxy guidance, compatibility matrix, release
+  signing and verification.
+
+## 0.1.0-rc.3, 0.1.0-rc.2 — release candidates (not published)
+
+See `docs/REMEDIATION-V010-RC2.md` and `docs/REMEDIATION-V010-RC3.md`.
+
+## 0.1.0-rc.1 — release candidate (not published)
 
 First release candidate implementing SANTA-SPEC-01:
 
