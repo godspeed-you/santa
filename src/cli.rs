@@ -160,8 +160,15 @@ pub enum Cmd {
         /// Independently obtained repository public key.
         #[arg(long)]
         key: PathBuf,
+        /// Minimum retention of superseded generations, counted from supersession.
         #[arg(long, default_value_t = 14)]
         retain_days: u32,
+        /// Client grace added to the superseded metadata validity.
+        #[arg(long, default_value_t = 24)]
+        client_grace_hours: u32,
+        /// Deliberately activate a revision that is not newer than the active one.
+        #[arg(long)]
+        allow_older: bool,
     },
     /// (local-only) Integrity check of a stopped management root (catalog + objects).
     Check {
@@ -510,19 +517,24 @@ async fn dispatch(cli: Cli) -> Result<(), CliError> {
             root,
             key,
             retain_days,
+            client_grace_hours,
+            allow_older,
         } => {
             let mut trust = crate::openpgp::TrustSet::new();
             let data = std::fs::read(key)
                 .map_err(|e| CliError::new(exit::INVALID, format!("cannot read key: {e}")))?;
             trust.add_certs(&data).map_err(local_err)?;
-            let v = crate::manager::export::activate_bundle(
-                bundle,
-                root,
-                &trust,
-                *retain_days,
-                64 * 1024 * 1024,
-            )
-            .map_err(local_err)?;
+            let opts = crate::manager::export::ActivateOptions {
+                retention: crate::manager::publish::RetentionPolicy {
+                    min_days: *retain_days,
+                    client_grace_hours: *client_grace_hours,
+                },
+                allow_older: *allow_older,
+                max_manifest: 64 * 1024 * 1024,
+                at_time: None,
+            };
+            let v = crate::manager::export::activate_bundle_with(bundle, root, &trust, &opts)
+                .map_err(local_err)?;
             out(json, &v, |v| {
                 format!(
                     "activated {} (publication {}, signer {})",

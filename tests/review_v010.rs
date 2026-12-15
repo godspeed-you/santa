@@ -309,7 +309,6 @@ fn active_generation(root: &std::path::Path) -> std::path::PathBuf {
 /// `--retain-days` is deleted (and its immutable paths are not carried over)
 /// at the very moment it is superseded.
 #[test]
-#[ignore = "R-01: activation measures retention from activation time, not supersession"]
 fn activation_retains_superseded_generation_after_switch() {
     let e = env();
     let m = e.open();
@@ -355,7 +354,6 @@ fn activation_retains_superseded_generation_after_switch() {
 /// than the generation currently active on the receiving host (rollback of a
 /// disconnected mirror by whoever controls the transfer medium).
 #[test]
-#[ignore = "R-08: no monotonicity check on receiving-side activation"]
 fn activation_rejects_older_publication_than_active() {
     let e = env();
     let m = e.open();
@@ -391,7 +389,6 @@ fn activation_rejects_older_publication_than_active() {
 /// the freshly staged 0444 file for writing. Root bypasses the check, so the
 /// defect only affects the documented unprivileged operation.
 #[test]
-#[ignore = "R-09: rapid successive activation fails with EACCES (non-root)"]
 fn successive_activations_succeed() {
     let e = env();
     let m = e.open();

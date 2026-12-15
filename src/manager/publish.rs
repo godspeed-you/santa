@@ -37,6 +37,8 @@ use crate::openpgp::{SigningKey, TrustSet};
 use crate::util::{Sha256Digest, now_unix, rfc3339};
 
 pub const INVENTORY: &str = ".santa-inventory.json";
+/// Receiving-side supersession record of a generation (not served).
+pub const SUPERSEDED: &str = ".santa-superseded.json";
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -290,20 +292,66 @@ pub(crate) fn monotonic_mtime(new: &Path, old: &Path) -> Result<()> {
     };
     let nm = fs::metadata(new).map_err(|e| Error::io("stat", e))?;
     if nm.mtime() <= om.mtime() {
-        let t = std::time::UNIX_EPOCH
-            + std::time::Duration::from_secs(u64::try_from(om.mtime() + 1).unwrap_or(0));
-        let f = fs::OpenOptions::new()
-            .write(true)
-            .open(new)
-            .map_err(|e| Error::io("open", e))?;
-        f.set_modified(t).map_err(|e| Error::io("set mtime", e))?;
+        // utimensat needs ownership, not write permission: published files
+        // are read-only (0444) for their owner too.
+        let t = rustix::fs::Timespec {
+            tv_sec: om.mtime() + 1,
+            tv_nsec: 0,
+        };
+        let ts = rustix::fs::Timestamps {
+            last_access: t,
+            last_modification: t,
+        };
+        rustix::fs::utimensat(
+            rustix::fs::CWD,
+            new,
+            &ts,
+            rustix::fs::AtFlags::SYMLINK_NOFOLLOW,
+        )
+        .map_err(|e| Error::io("set mtime", e.into()))?;
     }
     Ok(())
 }
 
-fn read_inventory(dir: &Path) -> Option<Inventory> {
+pub(crate) fn read_inventory(dir: &Path) -> Option<Inventory> {
     let b = fs::read(dir.join(INVENTORY)).ok()?;
     Inventory::from_bytes(&b).ok()
+}
+
+/// The single retention rule (S-062), shared by the management catalog and
+/// receiving-side activation: a superseded generation and every path it
+/// references are retained until `superseded_at + max(min_days, metadata
+/// validity + client grace)`. The clock starts at supersession, never at
+/// creation or publication.
+#[derive(Debug, Clone, Copy)]
+pub struct RetentionPolicy {
+    pub min_days: u32,
+    pub client_grace_hours: u32,
+}
+
+impl RetentionPolicy {
+    pub fn from_config(cfg: &crate::config::ManageConfig) -> Self {
+        RetentionPolicy {
+            min_days: cfg.retention.min_days,
+            client_grace_hours: cfg.retention.client_grace_hours,
+        }
+    }
+    /// `validity_secs`: metadata validity of the superseded generation
+    /// (APT `Valid-Until`/generic `expires_at` minus issue time), if any.
+    pub fn retain_until(&self, superseded_at: i64, validity_secs: Option<i64>) -> i64 {
+        let min = i64::from(self.min_days) * 86_400;
+        let validity = validity_secs
+            .map(|v| v.max(0) + i64::from(self.client_grace_hours) * 3600)
+            .unwrap_or(0);
+        superseded_at.saturating_add(min.max(validity))
+    }
+}
+
+/// Metadata validity of a generation derived from its inventory.
+pub fn inventory_validity(inv: &Inventory) -> Option<i64> {
+    let issued = crate::util::parse_rfc3339(&inv.issued_at)?;
+    let until = crate::util::parse_rfc3339(inv.valid_until.as_deref()?)?;
+    Some(until - issued)
 }
 
 fn retention_until(
@@ -311,12 +359,10 @@ fn retention_until(
     settings: &Settings,
     superseded_at: i64,
 ) -> i64 {
-    let min = i64::from(cfg.retention.min_days) * 86_400;
-    let validity = settings
-        .valid_days()
-        .map(|d| i64::from(d) * 86_400 + i64::from(cfg.retention.client_grace_hours) * 3600)
-        .unwrap_or(0);
-    superseded_at + min.max(validity)
+    RetentionPolicy::from_config(cfg).retain_until(
+        superseded_at,
+        settings.valid_days().map(|d| i64::from(d) * 86_400),
+    )
 }
 
 impl Manager {
@@ -991,7 +1037,7 @@ pub fn verify_tree(
                 if ft.is_dir() {
                     stack.push((e.path(), r));
                 } else if ft.is_file() {
-                    if r != INVENTORY && !by_path.contains_key(r.as_str()) {
+                    if r != INVENTORY && r != SUPERSEDED && !by_path.contains_key(r.as_str()) {
                         return Err(vfail(
                             "generation contains a file not listed in the inventory",
                         ));
