@@ -8,6 +8,7 @@ pub mod export;
 pub mod gc;
 pub mod publish;
 pub mod repos;
+mod trust;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -292,6 +293,8 @@ impl Manager {
             published,
         });
         m.publish_public_keys()?;
+        m.sync_revocations()?;
+        m.backfill_signer_identities()?;
         m.reconcile()?;
         Ok(m)
     }

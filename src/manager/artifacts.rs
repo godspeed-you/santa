@@ -310,13 +310,53 @@ impl Manager {
                     "identical bytes were already imported with a different format or coordinate",
                 ));
             }
+            // RPM: the bytes were verified again just now. Signer
+            // identities that verify now but are missing from the record
+            // (e.g. a key trusted only later, review N-05) are added; the
+            // record is only ever extended, never reduced.
+            let mut refreshed = serde_json::Value::Null;
+            if format == "rpm"
+                && let Some(new_ids) = metadata.get("signer_keys").and_then(|v| {
+                    serde_json::from_value::<Vec<crate::openpgp::SignerIdentity>>(v.clone()).ok()
+                })
+            {
+                let old: String = db.query_row(
+                    "SELECT metadata FROM artifacts WHERE sha256=?1",
+                    params![digest.hex()],
+                    |r| r.get(0),
+                )?;
+                let mut m: serde_json::Value = serde_json::from_str(&old).unwrap_or_default();
+                let mut ids: Vec<crate::openpgp::SignerIdentity> = m
+                    .get("signer_keys")
+                    .filter(|v| !v.is_null())
+                    .and_then(|v| serde_json::from_value(v.clone()).ok())
+                    .unwrap_or_default();
+                let mut added = Vec::new();
+                for id in new_ids {
+                    if !ids
+                        .iter()
+                        .any(|x| x.primary == id.primary && x.key == id.key)
+                    {
+                        added.push(id.clone());
+                        ids.push(id);
+                    }
+                }
+                if !added.is_empty() {
+                    m["signer_keys"] = serde_json::to_value(&ids).unwrap_or_default();
+                    db.execute(
+                        "UPDATE artifacts SET metadata=?1 WHERE sha256=?2",
+                        params![m.to_string(), digest.hex()],
+                    )?;
+                    refreshed = serde_json::to_value(&added).unwrap_or_default();
+                }
+            }
             self.audit(
                 &db,
                 actor,
                 "artifact.import",
                 &digest.prefixed(),
                 "success",
-                serde_json::json!({"created": false}),
+                serde_json::json!({"created": false, "signer_keys_added": refreshed}),
             )?;
             drop(db);
             drop(_w);
@@ -388,11 +428,35 @@ impl Manager {
             let now = now_unix();
             let signers: Vec<String> = serde_json::from_value(a.metadata["signers"].clone())
                 .unwrap_or_else(|_| a.signer.clone().into_iter().collect());
-            let ok: Vec<&String> = signers
+            let keys: Option<Vec<crate::openpgp::SignerIdentity>> = a
+                .metadata
+                .get("signer_keys")
+                .filter(|v| !v.is_null())
+                .and_then(|v| serde_json::from_value(v.clone()).ok());
+            let per_key: Vec<serde_json::Value> = keys
                 .iter()
-                .filter(|s| current.check_current(s, now).is_ok())
+                .flatten()
+                .map(|id| match current.check_current_key(id, now) {
+                    Ok(()) => serde_json::json!({"primary": id.primary, "key": id.key, "currently_usable": true}),
+                    Err(e) => serde_json::json!({"primary": id.primary, "key": id.key, "currently_usable": false, "reason": e.code}),
+                })
                 .collect();
-            v["current_trust"] = serde_json::json!({"signers": signers, "currently_trusted_signers": ok, "note": "repository-scoped trust is evaluated at draft, snapshot, promotion, publication and export"});
+            // Primary fingerprints with at least one currently usable
+            // signing key (kept for API compatibility; per-key detail in
+            // `signer_keys`).
+            let mut ok: Vec<String> = Vec::new();
+            for id in keys.iter().flatten() {
+                if current.check_current_key(id, now).is_ok() && !ok.contains(&id.primary) {
+                    ok.push(id.primary.clone());
+                }
+            }
+            v["current_trust"] = serde_json::json!({
+                "signers": signers,
+                "currently_trusted_signers": ok,
+                "signer_keys": per_key,
+                "signer_evidence": if keys.is_some() { "complete" } else { "incomplete" },
+                "note": "repository-scoped trust is evaluated at draft, snapshot, promotion, publication and export"
+            });
         }
         Ok(v)
     }

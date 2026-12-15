@@ -259,34 +259,104 @@ such bound.
 ### 9a. Package-signing (RPM) trust: withdrawal and compromise response
 
 Package-signing keys are upstream authorities, separate from repository
-metadata signing keys. Trust is evaluated twice: cryptographically at import
-(recorded permanently in the artifact's verification record) and as
-**current authorization** at every admission and publication boundary —
-draft replacement, snapshot creation, promotion, publication, refresh,
-rollback and export. An RPM is admissible only if one of the signers that
-verified at import is in the repository's `trusted_keys` *and* is a
-currently loaded, unrevoked, unexpired certificate in `trusted_keys_dir`.
-These checks run under the management writer lock, so a trust change cannot
-interleave with a publication.
+metadata signing keys. Trust is evaluated in two distinct steps:
+
+* **Historical verification** at import: the RPM header signatures are
+  verified against the loaded certificates and, for every signature that
+  verifies, the record keeps the **signer identity** — the primary
+  certificate fingerprint *and* the fingerprint of the key that actually
+  made the signature (the primary key or a signing subkey), both derived
+  from the successful verification, never from issuer hints. The
+  verification record is kept permanently as evidence.
+* **Current authorization** at every admission and publication boundary —
+  draft replacement, snapshot creation, promotion, publication, refresh,
+  rollback and export. An RPM is admissible only if, for at least one
+  recorded signer identity, the certificate is in the repository's
+  `trusted_keys` and loaded from `trusted_keys_dir`, its primary key is not
+  revoked and not expired, and the **specific signing key** is still part
+  of the certificate, validly bound, signing-capable, within the algorithm
+  policy (Ed25519 or RSA ≥ 2048 bits), not revoked and not expired. These
+  checks run under the management writer lock, so a trust change cannot
+  interleave with a publication.
+
+**Signature time versus authorization.** Any verified revocation of the
+signing key (or of its primary key) withdraws authorization for *every*
+signature made by that key, regardless of when the signature was created
+and regardless of the revocation reason (Santa does not apply the "soft
+revocation" rule under which signatures made before a *superseded* or
+*retired* revocation remain valid). Expiry is evaluated at the time of the
+operation: packages signed by a key that has since expired are not
+admitted again until the certificate's expiry is extended. A signature that
+was valid when it was made is therefore historical evidence only, not
+permanent permission to publish.
+
+**Certificate updates.** Every `.asc` file in `trusted_keys_dir` is loaded;
+several copies of the same certificate are **merged** (signatures and
+subkeys are only added), so an older copy next to a newer one cannot hide a
+revocation. Every verified revocation that `santa manage` has once loaded is
+recorded in the catalog (`key_revocations`, audit
+`trust.revocation_recorded`) and re-applied at every start (audit
+`trust.revocation_reapplied`, warning in the log). Replacing a certificate
+by an older copy, or restoring an old file from a backup, therefore cannot
+resurrect a revoked key. Revocation is permanent: a compromised key is
+replaced by a new key (new subkey or new certificate), never "un-revoked".
+Certificates are read only at startup; changing them requires a restart,
+which holds the exclusive root lock.
+
+**Key rotation.** Add the new signing subkey (or the new certificate) to
+`trusted_keys_dir` and restart; RPMs signed by the new key are admitted,
+RPMs signed by the old key remain admissible until that key is revoked,
+expires or its certificate is withdrawn. A new certificate (new primary
+fingerprint) must also be added to the repository with
+`santa repo set-trusted-keys`.
+
+**Records without key identity.** RPM records written before v0.1.0-rc.3
+carry only primary fingerprints. At startup their stored header signatures
+are verified again (header only) against the loaded certificates and the
+verified identities are added (audit `artifact.signers_reverified`). If
+that is not possible — certificate missing, key revoked — the record keeps
+no key identity and the package is refused at every boundary with
+`signer_evidence_incomplete`; Santa never infers which key signed. Re-import
+of the identical bytes verifies them again and adds any identity that
+verifies now (records are only extended).
 
 Compromise response for a package-signing key:
 
-1. Withdraw it: `santa repo set-trusted-keys <repo> --trusted-key <REMAINING-FPR>…`
-   for every repository that trusted it (administrator, audited), and/or remove
-   its certificate from `trusted_keys_dir` (or add its revocation certificate
-   to the file there) and restart `santa manage`.
+1. Withdraw it:
+   * a compromised **signing subkey**: add the certificate update that
+     carries the subkey revocation to `trusted_keys_dir` and restart
+     `santa manage` (other subkeys of the certificate stay usable);
+   * a compromised **certificate** (primary key): add its revocation
+     certificate, or remove the certificate file, and restart; and/or
+   * `santa repo set-trusted-keys <repo> --trusted-key <REMAINING-FPR>…`
+     for every repository that trusted it (administrator, audited; takes
+     effect immediately, no restart).
 2. From now on drafts, snapshots, promotions, publications (including
    `--refresh` and rollback) and exports containing affected RPMs are refused
-   with `untrusted_signer` and list the affected digests.
+   with `untrusted_signer` (the message names the key and the reason, e.g.
+   `revoked_key`) and list the affected digests.
 3. `santa status` reports channels whose *current* publication still contains
-   affected RPMs (`package_trust_warnings`, status `degraded`). Remove them
-   from the draft (`santa draft remove …`), snapshot and publish. The old
-   generation stays reachable only for the retention window.
-4. Notify consumers out of band. **Limitations:** clients that already
-   downloaded or installed affected packages are not affected by this; RPM-MD
-   has no expiry, so mirrors and caches can keep serving the old signed
-   metadata; clients must remove the compromised key from their own rpm
-   keyring to stop trusting it.
+   affected RPMs (`package_trust_warnings`, status `degraded`);
+   `santa artifact show` lists per signing key whether it is currently
+   usable. Remove affected packages from the draft, snapshot and publish.
+4. Notify consumers out of band.
+
+**Limitations (revocation cannot reach what has already left Santa):**
+
+* Clients that already downloaded or installed affected packages are not
+  affected. Clients must remove or revoke the compromised key in their own
+  rpm keyring to stop trusting signatures made with it.
+* Published generations are never rewritten. The current publication keeps
+  serving affected packages until a new publication without them is made;
+  superseded generations stay reachable for the retention window (S-062:
+  at least `retention.min_days` and the metadata validity plus client
+  grace), because removing them early would break clients in the middle of
+  an update. Santa does not shorten retention on compromise. To stop
+  serving an affected file sooner, the operator must take the serving tree
+  or the host offline; this is an explicit operational decision outside
+  Santa's retention guarantees.
+* RPM-MD metadata has no expiry; mirrors, caches and static exports can
+  keep serving old signed metadata.
 
 Existing artifacts, snapshots and published generations are never
 rewritten; historical verification records are kept as evidence.

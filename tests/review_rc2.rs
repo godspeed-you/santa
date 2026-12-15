@@ -109,7 +109,6 @@ fn subkey_signed_rpm_import_policy() {
 /// re-evaluates only the primary key, and the import record keeps only the
 /// primary fingerprint, so drafts and publications still admit the package.
 #[test]
-#[ignore = "N-01: subkey revocation is not re-evaluated after import"]
 fn revoked_signing_subkey_blocks_previously_imported_rpm() {
     let e = env();
     install_cert(&e, "cert-before.asc");

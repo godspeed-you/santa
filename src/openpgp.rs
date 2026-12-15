@@ -16,6 +16,20 @@
 //! stronger; the signing component must be EdDSA/Ed25519 or RSA with at
 //! least 2048 bits; a primary key must carry the signing flag; signature
 //! and key expiry and revocation are evaluated.
+//!
+//! Signer identity and current authorization (review N-01): a successful
+//! verification yields a [`SignerIdentity`] — the primary certificate
+//! fingerprint *and* the fingerprint of the key (primary or subkey) whose
+//! signature verified. That historical result is recorded; whether the same
+//! signature may be used *now* is decided separately by
+//! [`TrustSet::check_current_key`], which re-evaluates exactly that key
+//! (binding, signing capability, algorithm policy, revocation, expiry) and
+//! the primary key against the currently loaded certificates. Any verified
+//! revocation of the primary or of the signing key withdraws authorization
+//! for every signature by that key, regardless of the signature's creation
+//! time or the revocation reason. Several copies of one certificate are
+//! merged (signatures are only ever added), so loading an older copy next
+//! to a newer one cannot drop revocations.
 
 use std::io::Cursor;
 
@@ -34,6 +48,31 @@ use crate::util::hex;
 /// Upper-case hex fingerprint as displayed to operators.
 pub fn fpr_string(f: &pgp::types::Fingerprint) -> String {
     hex(f.as_bytes()).to_ascii_uppercase()
+}
+
+/// Identity of a signer established by a *successful* verification.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct SignerIdentity {
+    /// Primary key fingerprint of the trusted certificate.
+    pub primary: String,
+    /// Fingerprint of the key whose signature verified (the primary key or
+    /// one of its subkeys).
+    pub key: String,
+    /// Signature creation time (Unix seconds), when present.
+    #[serde(default)]
+    pub signature_created: Option<i64>,
+}
+
+/// A verified revocation signature of a trusted certificate, kept by the
+/// management catalog so that later loading an older copy of the
+/// certificate cannot resurrect the revoked key.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RevocationRecord {
+    pub primary: String,
+    /// Revoked key: the primary fingerprint or a subkey fingerprint.
+    pub key: String,
+    /// The revocation signature packet (binary, with packet header).
+    pub packet: Vec<u8>,
 }
 
 fn sign_err(e: impl std::fmt::Display) -> Error {
@@ -263,12 +302,112 @@ impl TrustSet {
                 Error::invalid("invalid_key", "certificate self-signatures do not verify")
             })?;
             let fingerprint = fpr_string(&cert.fingerprint());
-            if !self.certs.iter().any(|c| c.fingerprint == fingerprint) {
-                out.push(fingerprint.clone());
-                self.certs.push(TrustedCert { cert, fingerprint });
+            match self.certs.iter_mut().find(|c| c.fingerprint == fingerprint) {
+                // Another copy of a known certificate (e.g. an update that
+                // carries a revocation, or an older copy): merge. Signatures
+                // are only added, never dropped, so revocations survive.
+                Some(existing) => {
+                    let mut merged = existing.cert.clone();
+                    merge_cert(&mut merged, cert);
+                    merged.verify_bindings().map_err(|_| {
+                        Error::invalid("invalid_key", "certificate self-signatures do not verify")
+                    })?;
+                    existing.cert = merged;
+                }
+                None => {
+                    out.push(fingerprint.clone());
+                    self.certs.push(TrustedCert { cert, fingerprint });
+                }
             }
         }
         Ok(out)
+    }
+
+    /// Every verified revocation signature (primary-key and subkey
+    /// revocations) of the loaded certificates.
+    pub fn revocations(&self) -> Vec<RevocationRecord> {
+        use pgp::packet::PacketTrait;
+        let ser = |s: &Signature| {
+            let mut v = Vec::new();
+            s.to_writer_with_header(&mut v).ok().map(|()| v)
+        };
+        let mut out = Vec::new();
+        for c in &self.certs {
+            let pk = &c.cert.primary_key;
+            for r in &c.cert.details.revocation_signatures {
+                if r.verify_key(pk).is_ok()
+                    && let Some(packet) = ser(r)
+                {
+                    out.push(RevocationRecord {
+                        primary: c.fingerprint.clone(),
+                        key: c.fingerprint.clone(),
+                        packet,
+                    });
+                }
+            }
+            for sk in &c.cert.public_subkeys {
+                for r in &sk.signatures {
+                    if r.typ() == Some(SignatureType::SubkeyRevocation)
+                        && r.verify_subkey_binding(pk, &sk.key).is_ok()
+                        && let Some(packet) = ser(r)
+                    {
+                        out.push(RevocationRecord {
+                            primary: c.fingerprint.clone(),
+                            key: fpr_string(&sk.key.fingerprint()),
+                            packet,
+                        });
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Re-attaches a previously recorded revocation to the loaded
+    /// certificate it belongs to. The signature is verified again; records
+    /// that do not verify, or whose certificate is not loaded, are ignored.
+    /// Returns whether the certificate changed (i.e. the loaded copy lacked
+    /// the revocation).
+    pub fn apply_revocation(&mut self, r: &RevocationRecord) -> bool {
+        use pgp::packet::{Packet, PacketParser};
+        let Some(c) = self
+            .certs
+            .iter_mut()
+            .find(|c| c.fingerprint.eq_ignore_ascii_case(&r.primary))
+        else {
+            return false;
+        };
+        let sig = match PacketParser::new(std::io::BufReader::new(Cursor::new(&r.packet))).next() {
+            Some(Ok(Packet::Signature(s))) => s,
+            _ => return false,
+        };
+        let pk = c.cert.primary_key.clone();
+        if r.key.eq_ignore_ascii_case(&r.primary) {
+            if sig.typ() != Some(SignatureType::KeyRevocation) || sig.verify_key(&pk).is_err() {
+                return false;
+            }
+            if c.cert.details.revocation_signatures.contains(&sig) {
+                return false;
+            }
+            c.cert.details.revocation_signatures.push(sig);
+            return true;
+        }
+        let Some(sk) = c
+            .cert
+            .public_subkeys
+            .iter_mut()
+            .find(|sk| fpr_string(&sk.key.fingerprint()).eq_ignore_ascii_case(&r.key))
+        else {
+            return false;
+        };
+        if sig.typ() != Some(SignatureType::SubkeyRevocation)
+            || sig.verify_subkey_binding(&pk, &sk.key).is_err()
+            || sk.signatures.contains(&sig)
+        {
+            return false;
+        }
+        sk.signatures.push(sig);
+        true
     }
 
     pub fn fingerprints(&self) -> Vec<String> {
@@ -279,10 +418,10 @@ impl TrustSet {
         self.certs.is_empty()
     }
 
-    /// Restricts to the given fingerprints (explicit per-repository trust).
-    /// Whether `fpr` is a certificate in this set that is currently usable
-    /// (present, not revoked, not expired). Used to re-evaluate the trust of
-    /// artifacts verified earlier against the *current* policy.
+    /// Whether `fpr` is a certificate in this set whose *primary key* is
+    /// currently usable (present, not revoked, not expired). This says
+    /// nothing about subkeys; use [`TrustSet::check_current_key`] to decide
+    /// whether a recorded signature may be used now.
     pub fn check_current(&self, fpr: &str, now: i64) -> Result<()> {
         let c = self
             .certs
@@ -297,6 +436,42 @@ impl TrustSet {
         check_primary_usable(&c.cert, now)
     }
 
+    /// Current authorization of a signature recorded as `id` (review N-01):
+    /// the certificate must be loaded, its primary key unrevoked and
+    /// unexpired, and the *specific* key that made the signature must still
+    /// be part of the certificate, validly bound, signing-capable, within
+    /// the algorithm policy, unrevoked and unexpired at `now`.
+    pub fn check_current_key(&self, id: &SignerIdentity, now: i64) -> Result<()> {
+        let c = self
+            .certs
+            .iter()
+            .find(|c| c.fingerprint.eq_ignore_ascii_case(&id.primary))
+            .ok_or_else(|| {
+                Error::verification(
+                    "untrusted_signer",
+                    "signing key is no longer a trusted certificate",
+                )
+            })?;
+        check_primary_usable(&c.cert, now)?;
+        if id.key.eq_ignore_ascii_case(&c.fingerprint) {
+            check_primary_can_sign(&c.cert)?;
+            return check_verifying_key(&c.cert.primary_key);
+        }
+        let sk = c
+            .cert
+            .public_subkeys
+            .iter()
+            .find(|sk| fpr_string(&sk.key.fingerprint()).eq_ignore_ascii_case(&id.key))
+            .ok_or_else(|| {
+                Error::verification(
+                    "untrusted_signer",
+                    "the signing subkey is not part of the current certificate",
+                )
+            })?;
+        check_subkey_usable(&c.cert, sk, now)?;
+        check_verifying_key(&sk.key)
+    }
+
     pub fn subset(&self, fprs: &[String]) -> TrustSet {
         TrustSet {
             certs: self
@@ -308,11 +483,22 @@ impl TrustSet {
         }
     }
 
-    /// Verifies a parsed signature over `data` against the trust set.
-    /// Returns the primary fingerprint of the trusted signer.
     /// Verifies a parsed **binary** signature over exact bytes (detached
-    /// data, RPM headers).
+    /// data, RPM headers). Returns the primary fingerprint of the trusted
+    /// signer.
     pub fn verify_signature(&self, sig: &Signature, data: &[u8], now: i64) -> Result<String> {
+        self.verify_typed(sig, data, now, SignatureType::Binary)
+            .map(|id| id.primary)
+    }
+
+    /// As [`TrustSet::verify_signature`], returning the full identity of
+    /// the key whose signature verified.
+    pub fn verify_signature_identity(
+        &self,
+        sig: &Signature,
+        data: &[u8],
+        now: i64,
+    ) -> Result<SignerIdentity> {
         self.verify_typed(sig, data, now, SignatureType::Binary)
     }
 
@@ -322,7 +508,7 @@ impl TrustSet {
         data: &[u8],
         now: i64,
         want: SignatureType,
-    ) -> Result<String> {
+    ) -> Result<SignerIdentity> {
         if sig.typ() != Some(want) {
             return Err(Error::verification(
                 "bad_signature",
@@ -360,7 +546,11 @@ impl TrustSet {
                 check_verifying_key(pk)?;
                 if sig.verify(pk, Cursor::new(data)).is_ok() {
                     check_sig_time(sig, now)?;
-                    return Ok(c.fingerprint.clone());
+                    return Ok(SignerIdentity {
+                        primary: c.fingerprint.clone(),
+                        key: c.fingerprint.clone(),
+                        signature_created: sig.created().map(|t| i64::from(t.as_secs())),
+                    });
                 }
             }
             for sk in &c.cert.public_subkeys {
@@ -375,7 +565,11 @@ impl TrustSet {
                 check_verifying_key(&sk.key)?;
                 if sig.verify(&sk.key, Cursor::new(data)).is_ok() {
                     check_sig_time(sig, now)?;
-                    return Ok(c.fingerprint.clone());
+                    return Ok(SignerIdentity {
+                        primary: c.fingerprint.clone(),
+                        key: fpr_string(&sk.key.fingerprint()),
+                        signature_created: sig.created().map(|t| i64::from(t.as_secs())),
+                    });
                 }
             }
         }
@@ -413,7 +607,7 @@ impl TrustSet {
         let mut last = Error::verification("bad_signature", "no signature");
         for s in msg.signatures() {
             match self.verify_typed(s, text.as_bytes(), now, SignatureType::Text) {
-                Ok(f) => return Ok((msg.text().to_string(), f)),
+                Ok(id) => return Ok((msg.text().to_string(), id.primary)),
                 Err(e) => last = e,
             }
         }
@@ -563,6 +757,47 @@ fn check_subkey_usable(
         ));
     }
     Ok(())
+}
+
+fn push_unique<T: PartialEq>(dst: &mut Vec<T>, src: Vec<T>) {
+    for x in src {
+        if !dst.contains(&x) {
+            dst.push(x);
+        }
+    }
+}
+
+/// Union of two copies of the same certificate (same primary key): every
+/// signature, user ID and subkey of `src` that `dst` lacks is added.
+fn merge_cert(dst: &mut SignedPublicKey, src: SignedPublicKey) {
+    push_unique(
+        &mut dst.details.revocation_signatures,
+        src.details.revocation_signatures,
+    );
+    push_unique(
+        &mut dst.details.direct_signatures,
+        src.details.direct_signatures,
+    );
+    for u in src.details.users {
+        match dst.details.users.iter_mut().find(|d| d.id == u.id) {
+            Some(d) => push_unique(&mut d.signatures, u.signatures),
+            None => dst.details.users.push(u),
+        }
+    }
+    push_unique(
+        &mut dst.details.user_attributes,
+        src.details.user_attributes,
+    );
+    for sk in src.public_subkeys {
+        match dst
+            .public_subkeys
+            .iter_mut()
+            .find(|d| d.key.fingerprint() == sk.key.fingerprint())
+        {
+            Some(d) => push_unique(&mut d.signatures, sk.signatures),
+            None => dst.public_subkeys.push(sk),
+        }
+    }
 }
 
 /// Public certificate (armored) for an arbitrary trusted cert.

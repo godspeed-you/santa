@@ -13,7 +13,7 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 
 use crate::error::{Error, Result};
 
-pub const SCHEMA_VERSION: i64 = 1;
+pub const SCHEMA_VERSION: i64 = 2;
 
 const SCHEMA_V1: &str = r#"
 CREATE TABLE meta (
@@ -145,8 +145,22 @@ CREATE TABLE gc_plans (
 ) STRICT;
 "#;
 
+/// v2 (rc.3, review N-01): verified revocation signatures of trusted
+/// certificates that have been seen once. They are re-applied whenever the
+/// trusted certificates are loaded, so an older copy of a certificate
+/// cannot resurrect a revoked key. Rows are never deleted.
+const SCHEMA_V2: &str = r#"
+CREATE TABLE key_revocations (
+  packet_sha256 TEXT PRIMARY KEY CHECK (length(packet_sha256) = 64),
+  primary_fpr TEXT NOT NULL,
+  key_fpr TEXT NOT NULL,
+  packet BLOB NOT NULL,
+  first_seen INTEGER NOT NULL
+) STRICT;
+"#;
+
 /// Ordered forward migrations. Index `i` migrates from version `i` to `i+1`.
-const MIGRATIONS: &[&str] = &[SCHEMA_V1];
+const MIGRATIONS: &[&str] = &[SCHEMA_V1, SCHEMA_V2];
 
 pub fn open(path: &Path) -> Result<Connection> {
     let c = Connection::open_with_flags(
@@ -320,12 +334,43 @@ mod tests {
     use super::*;
 
     #[test]
+    fn migrates_v1_catalog_to_v2_with_backup() {
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("c.sqlite3");
+        let mut c = open(&p).unwrap();
+        {
+            let tx = c.transaction().unwrap();
+            tx.execute_batch(SCHEMA_V1).unwrap();
+            tx.execute_batch(
+                "INSERT INTO meta(key, value) VALUES ('schema_version','1'),('created_at','0'),('mutation_epoch','0');",
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let bdir = d.path().join("backups");
+        migrate(&mut c, &bdir).unwrap();
+        assert_eq!(schema_version(&c).unwrap(), 2);
+        let n: i64 = c
+            .query_row(
+                "SELECT count(*) FROM sqlite_master WHERE name='key_revocations'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(n, 1);
+        // A consistent v1 copy was kept before migrating.
+        let kept: Vec<_> = std::fs::read_dir(&bdir).unwrap().collect();
+        assert_eq!(kept.len(), 1);
+        check_integrity(&c).unwrap();
+    }
+
+    #[test]
     fn create_migrate_and_refuse_newer() {
         let d = tempfile::tempdir().unwrap();
         let p = d.path().join("c.sqlite3");
         let mut c = open(&p).unwrap();
         migrate(&mut c, d.path()).unwrap();
-        assert_eq!(schema_version(&c).unwrap(), 1);
+        assert_eq!(schema_version(&c).unwrap(), SCHEMA_VERSION);
         check_integrity(&c).unwrap();
         migrate(&mut c, d.path()).unwrap();
         bump_epoch(&c).unwrap();

@@ -409,6 +409,11 @@ pub struct RpmInfo {
     /// All trusted keys whose header signature verified at import.
     #[serde(default)]
     pub signers: Vec<String>,
+    /// Full identity (primary and actual signing key) of every verified
+    /// header signature (review N-01). `None` in records written before
+    /// rc.3; such records are re-verified or refused, never inferred.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signer_keys: Option<Vec<crate::openpgp::SignerIdentity>>,
     pub payload_digest_algo: String,
 }
 
@@ -485,6 +490,129 @@ fn deps(h: &Header<'_>, n: u32, f: u32, v: u32) -> Result<Vec<Dep>> {
         .collect())
 }
 
+/// Reads and bounds the lead, signature header and main header. Returns
+/// `(signature header blob, main header blob, main header offset)`.
+fn read_headers<R: Read + Seek>(
+    r: &mut R,
+    file_len: u64,
+    limits: &Limits,
+) -> Result<(Vec<u8>, Vec<u8>, u64)> {
+    if file_len < LEAD_SIZE + 32 {
+        return Err(bad("file too short for an RPM"));
+    }
+    let lead = read_exact_at(r, 0, LEAD_SIZE)?;
+    if lead[0..4] != [0xed, 0xab, 0xee, 0xdb] {
+        return Err(bad("not an RPM (bad lead magic)"));
+    }
+    if lead[4] != 3 && lead[4] != 4 {
+        return Err(bad("unsupported RPM lead version"));
+    }
+    if u16::from_be_bytes([lead[6], lead[7]]) != 0 {
+        return Err(Error::invalid(
+            "unsupported_package",
+            "source RPMs are not supported",
+        ));
+    }
+    if u16::from_be_bytes([lead[78], lead[79]]) != 5 {
+        return Err(bad("unsupported RPM signature type"));
+    }
+    let sig_blob = read_header(r, LEAD_SIZE, file_len, limits)?;
+    let sig_len = sig_blob.len() as u64;
+    let pad = (8 - (sig_len % 8)) % 8;
+    let hdr_off = LEAD_SIZE + sig_len + pad;
+    let hdr_blob = read_header(r, hdr_off, file_len, limits)?;
+    Ok((sig_blob, hdr_blob, hdr_off))
+}
+
+/// Checks the SHA-256 header digest and returns the identity of every
+/// header OpenPGP signature that verifies against `trust` over the exact
+/// header bytes. Fails if none verifies.
+fn header_signers(
+    sig: &Header<'_>,
+    hdr_blob: &[u8],
+    trust: &TrustSet,
+    now: i64,
+) -> Result<Vec<crate::openpgp::SignerIdentity>> {
+    let want = sig
+        .string(SIG_SHA256)?
+        .ok_or_else(|| Error::verification("missing_digest", "RPM has no SHA-256 header digest"))?;
+    let got = crate::util::Sha256Digest::of(hdr_blob).hex();
+    if !want.eq_ignore_ascii_case(&got) {
+        return Err(Error::verification(
+            "header_digest_mismatch",
+            "RPM header digest mismatch",
+        ));
+    }
+    let mut sig_packets: Vec<Vec<u8>> = Vec::new();
+    for t in [SIG_RSA, SIG_DSA] {
+        if let Some(b) = sig.bin(t)? {
+            sig_packets.push(b.to_vec());
+        }
+    }
+    if sig.find(SIG_OPENPGP).is_some() {
+        use base64::Engine as _;
+        for s in sig.string_array(SIG_OPENPGP)? {
+            let b = base64::engine::general_purpose::STANDARD
+                .decode(s.trim())
+                .map_err(|_| {
+                    Error::verification("bad_signature", "malformed OPENPGP signature tag")
+                })?;
+            sig_packets.push(b);
+        }
+    }
+    if sig_packets.is_empty() {
+        return Err(Error::verification(
+            "unsigned_package",
+            "RPM has no header OpenPGP signature",
+        ));
+    }
+    // Every verifying signature is recorded with the key that made it, so
+    // that current trust can be re-evaluated per key (review N-01).
+    let mut ids: Vec<crate::openpgp::SignerIdentity> = Vec::new();
+    let mut last_err = Error::verification("bad_signature", "no verifiable signature");
+    for p in &sig_packets {
+        let parsed = match crate::openpgp::parse_signatures(p) {
+            Ok(v) => v,
+            Err(e) => {
+                last_err = e;
+                continue;
+            }
+        };
+        for s in &parsed {
+            match trust.verify_signature_identity(s, hdr_blob, now) {
+                Ok(id) => {
+                    if !ids
+                        .iter()
+                        .any(|x| x.primary == id.primary && x.key == id.key)
+                    {
+                        ids.push(id);
+                    }
+                }
+                Err(e) => last_err = e,
+            }
+        }
+    }
+    if ids.is_empty() {
+        return Err(last_err);
+    }
+    Ok(ids)
+}
+
+/// Re-verifies only the header signatures of a stored RPM (no payload
+/// read) and returns the verified signer identities. Used for records
+/// that predate per-key signer evidence.
+pub fn verify_header_signers<R: Read + Seek>(
+    r: &mut R,
+    file_len: u64,
+    limits: &Limits,
+    trust: &TrustSet,
+    now: i64,
+) -> Result<Vec<crate::openpgp::SignerIdentity>> {
+    let (sig_blob, hdr_blob, _) = read_headers(r, file_len, limits)?;
+    let sig = Header::parse(&sig_blob)?;
+    header_signers(&sig, &hdr_blob, trust, now)
+}
+
 /// Parses an RPM and verifies its native signature chain against `trust`.
 pub fn parse_and_verify<R: Read + Seek>(
     r: &mut R,
@@ -514,96 +642,24 @@ fn parse_inner<R: Read + Seek>(
     limits: &Limits,
     verify: Option<(&TrustSet, i64)>,
 ) -> Result<RpmInfo> {
-    if file_len < LEAD_SIZE + 32 {
-        return Err(bad("file too short for an RPM"));
-    }
-    let lead = read_exact_at(r, 0, LEAD_SIZE)?;
-    if lead[0..4] != [0xed, 0xab, 0xee, 0xdb] {
-        return Err(bad("not an RPM (bad lead magic)"));
-    }
-    if lead[4] != 3 && lead[4] != 4 {
-        return Err(bad("unsupported RPM lead version"));
-    }
-    if u16::from_be_bytes([lead[6], lead[7]]) != 0 {
-        return Err(Error::invalid(
-            "unsupported_package",
-            "source RPMs are not supported",
-        ));
-    }
-    if u16::from_be_bytes([lead[78], lead[79]]) != 5 {
-        return Err(bad("unsupported RPM signature type"));
-    }
-
-    let sig_blob = read_header(r, LEAD_SIZE, file_len, limits)?;
+    let (sig_blob, hdr_blob, hdr_off) = read_headers(r, file_len, limits)?;
     let sig = Header::parse(&sig_blob)?;
-    let sig_len = sig_blob.len() as u64;
-    let pad = (8 - (sig_len % 8)) % 8;
-    let hdr_off = LEAD_SIZE + sig_len + pad;
-    let hdr_blob = read_header(r, hdr_off, file_len, limits)?;
     let hdr = Header::parse(&hdr_blob)?;
     let payload_off = hdr_off + hdr_blob.len() as u64;
 
-    let (signer, signers, algo) = if let Some((trust, now)) = verify {
-        // 1. Header digest.
-        let want = sig.string(SIG_SHA256)?.ok_or_else(|| {
-            Error::verification("missing_digest", "RPM has no SHA-256 header digest")
-        })?;
-        let got = crate::util::Sha256Digest::of(&hdr_blob).hex();
-        if !want.eq_ignore_ascii_case(&got) {
-            return Err(Error::verification(
-                "header_digest_mismatch",
-                "RPM header digest mismatch",
-            ));
-        }
-
-        // 2. Header-only OpenPGP signature by a trusted key over the exact bytes.
-        let mut sig_packets: Vec<Vec<u8>> = Vec::new();
-        for t in [SIG_RSA, SIG_DSA] {
-            if let Some(b) = sig.bin(t)? {
-                sig_packets.push(b.to_vec());
-            }
-        }
-        if sig.find(SIG_OPENPGP).is_some() {
-            use base64::Engine as _;
-            for s in sig.string_array(SIG_OPENPGP)? {
-                let b = base64::engine::general_purpose::STANDARD
-                    .decode(s.trim())
-                    .map_err(|_| {
-                        Error::verification("bad_signature", "malformed OPENPGP signature tag")
-                    })?;
-                sig_packets.push(b);
-            }
-        }
-        if sig_packets.is_empty() {
-            return Err(Error::verification(
-                "unsigned_package",
-                "RPM has no header OpenPGP signature",
-            ));
-        }
-        // Every trusted signer is recorded so that repository-scoped trust can
-        // be evaluated against any of them (not only the first that verifies).
+    let (signer, signers, signer_keys, algo) = if let Some((trust, now)) = verify {
+        // 1.-2. Header digest and header OpenPGP signatures.
+        let ids = header_signers(&sig, &hdr_blob, trust, now)?;
         let mut signers: Vec<String> = Vec::new();
-        let mut last_err = Error::verification("bad_signature", "no verifiable signature");
-        for p in &sig_packets {
-            let parsed = match crate::openpgp::parse_signatures(p) {
-                Ok(v) => v,
-                Err(e) => {
-                    last_err = e;
-                    continue;
-                }
-            };
-            for s in &parsed {
-                match trust.verify_signature(s, &hdr_blob, now) {
-                    Ok(f) => {
-                        if !signers.contains(&f) {
-                            signers.push(f);
-                        }
-                    }
-                    Err(e) => last_err = e,
-                }
+        for id in &ids {
+            if !signers.contains(&id.primary) {
+                signers.push(id.primary.clone());
             }
         }
-        let signer = signers.first().cloned().ok_or(last_err)?;
+        let signer = signers
+            .first()
+            .cloned()
+            .ok_or_else(|| Error::verification("bad_signature", "no verifiable signature"))?;
 
         // 3. Payload digest from the (now authenticated) header.
         let algo = hdr.u32(tag::PAYLOADDIGESTALGO)?.unwrap_or(8);
@@ -638,17 +694,17 @@ fn parse_inner<R: Read + Seek>(
                 "RPM payload digest mismatch",
             ));
         }
-        let _ = &signers;
         if let Some(sz) = sig.u64(SIG_LONGSIZE)?.or(sig.u32(SIG_SIZE)?.map(u64::from))
             && sz != file_len - hdr_off
         {
             return Err(bad("RPM size tag does not match file"));
         }
-        (signer, signers, algo)
+        (signer, signers, Some(ids), algo)
     } else {
         (
             String::new(),
             Vec::new(),
+            None,
             hdr.u32(tag::PAYLOADDIGESTALGO)?.unwrap_or(8),
         )
     };
@@ -834,6 +890,7 @@ fn parse_inner<R: Read + Seek>(
         changelogs,
         signer,
         signers,
+        signer_keys,
         payload_digest_algo: match algo {
             8 => "sha256",
             9 => "sha384",

@@ -243,8 +243,12 @@ struct ArtifactBrief {
     format: String,
     coordinate: String,
     display_name: String,
-    /// All trusted signers recorded at import (RPM only).
+    /// All trusted signers recorded at import (RPM only; primary
+    /// fingerprints, historical).
     signers: Vec<String>,
+    /// Verified per-key signer identities (RPM only). `None` when the
+    /// record has no key-level evidence (review N-01).
+    signer_keys: Option<Vec<crate::openpgp::SignerIdentity>>,
     arch: String,
 }
 
@@ -273,36 +277,60 @@ fn artifact_brief(db: &Connection, hex: &str) -> Result<ArtifactBrief> {
     {
         signers.insert(0, sg);
     }
+    let signer_keys = m
+        .get("signer_keys")
+        .filter(|v| !v.is_null())
+        .and_then(|v| serde_json::from_value(v.clone()).ok());
     Ok(ArtifactBrief {
         format,
         coordinate,
         display_name,
         signers,
+        signer_keys,
         arch,
     })
 }
 
-/// Current authorization of an RPM for a repository (S-042/S-101): at least
-/// one signer recorded at import must be (a) in the repository's
-/// `trusted_keys` and (b) a currently loaded, unrevoked, unexpired trusted
-/// certificate. Historical verification records are never rewritten; this
-/// decides whether the bytes may be admitted or published *now*.
+/// Current authorization of an RPM for a repository (S-042/S-101, review
+/// N-01). At least one header signature verified at import must have been
+/// made by a key that is, *now*:
+///
+/// * part of a certificate listed in the repository's `trusted_keys`;
+/// * part of a currently loaded trusted certificate whose primary key is
+///   not revoked and not expired;
+/// * itself (primary key or subkey) validly bound, signing-capable, within
+///   the algorithm policy, not revoked and not expired.
+///
+/// Any verified revocation withdraws authorization for every signature by
+/// the revoked key, whenever that signature was made. Records without
+/// per-key evidence are refused (`signer_evidence_incomplete`). Historical
+/// verification records are never rewritten; this decides only whether the
+/// bytes may be admitted or published now.
 pub(crate) fn rpm_authorized(
-    signers: &[String],
+    signer_keys: Option<&[crate::openpgp::SignerIdentity]>,
     repo_trusted: &[String],
     current: &crate::openpgp::TrustSet,
     now: i64,
-) -> Result<String> {
+) -> Result<crate::openpgp::SignerIdentity> {
+    let Some(ids) = signer_keys else {
+        return Err(Error::verification(
+            "signer_evidence_incomplete",
+            "the import record has no verified signing-key identity; re-import the package or provide the signing certificate in trusted_keys_dir and restart",
+        ));
+    };
     let mut last = Error::verification(
         "untrusted_signer",
         "no package signer is trusted for this repository",
     );
-    for sg in signers {
-        if !repo_trusted.iter().any(|t| t.eq_ignore_ascii_case(sg)) {
+    for id in ids {
+        if !repo_trusted
+            .iter()
+            .any(|t| t.eq_ignore_ascii_case(&id.primary))
+        {
             continue;
         }
-        match current.check_current(sg, now) {
-            Ok(()) => return Ok(sg.clone()),
+        match current.check_current_key(id, now) {
+            Ok(()) => return Ok(id.clone()),
             Err(e) => last = e,
         }
     }
@@ -329,8 +357,8 @@ pub(crate) fn unauthorized_members(
     let mut bad = Vec::new();
     for h in hexes {
         let a = artifact_brief(db, &h)?;
-        if let Err(e) = rpm_authorized(&a.signers, &repo.trusted_keys, current, now) {
-            bad.push(serde_json::json!({"sha256": format!("sha256:{h}"), "coordinate": a.coordinate, "signers": a.signers, "reason": e.code}));
+        if let Err(e) = rpm_authorized(a.signer_keys.as_deref(), &repo.trusted_keys, current, now) {
+            bad.push(serde_json::json!({"sha256": format!("sha256:{h}"), "coordinate": a.coordinate, "signers": a.signers, "signer_keys": a.signer_keys, "reason": e.code}));
         }
     }
     Ok(bad)
@@ -784,16 +812,27 @@ impl Manager {
                             ),
                         ));
                     }
-                    if let Err(e) =
-                        rpm_authorized(&a.signers, &r.trusted_keys, &current, now_unix())
-                    {
+                    if let Err(e) = rpm_authorized(
+                        a.signer_keys.as_deref(),
+                        &r.trusted_keys,
+                        &current,
+                        now_unix(),
+                    ) {
+                        let keys = a
+                            .signer_keys
+                            .as_deref()
+                            .map(|ids| {
+                                ids.iter()
+                                    .map(|i| format!("{} (certificate {})", i.key, i.primary))
+                                    .collect::<Vec<_>>()
+                                    .join(", ")
+                            })
+                            .unwrap_or_else(|| a.signers.join(", "));
                         return Err(Error::verification(
                             "untrusted_signer",
                             format!(
-                                "{} is signed by {}, which is not currently trusted for this repository ({})",
-                                a.display_name,
-                                a.signers.join(", "),
-                                e.code
+                                "{} is signed by {keys}, which is not currently authorized for this repository ({}: {})",
+                                a.display_name, e.code, e.message
                             ),
                         ));
                     }
