@@ -1,0 +1,7 @@
+== x86_64 14:30:46
+c93e21723e5041e7d5889b9afc1f8334869f2035c05800cfd6ff9e0ced584839  /tmp/santa-rc3-reverify/out/santa-0.1.0-rc.3-x86_64-linux-musl
+== aarch64 14:34:57
+8af6a6c29ce29c70d0fcc722cc171520f4b2476549ecc404723c1838159c7e3c  /tmp/santa-rc3-reverify/out/santa-0.1.0-rc.3-aarch64-linux-musl
+DONE
+x86_64: rebuilt artifact byte-identical to dist/
+aarch64: rebuilt artifact byte-identical to dist/

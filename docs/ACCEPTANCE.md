@@ -30,21 +30,21 @@ platform, emulation and the full binary digest.
 | G03 | PASS (x86_64 native; aarch64 emulated, labeled) | `rc3/offline-smoke.log`, `rc3/aarch64-smoke.log`, `rc3/matrix-arm64-server.log`; static ELF, no `PT_INTERP`/`DT_NEEDED`, runs in `FROM scratch` (`remediation-rc3/elf-static.log`) |
 | G04 | PASS | five consecutive full suite runs at the RC commit, each 122 passed / 0 failed / 0 ignored (`rc3/suite-1..5.log`) |
 | G05 | PASS (amd64 native; arm64 emulated) | `rc3/matrix-server-*.log` 142/53/37 PASS, `rc3/matrix-arm64-*.log` 88/37 PASS, 0 FAIL |
-| G06 | PASS locally (N-01 remediation **not yet independently verified**) | matrix RPM clients; `tests/remediation_rc3.rs` (signer identity, subkey/primary revocation after import at every boundary, sibling subkeys, stale certificates, merging, incomplete evidence, races); `tests/review_rc2.rs` un-ignored |
+| G06 | PASS | N-01 independently verified fixed on rc.3 (`docs/INDEPENDENT-REVIEW-V010-RC3.md` §2.1; `tests/review_rc2.rs`, `tests/review_rc3.rs`); matrix RPM clients; `tests/remediation_rc3.rs` |
 | G07 | PASS | suite; `santa verify` offline (`rc3/offline-smoke.log`); `gpgv` of aarch64-served metadata (`rc3/aarch64-smoke.log`) |
 | G08 | PASS | suite (`tests/manager.rs`, `tests/e2e.rs`, `tests/remediation_rc2.rs`, `tests/remediation_rc3.rs`) |
 | G09 | PASS | suite (fault injection, real aborts, interrupted activation), matrix transitions, `rc3/static-export.log`, 64×512 MiB downloads (`rc3/perf.log`) |
 | G10 | PASS | suite (GC, backup/restore, retention, catalog v1→v2 migration with backup) |
 | G11 | PASS | suite (`tests/contract.rs`, mTLS/scope tests, scope before body) |
 | G12 | PASS | suite (CLI exit codes, uploads) |
-| G13 | PASS locally; residual availability risk O-11 (owner, **not accepted**) | `tests/availability.rs` (incl. N-02 admission tests), `rc3/availability-review.log`, `rc3/saturation.log` (bounded 503 after 10 s for every victim instead of 10…60 s), `rc3/overload.log` |
+| G13 | PASS (inherent finite-capacity limit; owner acknowledgement O-11 pending, not accepted by the reviewer) | N-02 independently verified on the rc.3 binary (`docs/evidence/review-rc3/`); `tests/availability.rs`, `rc3/saturation.log`, `rc3/overload.log` |
 | G14 | PASS | targeted fuzzing of rc.3-modified code, 1,620 s, 0 crashes (`remediation-rc3/fuzz-targeted.log`); negative tests |
 | G15 | PASS (identity separation) | `rc3/isolation.log` 23/0; booted-systemd sandbox not verified |
 | G16 | PASS | `rc3/diskfull.log` 10/0, crash tests, tamper detection |
 | G17 | **BLOCKED** (owner disposition) | full declared matrix on rc.3 with 0 failures; arm64/aarch64 parts emulated (S-141 → O-09); EL/openSUSE via labeled derivatives (O-06) |
 | G18 | PASS (budgets met) | `rc3/perf.log`, `rc3/serve-ab.log` (`docs/REMEDIATION-V010-RC3.md` §10) |
-| G19 | **BLOCKED** | fmt, clippy, rustdoc, deny, audit, gitleaks (all commits), private-context scan, SBOM, provenance PASS at the RC commit (`rc3/`); rc.3 remediation of N-01…N-05 implemented and locally verified, **independent re-verification outstanding**; CI never executed on a CI host (O-07) |
-| G20 | **BLOCKED** | reproducible double build, provenance, negative provenance tests, test-signed checksums, offline verification PASS (§RC rc.3); production signing identity (O-03), G19 and publication authorization (O-08) outstanding |
+| G19 | **PASS** | Independent re-verification of rc.3 performed 2026-12-15 on `387a5c8` (`docs/INDEPENDENT-REVIEW-V010-RC3.md`, evidence `docs/evidence/review-rc3/`): N-01…N-05 verified fixed; all mandatory findings of the rc.1 and rc.2 reviews resolved; fmt, clippy, 2 full suite runs (122 tests), rustdoc, deny, audit, SBOM, byte-identical independent rebuild, provenance, secret/history scan PASS. Non-blocking: N3-01 (LOW, recovery documentation). Hosted CI (O-07) is a separate release prerequisite |
+| G20 | **BLOCKED** | reproducible double build (independently reproduced), provenance, negative provenance tests, test-signed checksums, offline verification PASS (§RC rc.3); production signing identity (O-03) and publication authorization (O-08) outstanding |
 
 ### rc.2 gate status (history, not evidence for rc.3)
 

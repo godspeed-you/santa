@@ -1,0 +1,8 @@
+# Targeted seeded fuzzing on a clean clone of 387a5c8 (cargo +nightly fuzz run -O, seed 23); corpora copied from the committed fuzz/seeds/; last line = number of crash/leak/timeout artifacts
+== trust_material seeded from fuzz/seeds/trust_material (8 files), 300 s, seed=23
+#1160633	DONE   cov: 10058 ft: 28501 corp: 2683/2279Kb lim: 2741 exec/s: 3855 rss: 488Mb
+Done 1160633 runs in 301 second(s)
+== rpm_parse seeded from fuzz/seeds/rpm_parse (12 files), 120 s, seed=23
+#1726895	DONE   cov: 3872 ft: 7660 corp: 362/2484Kb lim: 7614 exec/s: 14271 rss: 414Mb
+Done 1726895 runs in 121 second(s)
+artifacts: 0

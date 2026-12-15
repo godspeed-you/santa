@@ -13,7 +13,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 |---|---|
 | Branch | `implementation-v010` (from `main` @ `4665530`), not pushed |
 | Target | v0.1.0 release candidate (`0.1.0-rc.3`) |
-| Current phase | 6 — release readiness; rc.3 remediation of the rc.2 re-review (N-01…N-05) implemented and locally verified; **awaiting independent re-verification** (G19 BLOCKED) |
+| Current phase | 6 — release readiness; rc.3 independently re-verified 2026-12-15 (`docs/INDEPENDENT-REVIEW-V010-RC3.md`): **G19 PASS**; release still blocked by owner items (G17, G20, O-07, O-04) |
 | RC source commit | `387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808` (binaries in `dist/`, provenance in `docs/evidence/rc3/artifacts/`); rc.2 was `39e09b9…` |
 | License | Apache-2.0 (owner-selected) |
 | Toolchain | Rust 1.94.0 pinned (`rust-toolchain.toml`), edition 2024, MSRV 1.94 |
@@ -24,11 +24,11 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 |---|---|---|
 | 0 Feasibility | G00–G03 | PASS (aarch64 via emulation) |
 | 1 Foundation | G04 | PASS |
-| 2 Backends | G05–G07 | PASS locally on rc.3 (x86_64 native; arm64/aarch64 emulated); G06's N-01 fix awaits independent verification |
+| 2 Backends | G05–G07 | PASS on rc.3 (x86_64 native; arm64/aarch64 emulated); N-01 independently verified |
 | 3 Lifecycle | G08–G10 | PASS |
 | 4 Interfaces | G11–G13 | PASS |
 | 5 Security/durability | G14–G16 | PASS |
-| 6 Release readiness | G17–G20 | G18 PASS; G17 (emulated-arm64 disposition), G19 (independent re-verification of rc.3, O-11, CI not run), G20 (production signing, publication) BLOCKED |
+| 6 Release readiness | G17–G20 | G18, G19 PASS; G17 (emulated-arm64 disposition, RHEL/SLES), G20 (production signing, publication) BLOCKED; hosted CI not run (O-07) |
 
 ## Decisions (implementation-level, recorded per spec §6)
 
@@ -60,7 +60,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 | O-02 | aarch64/arm64 native-client installations need arm64 userspace execution | RESOLVED 2026-12-14: owner authorized registering qemu binfmt on the host. Done via `docker run --privileged --rm tonistiigi/binfmt --install arm64` (host-wide until reboot; remove with `--uninstall qemu-aarch64`). arm64 evidence is **emulated** (qemu user mode), labeled as such; no native arm64 hardware was used. |
 | O-03 | Production release signing identity, key bootstrap/disclosure channel, release signing method | OPEN (G20). RC checksums are signed with an ephemeral test key only. |
 | O-04 | Security contact / private reporting route for `SECURITY.md` | OPEN |
-| O-05 | Independent reviewer | Review performed 2026-12-14 on `abfa226` (`docs/INDEPENDENT-REVIEW-V010.md`). Owner decisions 2026-12-15: all 7 blockers must be resolved, no risk acceptance for R-04, Santa signs with Ed25519 only, RSA verification of external signatures stays. All 7 blockers remediated in rc.2 (`docs/REMEDIATION-V010-RC2.md`); **independent re-review of rc.2 required** (G19 BLOCKED until then). | **Re-review of rc.2 performed 2026-12-15 on `39e09b9`** (`docs/INDEPENDENT-REVIEW-V010-RC2.md`): 6 of 7 blockers verified fixed; R-02 partially fixed → new blocker N-01; G19 remains BLOCKED. rc.3 remediation (`docs/REMEDIATION-V010-RC3.md`): N-01…N-05 addressed; **independent re-verification of rc.3 required** (G19 BLOCKED).
+| O-05 | Independent reviewer | Review performed 2026-12-14 on `abfa226` (`docs/INDEPENDENT-REVIEW-V010.md`). Owner decisions 2026-12-15: all 7 blockers must be resolved, no risk acceptance for R-04, Santa signs with Ed25519 only, RSA verification of external signatures stays. All 7 blockers remediated in rc.2 (`docs/REMEDIATION-V010-RC2.md`); **independent re-review of rc.2 required** (G19 BLOCKED until then). | **Re-review of rc.2 performed 2026-12-15 on `39e09b9`** (`docs/INDEPENDENT-REVIEW-V010-RC2.md`): 6 of 7 blockers verified fixed; R-02 partially fixed → new blocker N-01; G19 remains BLOCKED. rc.3 remediation (`docs/REMEDIATION-V010-RC3.md`): N-01…N-05 addressed; **independent re-verification of rc.3 required** (G19 BLOCKED). **Final re-verification of rc.3 (`387a5c8`) on 2026-12-15:** N-01…N-05 verified fixed, G19 PASS; new N3-01 (LOW, documentation: restoring stale trust material with an old catalog backup re-authorizes a revoked key; `OPERATIONS.md` §10/§9a should require reconciling current certificates before publishing).
 | O-11 | Residual serving-capacity risk N-02 of the rc.2 re-review | rc.3 removed the serialized admission (bounded, independent waiting; IPv6 /64 aggregation). **Remaining:** progressing slow clients from a few addresses/prefixes can still hold every slot; new clients then get a bounded `503` after `admission_wait_secs`. OPEN — owner to accept with the sizing guidance (`docs/OPERATIONS.md` §11) or require more; **not accepted** |
 | O-06 | RHEL / SLES proper vs. labeled derivatives (AlmaLinux 9/10, openSUSE Leap 16) | OPEN — S-130 requires RHEL evidence for RHEL claims; current evidence is derivative-labeled. |
 | O-07 | Push branch / run CI on the hosting platform | OPEN — not authorized; workflow written, not executed. |

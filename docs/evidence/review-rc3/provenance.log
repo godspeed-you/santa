@@ -1,0 +1,28 @@
+== verify-provenance
+ok: SHA256SUMS signature (sqv) and all digests
+ok: provenance binds commit 387a5c8c8584 tree 87550af2711a to 2 artifacts
+ok: santa-0.1.0-rc.3-x86_64-linux-musl --version embeds the source identity
+ok: every artifact embeds commit and tree
+VERIFY OK
+== provenance-negative
+PASS: unmodified release verifies against 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808
+PASS: verification against a different commit (e961771c6f8d3483f66285fac6cd3b5f832271285f4c6b3df87785e4535087bf) fails
+PASS: a modified artifact fails verification
+PASS: provenance re-pointed to another commit (checksums recomputed, not re-signed) fails
+PASS: tampered provenance fails
+== independent gpgv of SHA256SUMS
+gpgv:                using EDDSA key 31346E4B5A3236510F8B2F84DAF37E7B28353BE0
+gpgv: Good signature from "Santa RC TEST signing key - not a production identity <rc-test@example.invalid>"
+santa-0.1.0-rc.3-aarch64-linux-musl: OK
+santa-0.1.0-rc.3-aarch64-linux-musl.spdx.json: OK
+santa-0.1.0-rc.3-x86_64-linux-musl: OK
+santa-0.1.0-rc.3-x86_64-linux-musl.spdx.json: OK
+provenance.json: OK
+build-info-aarch64.json: OK
+build-info-x86_64.json: OK
+== static ELF
+santa-0.1.0-rc.3-aarch64-linux-musl: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV); INTERP=0; NEEDED=0
+santa-0.1.0-rc.3-x86_64-linux-musl: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV); INTERP=0; NEEDED=0
+== offline execution (docker --network none, FROM-scratch-like empty rootfs via busybox-free image not needed: static binary in debian:12)
+santa 0.1.0-rc.3 (source commit 387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808, tree 87550af2711ad9e848405bd896519efc7a7e455e19722edac2c238b2f289a2e6)
+1

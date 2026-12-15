@@ -1,0 +1,10 @@
+# R-03 / R-14 re-run against the rc.3 binary c93e21723e5041e7d5889b9afc1f8334869f2035c05800cfd6ff9e0ced584839; manage: remote mTLS, max_connections=4, max_artifact_bytes=1 MiB
+== R-03: 4 reader-scope slow-body clients
+{"test": "mgmt-reader-slow-body", "reader_connections": 4, "local_admin_status": "exit 0", "elapsed_s": 0.0}
+== R-03: 12 unauthenticated holders
+{"test": "mgmt-preauth-exhaustion", "unauthenticated_tcp_holders": 12, "local_admin_status": "exit 0", "elapsed_s": 0.0}
+== R-03: early rejection / body deadline
+{"test": "reader POST, body withheld", "response": "HTTP/1.1 403 Forbidden", "after_s": 0.0}
+{"test": "publisher slow JSON body (1 B / 2 s)", "response": "HTTP/1.1 400 Bad Request", "after_s": 30.0}
+== R-14: 50 sequential + 5x8 concurrent oversized uploads (expect exit 2 + 413)
+     90 ok

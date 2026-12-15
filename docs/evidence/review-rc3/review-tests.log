@@ -1,0 +1,20 @@
+# Independent review regression tests on the rc.3 production source (387a5c8; HEAD 943ee59 differs only in docs/evidence); cargo test --locked --features fault-injection --no-fail-fast --test review_v010 --test review_rc2 --test review_rc3 -- --include-ignored
+     Running tests/review_rc2.rs (target/debug/deps/review_rc2-9f08f52642113849)
+test revoked_signing_subkey_blocks_previously_imported_rpm ... ok
+test subkey_signed_rpm_import_policy ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+     Running tests/review_rc3.rs (target/debug/deps/review_rc3-d422909c3d2ed189)
+test restore_with_current_trust_material_keeps_subkey_revoked ... ok
+test restore_with_stale_trust_material_reauthorizes_revoked_subkey ... ok
+test stale_and_revoking_copies_merge_in_both_orders ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.69s
+     Running tests/review_v010.rs (target/debug/deps/review_v010-8f580698ae923a28)
+test certify_only_primary_key_cannot_sign ... ok
+test revoked_certificate_is_rejected ... ok
+test expired_data_signature_is_rejected ... ok
+test rsa_1024_signer_is_rejected ... ok
+test withdrawn_package_signing_key_blocks_membership ... ok
+test activation_retains_superseded_generation_after_switch ... ok
+test activation_rejects_older_publication_than_active ... ok
+test successive_activations_succeed ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.71s

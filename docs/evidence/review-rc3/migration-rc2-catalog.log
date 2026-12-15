@@ -1,0 +1,11 @@
+# rc.3 manage started on a catalog written by rc.2 (schema 1) at 2026-12-15; state read afterwards from the migrated catalog
+insgesamt 25
+-rw-r--r-- 1 <user> <user> 139264 Dez 15 15:39 catalog-v1-1797345597.sqlite3
+schema_version 2
+backup schema_version 1 artifacts 4
+artifacts 4 tables key_revocations 1
+rpm 7e3653916f139285 signer_keys [{'key': '548BDD4DED267B5442F54C41D95D045EEA2A5274', 'primary': '548BDD4DED267B5442F54C41D95D045EEA2A5274', 'signature_created': 1797260946}] source {'reason': 'record predates per-key signer evidence', 'reverified_at': '2026-12-15T14:39:57Z'}
+rpm d4f9ceeafda5b110 signer_keys [{'key': '548BDD4DED267B5442F54C41D95D045EEA2A5274', 'primary': '548BDD4DED267B5442F54C41D95D045EEA2A5274', 'signature_created': 1797260946}] source {'reason': 'record predates per-key signer evidence', 'reverified_at': '2026-12-15T14:39:57Z'}
+audit artifact.signers_reverified sha256:7e3653916f1392850c4356e8c66473af427b47a951a5cc2b83f8e8ef35c5685e success
+audit artifact.signers_reverified sha256:d4f9ceeafda5b11005117403270df843a4cc380fc2ff27bbe38c14704a803de9 success
+integrity ok

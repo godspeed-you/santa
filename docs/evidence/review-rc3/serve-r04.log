@@ -1,0 +1,3 @@
+# original R-04 reproduction (max_connections=4, 4 stalled readers), rc.3 binary c93e21723e5041e7d5889b9afc1f8334869f2035c05800cfd6ff9e0ced584839
+{"test": "slow-read", "slow_clients": 4, "victim": "HTTP/1.1 200 OK", "elapsed_s": 5.0}
+{"test": "idle-keepalive", "closed_by_server": true, "after_s": 10.0, "configured_idle_timeout_secs": 30}

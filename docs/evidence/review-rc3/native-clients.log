@@ -1,0 +1,32 @@
+# independent native-client check, rc.3 binaries c93e21723e5041e7d5889b9afc1f8334869f2035c05800cfd6ff9e0ced584839; repository migrated from an rc.2 catalog and refreshed by rc.3
+== APT client debian:12 (debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75) apt 2.6.2 (amd64)
+PASS: apt-get update (signed InRelease, Signed-By)
+PASS: install santa-hello with dependency santa-common
+PASS: rejected tampered package bytes: Hash Sum mismatch;
+PASS: rejected tampered InRelease: BADSIG;invalid;
+PASS: rejected repository signed by a key other than Signed-By: NO_PUBKEY;not signed;
+PASS: refresh after restoring the trust anchor
+== APT client ubuntu:24.04 (ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391) apt 2.8.4 (amd64)
+PASS: apt-get update (signed InRelease, Signed-By)
+PASS: install santa-hello with dependency santa-common
+PASS: rejected tampered package bytes: Hash Sum mismatch;
+PASS: rejected tampered InRelease: BADSIG;invalid;
+PASS: rejected repository signed by a key other than Signed-By: NO_PUBKEY;not signed;
+PASS: refresh after restoring the trust anchor
+== RPM client fedora:43 (fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5) dnf dnf5 version 5.2.18.0
+PASS: refresh (signed repomd.xml)
+PASS: install santa-hello with dependency santa-common (gpgcheck on)
+PASS: rejected tampered package bytes: checksum;
+PASS: rejected tampered repomd.xml: GPG;PGP;
+== RPM client almalinux:9 (almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047) dnf 4.14.0
+PASS: refresh (signed repomd.xml)
+PASS: install santa-hello with dependency santa-common (gpgcheck on)
+PASS: rejected tampered package bytes: checksum;
+PASS: rejected tampered repomd.xml: GPG;signature;
+== RPM client opensuse/leap:16.0 (opensuse/leap@sha256:4aabe81160354b70500ec91944ae99f8cbc6686a1846b58691e10995baeda9f8) zypper zypper 1.14.102
+PASS: refresh (signed repomd.xml)
+PASS: install santa-hello with dependency santa-common (gpgcheck on)
+PASS: rejected tampered package bytes: checksum;corrupt;
+PASS: rejected tampered repomd.xml: gpg;signature;
+== result: 0 failure(s)
+rc=0

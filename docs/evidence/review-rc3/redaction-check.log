@@ -1,0 +1,2 @@
+# verification of the rc.3 path redaction: for each docs/evidence/rc3/*.log, the write-protected raw original outside the repository was transformed with exactly the substitutions documented in docs/evidence/rc3/README.md and compared with the repository copy (minus its header line)
+identical after documented substitutions: 29; mismatches: 0
