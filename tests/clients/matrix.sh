@@ -74,6 +74,10 @@ for img in "$@"; do
   docker rm -f "$name" >/dev/null
 done
 echo "== server logs (tail)"; docker exec "$net-srv" sh -c 'tail -n 3 /var/log/santa-manage.log; tail -n 2 /var/log/santa-serve.log'
-echo "== serve 404 responses (excluding the expected traversal and missing-path probes): $(docker exec "$net-srv" sh -c 'grep -c "\"status\":404" /var/log/santa-serve.log' || true)"
-docker exec "$net-srv" sh -c 'grep "\"status\":404" /var/log/santa-serve.log | head -5' || true
+# Every 404 by path (content digests shortened). Clients probe optional files
+# (APT Translation/compression variants, Zypper media.1/media and
+# repomd.xml.key) and the harness probes traversal paths; any other 404 for a
+# published file is a defect.
+echo "== serve 404 responses by path: $(docker exec "$net-srv" sh -c 'grep -c "\"status\":404" /var/log/santa-serve.log' || true)"
+docker exec "$net-srv" sh -c 'grep "\"status\":404" /var/log/santa-serve.log | sed -n "s/.*\"path\":\"\([^\"]*\)\".*/\1/p" | sed "s#sha256/[0-9a-f]\{64\}#sha256/<digest>#" | sort | uniq -c' || true
 [ -z "$failed" ] || { echo "FAILED clients:$failed"; exit 1; }
