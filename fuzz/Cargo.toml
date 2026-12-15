@@ -57,3 +57,9 @@ path = "fuzz_targets/rpm_extract.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "trust_material"
+path = "fuzz_targets/trust_material.rs"
+test = false
+doc = false

@@ -87,6 +87,9 @@ tests/perf/perf.sh                                      # RSS / scale / streamin
 tests/perf/serve-ab.sh <bin-A> <bin-B>                  # A/B serving throughput of two binaries
 scripts/release-candidate.sh                            # double build, provenance, SBOMs, test signature, verification
 tests/offline-smoke.sh dist                             # offline install and smoke test
+tests/saturation.sh <bin>                               # serving saturation by progressing slow readers
+tests/clients/overload.sh <bin>                         # dnf5 / APT behaviour under admission limits
+tests/run-gates.sh dist <new-dir> [prev-bin] [patterns] # every local gate, raw logs, never overwrites
 cargo +nightly fuzz run deb_parse                       # fuzzing (see fuzz/)
 ```
 
