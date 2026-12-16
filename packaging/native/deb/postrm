@@ -5,7 +5,7 @@ case "$1" in
     ;;
   purge)
     santa_daemon_reload
-    santa_note "purge removed the package conffiles /etc/santa/manage.toml and /etc/santa/serve.toml (also when modified)."
+    santa_note "purge removed the conffiles /etc/santa/manage.toml" "and /etc/santa/serve.toml (also when modified)."
     santa_removal_notice
     ;;
 esac

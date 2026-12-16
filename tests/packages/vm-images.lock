@@ -1,0 +1,6 @@
+# Cloud images for booted-systemd VM tests (tests/packages/vm-run.sh),
+# pinned by SHA-256 (published CHECKSUM files of the distributions,
+# checked 2026-12-16). Update deliberately and record it in the evidence.
+#
+# name          sha256                                                            url
+almalinux-9     8d1aefbea25472d141055c2aa0a9da383fae2a948d676de8a689b47f74c1ee5b  https://repo.almalinux.org/almalinux/9/cloud/x86_64/images/AlmaLinux-9-GenericCloud-9.9-20261130.x86_64.qcow2

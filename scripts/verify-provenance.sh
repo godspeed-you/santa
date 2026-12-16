@@ -1,4 +1,6 @@
 #!/bin/sh
+# HISTORICAL: verifies the v0.1.0 release format (OpenPGP SHA256SUMS.asc).
+# Santa >= 0.1.1 releases: scripts/verify-release.sh.
 # Independently verifies a release(-candidate) directory against a source
 # repository and an expected commit. Exits non-zero on any mismatch.
 #

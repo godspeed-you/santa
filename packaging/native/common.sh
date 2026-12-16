@@ -10,9 +10,11 @@ SANTA_MANAGE=santa-manage
 SANTA_SERVE=santa-serve
 SANTA_ADMIN=santa-admin
 
-santa_die() { echo "santa: ERROR: $*" >&2; echo "santa: nothing was changed by this step; see /usr/share/doc/santa/OPERATIONS.md section 2" >&2; exit 1; }
-santa_warn() { echo "santa: WARNING: $*" >&2; }
-santa_note() { echo "santa: $*" >&2; }
+# Messages are kept below 72 columns per line: some package managers
+# (dnf5) truncate longer scriptlet output lines.
+santa_die() { for _l in "$@"; do echo "santa: ERROR: $_l" >&2; done; echo "santa: ERROR: nothing was changed by this step;" >&2; echo "santa: ERROR: see /usr/share/doc/santa/OPERATIONS.md section 2" >&2; exit 1; }
+santa_warn() { for _l in "$@"; do echo "santa: WARNING: $_l" >&2; done; }
+santa_note() { for _l in "$@"; do echo "santa: $_l" >&2; done; }
 
 # Highest system uid/gid: login.defs SYS_UID_MAX / UID_MIN - 1, default 999.
 santa_sys_max() {
@@ -36,20 +38,20 @@ santa_check_user() {
   _e=$(getent passwd "$1") || return 0
   _uid=$(echo "$_e" | cut -d: -f3); _gid=$(echo "$_e" | cut -d: -f4); _sh=$(echo "$_e" | cut -d: -f7)
   _max=$(santa_sys_max)
-  [ "$_uid" -ne 0 ] || santa_die "existing account $1 has uid 0"
-  [ "$_gid" -ne 0 ] || santa_die "existing account $1 has primary group 0"
-  [ "$_uid" -le "$_max" ] || santa_die "existing account $1 (uid $_uid) is not a system account (system uids end at $_max)"
+  [ "$_uid" -ne 0 ] || santa_die "$1 has uid 0"
+  [ "$_gid" -ne 0 ] || santa_die "$1 has primary group 0"
+  [ "$_uid" -le "$_max" ] || santa_die "$1 (uid $_uid) is not a system account" "(system uids end at $_max)"
   case $_sh in
     */nologin|*/false) ;;
-    *) santa_die "existing account $1 has an interactive shell ($_sh)" ;;
+    *) santa_die "$1 has an interactive shell: $_sh" ;;
   esac
 }
 
 santa_check_group() {
   _e=$(getent group "$1") || return 0
   _gid=$(echo "$_e" | cut -d: -f3)
-  [ "$_gid" -ne 0 ] || santa_die "existing group $1 has gid 0"
-  [ "$_gid" -le "$(santa_sys_max)" ] || santa_die "existing group $1 (gid $_gid) is not a system group"
+  [ "$_gid" -ne 0 ] || santa_die "group $1 has gid 0"
+  [ "$_gid" -le "$(santa_sys_max)" ] || santa_die "group $1 (gid $_gid) is not a system group"
 }
 
 # Cross-identity boundary: the serving identity is distinct from the
@@ -62,13 +64,13 @@ santa_check_boundary() {
   fi
   _ag=$(santa_gid "$SANTA_ADMIN")
   if [ -n "$_su" ] && [ -n "$_ag" ]; then
-    [ "$(santa_gid_of_user "$SANTA_SERVE")" != "$_ag" ] || santa_die "$SANTA_SERVE has $SANTA_ADMIN as its primary group"
+    [ "$(santa_gid_of_user "$SANTA_SERVE")" != "$_ag" ] || santa_die "$SANTA_SERVE has primary group $SANTA_ADMIN" "(the management socket group)"
     case ",$(getent group "$SANTA_ADMIN" | cut -d: -f4)," in
-      *",$SANTA_SERVE,"*) santa_die "$SANTA_SERVE is a member of $SANTA_ADMIN (management socket group)" ;;
+      *",$SANTA_SERVE,"*) santa_die "$SANTA_SERVE is a member of $SANTA_ADMIN" "(the management socket group)" ;;
     esac
   fi
   if [ -n "$_su" ] && [ -n "$_mu" ] && [ "$(santa_gid_of_user "$SANTA_SERVE")" = "$(santa_gid_of_user "$SANTA_MANAGE")" ]; then
-    santa_die "$SANTA_SERVE and $SANTA_MANAGE share their primary group"
+    santa_die "$SANTA_SERVE and $SANTA_MANAGE share a primary group"
   fi
 }
 
@@ -80,7 +82,7 @@ santa_check_paths() {
   for _d in $SANTA_DIRS; do
     _p=${_d%%:*}
     if [ -L "$_p" ]; then
-      santa_die "$_p is a symbolic link; a custom layout must be adopted manually (OPERATIONS.md section 2b)"
+      santa_die "$_p is a symbolic link;" "custom layouts are adopted manually (OPERATIONS.md 2b)"
     fi
     if [ -e "$_p" ] && [ ! -d "$_p" ]; then
       santa_die "$_p exists and is not a directory"
@@ -90,7 +92,7 @@ santa_check_paths() {
   # not writable by group or others.
   for _p in /etc/santa /var/lib/santa; do
     [ -d "$_p" ] || continue
-    [ "$(stat -c %u "$_p")" = 0 ] || santa_die "$_p is not owned by root (owner uid $(stat -c %u "$_p"))"
+    [ "$(stat -c %u "$_p")" = 0 ] || santa_die "$_p is not owned by root (uid $(stat -c %u "$_p"))"
     case $(stat -c %A "$_p") in
       ?????w????|????????w?) santa_die "$_p is writable by group or others" ;;
     esac
@@ -134,7 +136,7 @@ santa_create_dirs() {
     if [ -d "$_p" ]; then
       _ao=$(stat -c %U "$_p"); _am=$(stat -c %a "$_p")
       if [ "$_ao" != "$_o" ] || [ "$_am" != "$_m" ]; then
-        santa_warn "$_p is $_ao mode $_am (documented: $_o mode $_m); left unchanged - santa manage validates it at start"
+        santa_warn "$_p is $_ao mode $_am" "  (documented: $_o mode $_m); left unchanged," "  santa manage validates the layout at start"
       fi
       continue
     fi
@@ -161,11 +163,11 @@ santa_tmpfiles() {
 santa_adoption_hints() {
   for _u in $SANTA_UNITS; do
     if [ -f "/etc/systemd/system/$_u" ] && [ ! -L "/etc/systemd/system/$_u" ]; then
-      santa_warn "/etc/systemd/system/$_u overrides the packaged unit (it may run /usr/local/bin/santa); to adopt the packaged unit, compare, remove the local copy, run systemctl daemon-reload and restart (OPERATIONS.md section 2b)"
+      santa_warn "/etc/systemd/system/$_u" "  overrides the packaged unit (and may run" "  /usr/local/bin/santa); adopt it: OPERATIONS.md 2b"
     fi
   done
   if [ -e /usr/local/bin/santa ]; then
-    santa_warn "/usr/local/bin/santa exists and usually precedes /usr/bin/santa in PATH; remove it after adopting the package (OPERATIONS.md section 2b)"
+    santa_warn "/usr/local/bin/santa exists and precedes" "  /usr/bin/santa in PATH; remove it when adopting" "  the package (OPERATIONS.md 2b)"
   fi
 }
 
@@ -174,14 +176,13 @@ santa_upgrade_notice() {
   santa_systemd_running || return 0
   for _u in $SANTA_UNITS; do
     if systemctl is-active --quiet "$_u" 2>/dev/null; then
-      santa_warn "$_u is running the previous santa binary; restart it explicitly when convenient: systemctl restart $_u"
+      santa_warn "$_u runs the previous binary;" "  restart it when convenient: systemctl restart $_u"
     fi
   done
 }
 
 santa_install_notice() {
-  santa_note "installed; no service was enabled or started and no listener was opened."
-  santa_note "bootstrap: /usr/share/doc/santa/OPERATIONS.md section 2a (santa init, key generation, systemctl enable --now)"
+  santa_note "installed; no service was enabled or started" "and no listener was opened. Bootstrap:" "/usr/share/doc/santa/OPERATIONS.md section 2a"
 }
 
 # Package removal: stop and disable the packaged units (their files are
@@ -195,6 +196,5 @@ santa_stop_disable() {
 }
 
 santa_removal_notice() {
-  santa_note "preserved: /var/lib/santa (catalog, objects, publications, audit), /etc/santa/keys, /etc/santa/trusted, other files below /etc/santa, and the accounts $SANTA_MANAGE, $SANTA_SERVE and group $SANTA_ADMIN."
-  santa_note "destructive cleanup is a separate, explicit operator action (OPERATIONS.md section 2c)."
+  santa_note "preserved: /var/lib/santa (catalog, objects," "publications, audit), /etc/santa/keys, /etc/santa/trusted," "other files in /etc/santa, the accounts $SANTA_MANAGE," "$SANTA_SERVE and the group $SANTA_ADMIN. Destructive" "cleanup is a separate operator action (OPERATIONS.md 2c)."
 }

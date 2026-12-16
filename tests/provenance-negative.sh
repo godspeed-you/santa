@@ -1,4 +1,6 @@
 #!/bin/sh
+# HISTORICAL: negative tests of the v0.1.0 release format. Santa >= 0.1.1:
+# tests/release/verify-negative.sh.
 # Negative tests for scripts/verify-provenance.sh on a release(-candidate)
 # directory: each manipulation must make verification fail.
 #   tests/provenance-negative.sh <dist-dir> <git-repo> <commit> [signing-key.asc | -]

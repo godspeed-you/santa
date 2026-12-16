@@ -89,8 +89,11 @@ for dp, dns, fns in os.walk(root):
         lines.append(f"{hashlib.md5(open(p, 'rb').read()).hexdigest()}  {rel}\n")
 open(f"{deb}/md5sums", "w").write("".join(sorted(lines, key=lambda l: l[34:])))
 os.chmod(f"{deb}/md5sums", 0o644); os.chmod(f"{deb}/control", 0o644); os.chmod(f"{deb}/conffiles", 0o644)
-def rpm(body):  # RPM expands %; the shell code must keep literal percent signs
-    return (common + "\n# --- package-specific part ---\n" + body).replace("%", "%%")
+def rpm(body):  # RPM expands %; the shell code must keep literal percent signs.
+    # RPM scriptlets do not stop on errors by themselves: set -e, as in the
+    # DEB maintainer scripts, so a failing step (e.g. useradd in %pre)
+    # aborts the transaction instead of installing a half-provisioned package.
+    return ("set -e\n" + common + "\n# --- package-specific part ---\n" + body).replace("%", "%%")
 spec = open(f"{nd}/rpm/santa.spec.in").read().replace("@VERSION@", version)
 spec = spec.replace("@PRE@", rpm('santa_preflight\nsanta_create_accounts'))
 spec = spec.replace("@POST@", rpm('santa_create_dirs\nsanta_daemon_reload\nsanta_tmpfiles\nsanta_adoption_hints\nif [ "$1" -gt 1 ]; then santa_upgrade_notice; else santa_install_notice; fi'))
@@ -139,5 +142,28 @@ rpmbuild -bb --quiet --target '"$arch"' \
 cp /work/rpm/RPMS/'"$arch"'/'"$rpm"' /out/
 chown '"$(id -u):$(id -g)"' /out/'"$deb"' /out/'"$rpm"'
 '
+python3 -I - "$out" "$arch" "$debarch" "$deb" "$rpm" "$bsha" "$version" "$image" "$snapshot" "$dpkgv" "$rpmv" "$SOURCE_DATE_EPOCH" "$test_version" <<'PY2'
+import hashlib, json, sys
+out, arch, debarch, deb, rpm, bsha, version, image, snapshot, dpkgv, rpmv, epoch, test = sys.argv[1:]
+d = lambda f: hashlib.sha256(open(f"{out}/{f}", "rb").read()).hexdigest()
+info = {
+    "schema": "santa-packaging-info/1", "arch": arch, "version": version, "test_only": bool(test),
+    "toolchain": {"image": image, "debian_snapshot": snapshot, "dpkg": dpkgv, "rpm": rpmv,
+                  "lock": "packaging/native/toolchain.lock"},
+    "source_date_epoch": int(epoch),
+    "options": {
+        "deb": "dpkg-deb --root-owner-group --threads-max=1 -Zxz -z6 --build",
+        "rpm": "rpmbuild -bb --target <arch> _buildhost=reproducible _vendor=unknown use_source_date_epoch_as_buildtime=1 "
+               "build_mtime_policy=clamp_to_source_date_epoch _binary_payload=w19.zstdio _binary_filedigest_algorithm=8 "
+               "_build_id_links=none debug_package=%{nil} __os_install_post=%{nil}",
+        "normalization": "files 0644, directories 0755, /usr/bin/santa 0755, owner root:root, mtimes = SOURCE_DATE_EPOCH, umask 022",
+    },
+    "packages": [
+        {"name": deb, "format": "deb", "architecture": debarch, "sha256": d(deb), "embedded_binary": "/usr/bin/santa", "embedded_binary_sha256": bsha},
+        {"name": rpm, "format": "rpm", "architecture": arch, "sha256": d(rpm), "embedded_binary": "/usr/bin/santa", "embedded_binary_sha256": bsha},
+    ],
+}
+json.dump(info, open(f"{out}/packaging-info-{arch}.json", "w"), indent=1, sort_keys=True)
+PY2
 for f in "$deb" "$rpm"; do echo "$(sha256sum "$out/$f" | cut -c1-64)  $out/$f"; done
 echo "binary: $bsha"
