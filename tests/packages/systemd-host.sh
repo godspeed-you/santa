@@ -155,7 +155,16 @@ systemctl enable santa-manage.service santa-serve.service >/dev/null 2>&1
 MP=$(mainpid santa-manage.service); SP=$(mainpid santa-serve.service)
 eq "running manage binary before upgrade = v0.1.0" "$(exe_sha $MP)" "$V010SHA"
 BEFORE=$(content_digest)
+# needrestart (default on Ubuntu 24.04) restarts services whose binary was
+# replaced after an apt run, by system policy, outside the package. Suspend
+# it for this step to test the package's own behaviour; the operator-side
+# opt-out is documented in docs/OPERATIONS.md section 2a.
+if command -v needrestart >/dev/null 2>&1; then
+  echo "  note: needrestart present ($(needrestart -v 2>&1 | grep -m1 -o 'needrestart v[0-9.]*' || echo unknown version)); suspended for the upgrade (NEEDRESTART_SUSPEND=1)"
+  export NEEDRESTART_SUSPEND=1
+fi
 install_pkg "$PKG" > /tmp/up.log 2>&1 || { cat /tmp/up.log; die "upgrade"; }
+unset NEEDRESTART_SUSPEND
 grep 'santa:' /tmp/up.log | sed 's/^/    | /'
 eq "manage not restarted by the upgrade (same MainPID)" "$(mainpid santa-manage.service)" "$MP"
 eq "serve not restarted by the upgrade (same MainPID)" "$(mainpid santa-serve.service)" "$SP"

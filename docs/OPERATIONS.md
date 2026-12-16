@@ -119,6 +119,16 @@ disabled unit and **never restart a running service**: the old process
 keeps running the replaced binary until you restart it, and the package
 prints a warning. Check and restart explicitly:
 
+System tools may restart services on their own: `needrestart` (installed
+and set to restart automatically in non-interactive runs on Ubuntu 24.04)
+restarts services whose binary was replaced after an `apt` run. That is
+system policy, not the package. To keep Santa's restarts under explicit
+operator control on such systems:
+
+```sh
+echo '$nrconf{override_rc}{qr(^santa-(manage|serve)\.service$)} = 0;' | sudo tee /etc/needrestart/conf.d/santa.conf
+```
+
 ```sh
 readlink /proc/$(systemctl show -p MainPID --value santa-serve)/exe   # "(deleted)" = old binary still running
 sudo systemctl restart santa-manage santa-serve
