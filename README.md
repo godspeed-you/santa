@@ -18,7 +18,7 @@ reprepro, aptly, createrepo_c, dpkg, rpm, GnuPG, Python, database server or
 web server is needed at runtime. Published trees are ordinary static files
 that also work on any HTTP server without Santa.
 
-Status: **v0.1.0 in release preparation** (not yet published). See
+Status: **v0.1.0** (first release). See
 `docs/RELEASE-READINESS-V010.md` for the release state,
 `docs/RELEASE-NOTES-V010.md` for what is included and the known
 limitations, and `docs/COMPATIBILITY.md` for the tested systems.
@@ -27,11 +27,19 @@ limitations, and `docs/COMPATIBILITY.md` for the tested systems.
 
 Download the binary for your architecture (`santa-0.1.0-x86_64-linux-musl`
 or `santa-0.1.0-aarch64-linux-musl`) together with `SHA256SUMS`,
-`SHA256SUMS.asc` and `SANTA-RELEASE-KEY.asc`, compare the release key
-fingerprint with the one published by the project owner, then verify:
+`SHA256SUMS.asc` and `SANTA-RELEASE-KEY.asc`, and check that the release
+key has this fingerprint (`gpg --show-keys SANTA-RELEASE-KEY.asc`):
+
+```
+Santa release signing key (v0.1.x)
+7C19 03E9 7925 328A B47F  5E1C A2CF 5A98 1D67 25B6
+```
+
+Then verify:
 
 ```sh
-gpgv --keyring ./SANTA-RELEASE-KEY.asc SHA256SUMS.asc SHA256SUMS
+gpg --dearmor < SANTA-RELEASE-KEY.asc > santa-release-key.gpg   # gpgv needs a binary keyring
+gpgv --keyring ./santa-release-key.gpg SHA256SUMS.asc SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 install -m 0755 santa-0.1.0-x86_64-linux-musl /usr/local/bin/santa
 santa --version          # version, source commit and tree

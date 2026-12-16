@@ -130,9 +130,11 @@ exception).
 | `santa-0.1.0-x86_64-linux-musl.spdx.json` | `7d89e70e983f6eaf513cd8e63d852f0b4b901ecf2ed9276474d05ab727b865c2` | SPDX 2.3, 178 packages |
 | `santa-0.1.0-aarch64-linux-musl.spdx.json` | `5661ab0f78d0a4eb7dfcf064deefe0de1bc11e2875e65c35b204acaf661b31e5` | SPDX 2.3 |
 
-`SHA256SUMS` (binaries, provenance, build-info) is in
-`docs/evidence/release/artifacts/`. The SBOMs carry a creation timestamp
-and are not part of `SHA256SUMS`, matching the RC procedure.
+`SHA256SUMS` covers all seven files above (binaries, SBOMs, provenance,
+build-info); it is in `docs/evidence/release/artifacts/` together with
+`SHA256SUMS.asc` and `SANTA-RELEASE-KEY.asc`. (Correction 2026-12-16: an
+earlier version of this paragraph wrongly said that the SBOMs were not
+covered.)
 
 These are new artifacts; rc.3 and rc.4 hashes are not reused.
 
@@ -151,16 +153,25 @@ These are new artifacts; rc.3 and rc.4 hashes are not reused.
 
 ## 9. Production signing status
 
-**Not signed.** The artifacts were built with `SANTA_RELEASE_SIGNING=external`:
-no test signature, `provenance.json` records `signing.mode = "external"`.
-The procedure for the owner is `docs/RELEASE-SIGNING.md`
-(`scripts/sign-release.sh`, verification instructions, trust anchor). The
-signing script was exercised end to end with a **throwaway** key on a copy
-of the release directory (`docs/evidence/release/sign-release-dryrun.log`:
-refusal of a directory with an RC test key, signature, refusal to
-overwrite, `sqv` verification and 5/5 negative tests with that key);
-that signature is not a release signature and was discarded. **G20 stays
-BLOCKED** until the owner has signed and published the fingerprint.
+**Signed and verified (2026-12-16).** At the owner's instruction (O-03 as
+changed on 2026-12-16) the implementing agent created the Santa release
+signing key — OpenPGP v4 Ed25519, no expiry, "Santa release signing key
+(v0.1.x)", fingerprint **`7C1903E97925328AB47F5E1CA2CF5A981D6725B6`** — in
+a dedicated GnuPG directory outside the repository, kept a revocation
+certificate, and signed the unchanged release directory with
+`scripts/sign-release.sh`. No artifact was rebuilt or replaced.
+
+Verification (`docs/evidence/release/production-signature-verification.log`):
+fingerprint of `SANTA-RELEASE-KEY.asc` equals the fingerprint recorded at
+key creation; `gpgv` VALIDSIG by that key; `provenance.json` signing mode
+`external` and no RC test key present; binary digests equal the approved
+values; every release file covered by `SHA256SUMS`; `verify-provenance.sh`
+with the release key (sqv, commit, tree, archive and lock digests,
+embedded identity) VERIFY OK; 5/5 negative tests; the rc.4 test signature
+is rejected. The signed `provenance.json` describes the originally planned
+"owner-held" custody; the actual custody is recorded in
+`docs/RELEASE-SIGNING.md`. The signing dry run with a throwaway key
+(`sign-release-dryrun.log`) is unrelated to this signature.
 
 ## 10. Final acceptance matrix
 

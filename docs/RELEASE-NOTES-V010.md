@@ -5,8 +5,9 @@ verifies and stores them by SHA-256, generates native repository metadata,
 publishes signed static repository generations and serves them to standard
 package managers. It has no external runtime dependencies.
 
-Status: **release in preparation** — not published until the owner
-authorizes publication (`docs/RELEASE-READINESS-V010.md`).
+Status: **released** (first release). Release commit
+`b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37`, tag
+`v0.1.0`.
 
 ## What is included
 
@@ -43,8 +44,15 @@ Tested systems only (owner decision O-06); details and versions in
 
 1. Download the binary for your architecture, `SHA256SUMS`,
    `SHA256SUMS.asc` and `SANTA-RELEASE-KEY.asc`.
-2. Compare the release key fingerprint with the one published by the owner
-   and verify the signature and digests (`docs/RELEASE-SIGNING.md`).
+2. Check the release key fingerprint
+   **`7C19 03E9 7925 328A B47F  5E1C A2CF 5A98 1D67 25B6`** ("Santa release signing key (v0.1.x)") and verify the
+   signature and digests (`docs/RELEASE-SIGNING.md`).
+
+| Artifact | SHA-256 |
+|---|---|
+| `santa-0.1.0-x86_64-linux-musl` | `45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881` |
+| `santa-0.1.0-aarch64-linux-musl` | `0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b` |
+
 3. Install and set up the two roles as described in `docs/OPERATIONS.md`
    §2 (directory ownership, users, systemd units in `packaging/`).
 

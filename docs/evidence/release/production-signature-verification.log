@@ -1,0 +1,46 @@
+# Production signature verification of the v0.1.0 release directory, 2026-12-16T06:21:31Z
+# expected release key fingerprint (recorded at key creation, not taken from the signature files): 7C1903E97925328AB47F5E1CA2CF5A981D6725B6
+== 1. fingerprint of the shipped public key
+SANTA-RELEASE-KEY.asc: 7C1903E97925328AB47F5E1CA2CF5A981D6725B6
+PASS: matches the expected fingerprint
+algorithm: 22 (22 = EdDSA/Ed25519), secret material in file: 0
+== 2. signature over SHA256SUMS with gpgv (fresh keyring from the public key only)
+  gpgv: Signatur vom Mi 16 Dez 2026 07:21:07 CET
+  gpgv:                mittels EDDSA-Schlüssel 7C1903E97925328AB47F5E1CA2CF5A981D6725B6
+  gpgv: Korrekte Signatur von "Santa release signing key (v0.1.x)"
+  VALIDSIG signer 7C1903E97925328AB47F5E1CA2CF5A981D6725B6
+PASS: signed by the expected key
+== 3. not a test signature
+provenance signing: {'identity': 'owner-held production OpenPGP release key; detached signature SHA256SUMS.asc over SHA256SUMS, made after the build by the key holder (docs/RELEASE-SIGNING.md)', 'mode': 'external'}
+PASS: no RC test key in the release directory
+== 4. binary digests against the approved values
+santa-0.1.0-x86_64-linux-musl: OK
+santa-0.1.0-aarch64-linux-musl: OK
+== 5. checksum coverage of every release file
+  build-info-aarch64.json: covered by SHA256SUMS
+  build-info-x86_64.json: covered by SHA256SUMS
+  provenance.json: covered by SHA256SUMS
+  santa-0.1.0-aarch64-linux-musl: covered by SHA256SUMS
+  santa-0.1.0-aarch64-linux-musl.spdx.json: covered by SHA256SUMS
+  santa-0.1.0-x86_64-linux-musl: covered by SHA256SUMS
+  santa-0.1.0-x86_64-linux-musl.spdx.json: covered by SHA256SUMS
+  SANTA-RELEASE-KEY.asc: authentication material
+  SHA256SUMS: authentication material
+  SHA256SUMS.asc: authentication material
+PASS: all listed digests
+== 6. provenance, source identity, archive and lock digests, embedded identity (scripts/verify-provenance.sh with the release key)
+ok: SHA256SUMS signature (sqv) and all digests
+ok: provenance binds commit b3722e974b86 tree 6a878b53948c to 2 artifacts
+ok: santa-0.1.0-x86_64-linux-musl --version embeds the source identity
+ok: every artifact embeds commit and tree
+VERIFY OK
+== 7. negative tests with the release key
+PASS: unmodified release verifies against b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37
+PASS: verification against a different commit (1ad8626d473821317d8d3fa852a26b5c046002554828acb15e4c328957b8e497) fails
+PASS: a modified artifact fails verification
+PASS: provenance re-pointed to another commit (checksums recomputed, not re-signed) fails
+PASS: tampered provenance fails
+== 8. a test signature is rejected
+PASS: the rc.4 test signature does not verify against the release key
+== 9. embedded version and build identity
+santa 0.1.0 (source commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, tree 6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496)

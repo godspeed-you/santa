@@ -1,15 +1,29 @@
 # Santa release signing and verification
 
-Owner decision O-03 (2026-12-15): Santa release artifacts are authenticated
-by an **owner-held OpenPGP Ed25519 release key** that is created and kept
-offline by the owner. The key never exists on a build host, in CI, in the
-repository or in a release artifact.
+Santa release artifacts are authenticated by the **Santa release signing
+key**, an OpenPGP v4 Ed25519 key without expiry date:
+
+```
+Santa release signing key (v0.1.x)
+7C19 03E9 7925 328A B47F  5E1C A2CF 5A98 1D67 25B6
+```
+
+**Custody (owner decision O-03, as changed on 2026-12-16).** The plan of
+2026-12-15 was a key created and kept offline by the owner. On 2026-12-16
+the owner instructed the implementing agent to create the key and sign
+v0.1.0 itself. The key was therefore generated on the owner's build host in
+a dedicated GnuPG directory outside the repository (mode 0700), together
+with a revocation certificate; it was never in CI, in the repository or in
+a release artifact. The signed `provenance.json` of v0.1.0 still describes
+the originally planned custody ("owner-held … key"); this paragraph is the
+authoritative record. The owner intends to move the secret key offline and
+protect it with a passphrase.
 
 ## Three separate kinds of keys
 
 | Key | Purpose | Where it lives |
 |---|---|---|
-| **Release key** (this document) | signs `SHA256SUMS` of a Santa release (binaries, SBOMs, provenance, build-info) | owner's offline system only |
+| **Release key** (this document) | signs `SHA256SUMS` of a Santa release (binaries, SBOMs, provenance, build-info) | the owner's private key store only (see "Custody") |
 | Repository metadata signing keys | sign APT `InRelease`/`Release.gpg`, `repomd.xml.asc`, generic manifests, export inventories of a *deployment* | the operator's `keys_dir` on the management host (`docs/OPERATIONS.md` §3) |
 | Package-signing keys | sign RPM packages (upstream authorities) | the package authors; Santa only holds their public certificates in `trusted_keys_dir` |
 
@@ -51,7 +65,9 @@ repository's `README.md`, and the owner's account on the hosting
 platform). Users compare the fingerprint of `SANTA-RELEASE-KEY.asc`
 against at least one of those channels.
 
-Release key fingerprint: **pending — to be published by the owner (O-03).**
+Release key fingerprint: **`7C1903E97925328AB47F5E1CA2CF5A981D6725B6`** — published in this file, in
+`README.md`, in `docs/RELEASE-NOTES-V010.md` and in the GitHub release
+notes of v0.1.0.
 
 ## Verifying a release (users)
 
@@ -59,7 +75,8 @@ Release key fingerprint: **pending — to be published by the owner (O-03).**
 # 1. fingerprint of the shipped public key, compare with the published one
 gpg --show-keys --with-fingerprint SANTA-RELEASE-KEY.asc
 # 2. signature over the checksum list (gpgv or Sequoia sqv)
-gpgv --keyring ./SANTA-RELEASE-KEY.asc SHA256SUMS.asc SHA256SUMS
+gpg --dearmor < SANTA-RELEASE-KEY.asc > santa-release-key.gpg   # gpgv needs a binary keyring
+gpgv --keyring ./santa-release-key.gpg SHA256SUMS.asc SHA256SUMS
 #    or: sqv --keyring SANTA-RELEASE-KEY.asc SHA256SUMS.asc SHA256SUMS
 # 3. digests of the downloaded files
 sha256sum -c --ignore-missing SHA256SUMS

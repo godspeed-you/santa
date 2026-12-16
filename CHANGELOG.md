@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — unreleased (release in preparation)
+## 0.1.0 — 2026-12-16
 
 First release. Based on `0.1.0-rc.3`, which passed the final independent
 review (`docs/INDEPENDENT-REVIEW-V010-RC3.md`), plus one production fix
