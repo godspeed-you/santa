@@ -33,3 +33,5 @@ docs/evidence/release/gates/suite-2.log:generic-api-key:181
 docs/evidence/release/gates/suite-3.log:generic-api-key:181
 docs/evidence/release/gates/suite-4.log:generic-api-key:181
 docs/evidence/release/gates/suite-5.log:generic-api-key:181
+# Public fingerprint of the Santa release signing key in the signature verification log; not a secret.
+docs/evidence/release/production-signature-verification.log:generic-api-key:4
