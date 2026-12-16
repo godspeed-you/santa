@@ -72,6 +72,15 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 | O-14 | RP-02 (production defect found by hosted CI on 2026-12-15): intermittent 404 from `openat2` EAGAIN | FIXED in `0.1.0-rc.4` (`src/serve.rs` `open_beneath`: bounded retry, containment unchanged). Material production-code change after the reviewed rc.3 → **targeted independent re-verification required** before the final release (task instruction); G19 approval covers rc.3 only until then. | **Independently verified 2026-12-16** (`docs/INDEPENDENT-REVIEW-V010-FINAL.md`): reproduced on rc.3 (35 × 404 in 20,000 requests), resolved in the release binary; containment unchanged.
 | O-15 | RP-03 (LOW, pre-existing since D-11): after more than one publication per second, mutable files carry mtimes ahead of the clock and `santa serve` sends a `Last-Modified` later than `Date` (RFC 9110 MUST NOT). No security impact (clients verify signatures; a 304 only keeps the client's verified copy) and no observed client failure; surfaced as a false negative of the tamper test harness (hosted CI run 49631544237, fixed in the harness) | **DECIDED 2026-12-15:** document as a known issue in v0.1.0, fix in v0.1.1; no production-code change. |
 
+## v0.1.1 maintenance backlog (deferred; not implemented in v0.1.0)
+
+| ID | Item | Source |
+|---|---|---|
+| RP-01 | `santa artifact show` accepts the documented `sha256:` digest prefix | O-13 |
+| RP-03 | `Last-Modified` never later than the HTTP `Date` | O-15 |
+| MB-1 | `tests/recovery-trust.sh` exits non-zero on any unexpected outcome | `docs/INDEPENDENT-REVIEW-V010-FINAL.md` §5 |
+| MB-2 | transient `503` (instead of `404`) when all bounded `openat2` `EAGAIN` retries are exhausted, containment unchanged | `docs/INDEPENDENT-REVIEW-V010-FINAL.md` §2, §7 |
+
 ## Risks
 
 - R-01: rPGP does not evaluate revocation/expiry; Santa's policy code is security-relevant (review priority).

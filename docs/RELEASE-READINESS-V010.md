@@ -19,7 +19,7 @@ published.
 
 | Area | Change | Reviewed? |
 |---|---|---|
-| Production code | `src/serve.rs` only: RP-02 bounded `openat2` EAGAIN retry and its unit test (rc.4, `30c29d2`) | **targeted independent re-verification required** (§2) |
+| Production code | `src/serve.rs` only: RP-02 bounded `openat2` EAGAIN retry and its unit test (rc.4, `30c29d2`) | **independently verified 2026-12-16** (§2) |
 | Version metadata | `Cargo.toml`, `Cargo.lock`, `fuzz/Cargo.lock`: `0.1.0-rc.3` → `0.1.0-rc.4` → `0.1.0` | no functional effect; changes only the version string in the binary |
 | Release tooling | `scripts/release-candidate.sh` (`SANTA_RELEASE_SIGNING=external`), `scripts/verify-provenance.sh` (unsigned mode), `scripts/sign-release.sh` (new) | does not affect binaries; listed in the re-verification handoff |
 | Tests and CI | `tests/recovery-trust.sh`, `tests/serve-rename-race.sh`, `tests/provenance-negative.sh`, `tests/run-gates.sh`, `tests/images.lock`, `tests/lib/images.sh`, `tests/clients/matrix.sh`, `tests/clients/server-ctl.sh`, `tests/review_v010.rs` (time-independent expiry test), `.github/workflows/ci.yml` | test infrastructure only |
@@ -37,7 +37,8 @@ because hosted CI failed on test-harness defects (§6).
 | rc.1 review, rc.2 re-review, rc.3 final review | preserved unchanged (`dedc039`, `acf6696`, `d6f2b9f`) |
 | G19 for rc.3 | **PASS** (`docs/INDEPENDENT-REVIEW-V010-RC3.md`); N-01…N-05 independently verified |
 | Mandatory regression tests | all enabled; the only ignored test is the reviewer's N3-01 limitation demonstration, which CI runs explicitly |
-| RP-02 (found by hosted CI after the review) | fixed in rc.4; **targeted independent re-verification pending** (`docs/REVIEW-HANDOFF.md`). Until it is done, G19 does not cover the release commit |
+| RP-02 (found by hosted CI after the review) | fixed in rc.4; **independently verified 2026-12-16** (`docs/INDEPENDENT-REVIEW-V010-FINAL.md`, preserved in `f5dace3`): reproduced on rc.3, resolved in the release binary, containment unchanged under concurrent mutation in both modes, byte-identical independent rebuild |
+| **G19 for the release commit `b3722e9`** | **PASS** (final independent verification) |
 | RP-01 (CLI `artifact show sha256:`) | owner decision O-13: documented workaround, fix in v0.1.1 |
 | RP-03 (`Last-Modified` later than `Date` after >1 publication/s) | owner decision O-15: documented known issue, fix in v0.1.1 |
 
@@ -74,7 +75,7 @@ hosted CI (run 49651797600, job `native-clients`).
 | O-11 | Finite capacity limitation | **Accepted** as documented |
 | O-12 | Pre-release catalog schema incompatibility | **Accepted** |
 | O-13 | RP-01 | **Decided:** workaround, fix in v0.1.1 |
-| O-14 | RP-02 | fixed; targeted re-verification required (task rule) |
+| O-14 | RP-02 | fixed and independently verified (G19 PASS for `b3722e9`) |
 | O-15 | RP-03 | **Decided:** known issue for v0.1.0, fix in v0.1.1 |
 
 Scope and consequences of each decision: `STATE.md`.
@@ -182,31 +183,36 @@ Local gate run on the release artifacts: `docs/evidence/release/gates/`
 | G16 | PASS | disk full 10/0, crash tests |
 | G17 | **PASS by owner exception** | full declared matrix with 0 failures; arm64 emulated, accepted for v0.1.0 only (O-09); tested distributions only, no RHEL/SLES claim (O-06) |
 | G18 | PASS | budgets met (§8) |
-| G19 | **BLOCKED** | PASS for rc.3; RP-02 (`src/serve.rs`) needs the targeted independent re-verification (§2) |
+| G19 | **PASS** | release commit `b3722e9`, final independent verification 2026-12-16 (§2) |
 | G20 | **BLOCKED** | reproducible, verified, unsigned; production signature (O-03) and publication authorization (O-08) outstanding |
 
 ## 11. Remaining release prerequisites
 
-1. **Targeted independent re-verification of RP-02** (`docs/REVIEW-HANDOFF.md`)
-   with a verdict recorded under G19. Production code of the release
-   commit equals rc.4.
-2. **Production signing (O-03):** the owner creates the offline Ed25519
+1. **Production signing (O-03):** the owner creates the offline Ed25519
    release key, signs `SHA256SUMS` with `scripts/sign-release.sh`,
    provides `SHA256SUMS.asc` and `SANTA-RELEASE-KEY.asc`, and publishes
-   the fingerprint (README, release notes, owner account); then
+   the fingerprint through the approved channels; then
    `scripts/verify-provenance.sh dist . b3722e97… dist/SANTA-RELEASE-KEY.asc`.
-3. **Publication authorization (O-08):** merge, tag `v0.1.0` on
+2. **Publication authorization (O-08):** merge, tag `v0.1.0` on
    `b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37`, and
    publish the release with the signed artifacts, `SHA256SUMS.asc`,
-   `SANTA-RELEASE-KEY.asc`, the SBOMs and the release notes.
+   `SANTA-RELEASE-KEY.asc`, the SBOMs, provenance and the release notes.
 
-The security channel (O-04) is configured.
+The security channel (O-04) is configured; G19 is PASS.
+
+### v0.1.1 maintenance backlog (deferred, not part of v0.1.0)
+
+| ID | Item | Source |
+|---|---|---|
+| RP-01 | accept the documented `sha256:` digest prefix in `santa artifact show` | O-13 |
+| RP-03 | keep `Last-Modified` at or before the HTTP `Date` | O-15 |
+| MB-1 | make `tests/recovery-trust.sh` exit non-zero on any unexpected outcome | final review §5 |
+| MB-2 | answer a transient `503` instead of `404` when all bounded `openat2` `EAGAIN` retries are exhausted, without weakening containment | final review §2, §7 |
 
 ## 12. Release recommendation
 
-**Do not publish yet.** Technically, the release commit `b3722e9` is
-complete: every local gate and every hosted CI job passed on it, the
-artifacts are reproducible across independent builds and two hosts, and
-the documentation is final. Publication requires items 1–3 of §11. If the
-targeted re-verification finds no issue, no rebuild is needed: the
+**Do not publish yet.** The release commit `b3722e9` is complete and
+independently verified (G19 PASS): every local gate and every hosted CI job
+passed on it, and the artifacts are reproducible across independent builds
+and hosts. Publication requires items 1–2 of §11. No rebuild is needed: the
 artifacts in §7 are signed as they are.
