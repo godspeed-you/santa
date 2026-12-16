@@ -1,6 +1,9 @@
 # Santa CI. Mandatory gates run on every push/PR; nothing is allowed to fail.
-# Third-party actions and images are pinned by commit SHA / digest. The
-# repository uses the SHA-256 object format, so it is cloned with plain git.
+# No job has signing or publication authority (that is release.yml only):
+# every job uses a read-only token. Third-party actions and images are
+# pinned by commit SHA / digest. The repository uses the SHA-256 object
+# format, so it is cloned with plain git. arm64 jobs run on native arm64
+# runners (no emulation).
 name: ci
 on:
   push:
@@ -10,6 +13,8 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   FUZZ_NIGHTLY: nightly-2026-12-01
+  V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+  V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
 jobs:
   checks:
     runs-on: ubuntu-24.04
@@ -25,9 +30,11 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets --features fault-injection -- -D warnings
       # Includes the independent review tests (tests/review_v010.rs,
-      # review_rc2.rs, review_rc3.rs), the remediation tests and
-      # tests/availability.rs. The only ignored test is the reviewer's N3-01
-      # limitation demonstration, run explicitly below.
+      # review_rc2.rs, review_rc3.rs), the remediation tests,
+      # tests/availability.rs and the v0.1.1 maintenance regressions
+      # (tests/maintenance_v011.rs). The only ignored test is the reviewer's
+      # N3-01 limitation demonstration, run explicitly below; it is not
+      # acceptance evidence for MB-1 (tests/recovery-trust.sh is).
       - run: cargo test --locked --features fault-injection
       - name: Reviewer's N3-01 limitation demonstration (documents an inherent recovery limit)
         run: cargo test --locked --features fault-injection --test review_rc3 -- --include-ignored
@@ -37,10 +44,27 @@ jobs:
           cargo install --locked cargo-deny@0.20.2 cargo-audit@0.22.2
           cargo deny check
           cargo audit   # policy: .cargo/audit.toml
-      - name: Secret scan (full history)
-        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854 detect --source /repo --no-banner --redact
+      - name: Secret scan - history reachable from exactly the tested commit (MB-3)
+        run: scripts/secret-scan.sh history "$GITHUB_SHA" .
+      - name: Secret scan - tracked files of the tested commit
+        run: scripts/secret-scan.sh tree "$GITHUB_SHA" .
+      - name: MB-3 regression - synthetic history (ancestor, merge, descendant, unrelated ref)
+        run: tests/secret-scan-history.sh
       - name: Unsafe inventory
         run: python3 -I scripts/unsafe-inventory.py x86_64-unknown-linux-musl
+      - name: Shell syntax of release, packaging and test scripts
+        run: for f in scripts/*.sh tests/*.sh tests/*/*.sh packaging/native/*.sh; do sh -n "$f"; done
+
+  secret-audit-all-refs:
+    # Separate audit scope (not the release gate): every ref of a fresh
+    # clone with the tested commit's suppressions.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout (full history; SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+      - run: scripts/secret-scan.sh all-refs .
 
   fuzz-smoke:
     runs-on: ubuntu-24.04
@@ -55,12 +79,12 @@ jobs:
       - name: Bounded fuzz smoke from the committed seed corpus (60 s per target)
         run: |
           cd fuzz
-          for t in deb_parse rpm_parse rpm_extract control_parse serve_path manifest_inventory trust_material; do
+          for t in deb_parse rpm_parse rpm_extract control_parse serve_path manifest_inventory trust_material http_validators digest_parse; do
             mkdir -p "/tmp/corpus/$t"; cp -r "seeds/$t/." "/tmp/corpus/$t/" 2>/dev/null || true
             cargo +"$FUZZ_NIGHTLY" fuzz run -O "$t" "/tmp/corpus/$t" -- -max_total_time=60 -seed=1 -rss_limit_mb=2048
           done
 
-  release-candidate:
+  candidate:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout (full history; SHA-256 object format, which actions/checkout cannot clone)
@@ -69,18 +93,39 @@ jobs:
           git checkout --quiet --detach "$GITHUB_SHA"
           test "$(git rev-parse --show-object-format)" = sha256
           git log -1 --format='tested commit %H tree %T'
-      - name: Double build from fresh clones, provenance, SBOM, test signature, verification
+      - name: Unsigned asset set - two fresh-clone builds of binaries and packages, SBOMs, provenance, strict checks
         run: scripts/release-candidate.sh dist
-      - name: Provenance negative tests
-        run: tests/provenance-negative.sh dist . "$(git rev-parse HEAD)"
       - name: Static linkage inspection
         run: |
           for f in dist/santa-*-linux-musl; do file "$f"; ! readelf -l "$f" | grep -q INTERP; ! readelf -d "$f" | grep -q NEEDED; done
+      - name: Secret and private-context scan of the release assets and extracted package payloads
+        run: |
+          mkdir -p scan/assets scan/extracted
+          cp dist/* scan/assets/
+          for p in dist/*.deb dist/*.rpm; do
+            python3 -I scripts/santa_release.py inspect "$p" > "scan/extracted/$(basename "$p").json"
+            python3 -I -c 'import json,sys,os; i=json.load(open(sys.argv[1])); [open(os.path.join(sys.argv[2], k), "w").write(v) for k,v in i["scripts"].items()]' "scan/extracted/$(basename "$p").json" "scan/extracted"
+          done
+          scripts/secret-scan.sh files scan "release assets and extracted package metadata/scripts"
+      - name: Test-only older packages 0.1.1~rc0 with the published v0.1.0 binaries (upgrade tests)
+        run: |
+          mkdir -p v010 dist-test
+          for a in x86_64 aarch64; do
+            curl -fsSL --retry 4 -o "v010/santa-0.1.0-$a-linux-musl" "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.1.0/santa-0.1.0-$a-linux-musl"
+          done
+          echo "$V010_X86_64_SHA256  v010/santa-0.1.0-x86_64-linux-musl" | sha256sum -c
+          echo "$V010_AARCH64_SHA256  v010/santa-0.1.0-aarch64-linux-musl" | sha256sum -c
+          for a in x86_64 aarch64; do
+            SANTA_PKG_TEST_VERSION=0.1.1~rc0 SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) packaging/native/build-packages.sh "$a" "v010/santa-0.1.0-$a-linux-musl" dist-test
+          done
+          rm -f dist-test/packaging-info-*.json; cp v010/* dist-test/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with: {name: release-candidate, path: dist/}
+        with: {name: candidate, path: dist/, if-no-files-found: error}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: {name: test-packages, path: dist-test/, if-no-files-found: error}
 
   native-clients:
-    needs: release-candidate
+    needs: candidate
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout (full history; SHA-256 object format, which actions/checkout cannot clone)
@@ -90,18 +135,35 @@ jobs:
           test "$(git rev-parse --show-object-format)" = sha256
           git log -1 --format='tested commit %H tree %T'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with: {name: release-candidate, path: dist}
+        with: {name: candidate, path: dist}
       - run: chmod +x dist/santa-*-linux-musl
-      - name: Real APT / DNF / Zypper against the release binary
+      - name: Real APT / DNF / Zypper against the release binary (x86_64, native)
         run: tests/clients/matrix.sh debian:12 debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 almalinux:9 almalinux:10 fedora:43 opensuse/leap:16.0
       - run: tests/clients/static-export.sh
       - run: tests/isolation.sh
       - run: tests/diskfull.sh
-      - run: tests/aarch64-smoke.sh
       - name: Offline install and smoke test
         run: tests/offline-smoke.sh dist
-      - name: Recovery with current trust material (N3-01 procedure)
+      - name: Recovery with current trust material (N3-01 procedure; asserting, MB-1)
         run: tests/recovery-trust.sh dist/santa-*-x86_64-linux-musl
+      - name: MB-1 self-test (unexpected success, wrong reason, failed setup, incomplete run)
+        run: tests/recovery-trust-selftest.sh dist/santa-*-x86_64-linux-musl
+      - name: MB-1 demonstration - an injected unexpected result fails this CI step
+        id: mb1_injected
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/inject"
+          printf '#!/bin/sh\nfor a in "$@"; do [ "$a" = draft ] && exit 0; done\nexec "%s" "$@"\n' "$(ls "$PWD"/dist/santa-*-x86_64-linux-musl)" > "$RUNNER_TEMP/inject/santa"
+          chmod +x "$RUNNER_TEMP/inject/santa"
+          tests/recovery-trust.sh "$RUNNER_TEMP/inject/santa"
+      - name: MB-1 demonstration - the previous step must have failed
+        run: |
+          echo "injected step outcome: ${{ steps.mb1_injected.outcome }}"
+          test "${{ steps.mb1_injected.outcome }}" = failure
+      - name: Containment probes against the release binary (MB-2; openat2 mode, then forced canonical fallback)
+        run: |
+          tests/serve-rename-race.sh dist/santa-*-x86_64-linux-musl on 20000
+          tests/serve-containment-modes.sh dist/santa-*-x86_64-linux-musl
       - name: Availability (reviewer harness R-03/R-04/R-10, N-02 saturation)
         run: |
           tests/review/availability.sh dist/santa-*-x86_64-linux-musl 4
@@ -109,24 +171,121 @@ jobs:
       - name: Package managers under admission limits
         run: tests/clients/overload.sh dist/santa-*-x86_64-linux-musl 2
 
-  arm64-emulated:
-    # arm64/aarch64 under qemu user-mode emulation (labeled as emulated in
-    # every log; not a native-client result, S-141).
-    needs: release-candidate
+  packages-x86_64:
+    needs: candidate
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:12", "debian:13", "ubuntu:22.04", "ubuntu:24.04", "almalinux:9", "almalinux:10", "fedora:43", "opensuse/leap:16.0"]
+    steps:
+      - name: Checkout (full history; SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: candidate, path: pkgs}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: test-packages, path: pkgs}
+      - name: Native package lifecycle (offline install, operation, reinstall, remove, purge, upgrade, adoption, conflicts)
+        env: {SANTA_V010_DIR: pkgs}
+        run: tests/packages/lifecycle.sh pkgs "${{ matrix.image }}" all x86_64
+
+  packages-arm64:
+    needs: candidate
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:12", "debian:13", "ubuntu:22.04", "ubuntu:24.04", "almalinux:9", "almalinux:10", "fedora:43", "opensuse/leap:16.0"]
+    steps:
+      - name: Checkout (full history; SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          echo "runner architecture: $(uname -m) (native)"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: candidate, path: pkgs}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: test-packages, path: pkgs}
+      - name: Native arm64 package lifecycle
+        env: {SANTA_V010_DIR: pkgs}
+        run: tests/packages/lifecycle.sh pkgs "${{ matrix.image }}" all aarch64
+
+  systemd-deb:
+    # Real booted systemd: the hosted runner VM itself (Ubuntu 24.04),
+    # disposable. Native x86_64 and native arm64.
+    needs: candidate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: x86_64, debarch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64, debarch: arm64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout (full history; SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: candidate, path: pkgs}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: test-packages, path: pkgs}
+      - name: Effective service isolation and lifecycle under booted systemd (P03)
+        run: |
+          sudo tests/packages/systemd-host.sh "$PWD/pkgs/santa_0.1.1_${{ matrix.debarch }}.deb" "$PWD/pkgs/santa_0.1.1~rc0_${{ matrix.debarch }}.deb" "$PWD/pkgs/santa-0.1.0-${{ matrix.arch }}-linux-musl"
+
+  systemd-rpm:
+    # Real booted systemd in an AlmaLinux 9 VM (KVM on the hosted runner).
+    needs: candidate
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout (full history; SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: candidate, path: dl}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: test-packages, path: dl}
+      - name: KVM and qemu
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get -qq update && sudo apt-get -qq install -y qemu-system-x86 qemu-utils >/dev/null
+          ls -l /dev/kvm
+      - name: Effective service isolation and lifecycle under booted systemd in an AlmaLinux 9 VM (P03)
+        run: |
+          mkdir vm; cp dl/santa-0.1.1-1.x86_64.rpm dl/santa-0.1.1~rc0-1.x86_64.rpm dl/santa-0.1.0-x86_64-linux-musl vm/
+          SANTA_VM_TIMEOUT=2400 tests/packages/vm-run.sh almalinux-9 vm tests/packages/systemd-host.sh \
+            /root/t/santa-0.1.1-1.x86_64.rpm /root/t/santa-0.1.1~rc0-1.x86_64.rpm /root/t/santa-0.1.0-x86_64-linux-musl
+
+  arm64-native:
+    # aarch64 server and arm64 clients on native arm64 hardware (hosted
+    # arm64 runner); replaces the v0.1.0 emulated job (owner exception O-09
+    # applied to v0.1.0 only).
+    needs: candidate
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout (full history; SHA-256 object format, which actions/checkout cannot clone)
         run: |
           git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
           git checkout --quiet --detach "$GITHUB_SHA"
           test "$(git rev-parse --show-object-format)" = sha256
-          git log -1 --format='tested commit %H tree %T'
+          echo "runner: $(uname -m), $(nproc) CPUs (native)"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with: {name: release-candidate, path: dist}
+        with: {name: candidate, path: dist}
       - run: chmod +x dist/santa-*-linux-musl
-      - name: Register qemu-aarch64 (binfmt, digest-pinned)
-        run: docker run --privileged --rm tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64
-      - name: arm64 clients against the x86_64 server
-        run: SANTA_CLIENT_PLATFORM=linux/arm64 tests/clients/matrix.sh debian:12 debian:12 ubuntu:24.04 almalinux:9 fedora:43 opensuse/leap:16.0
-      - name: aarch64 server with arm64 clients
-        run: SANTA_PLATFORM=linux/arm64 SANTA_CLIENT_PLATFORM=linux/arm64 SANTA_BIN="$(ls "$PWD"/dist/santa-*-aarch64-linux-musl)" tests/clients/matrix.sh debian:12 debian:12 almalinux:9
+      - name: aarch64 server with arm64 clients (native)
+        run: SANTA_BIN="$(ls "$PWD"/dist/santa-*-aarch64-linux-musl)" tests/clients/matrix.sh debian:12 debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 almalinux:9 almalinux:10 fedora:43 opensuse/leap:16.0
+      - name: aarch64 server on AlmaLinux 9 (native)
+        run: SANTA_BIN="$(ls "$PWD"/dist/santa-*-aarch64-linux-musl)" tests/clients/matrix.sh almalinux:9 debian:13 almalinux:9
+      - name: aarch64 offline install and smoke test (native)
+        run: tests/offline-smoke.sh dist aarch64
+      - name: aarch64 containment probes (native)
+        run: |
+          tests/serve-rename-race.sh dist/santa-*-aarch64-linux-musl on 20000
+          tests/serve-containment-modes.sh dist/santa-*-aarch64-linux-musl
+      - name: aarch64 recovery with current trust material (MB-1, native)
+        run: tests/recovery-trust.sh dist/santa-*-aarch64-linux-musl

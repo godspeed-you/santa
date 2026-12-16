@@ -684,7 +684,7 @@ fn beneath_mode(log: &Path) -> bool {
         if l.contains("openat2-resolve-beneath") {
             return true;
         }
-        if l.contains("canonical-fallback") || t.elapsed() > Duration::from_secs(5) {
+        if l.contains("beneath-walk-fallback") || t.elapsed() > Duration::from_secs(5) {
             return false;
         }
         std::thread::sleep(Duration::from_millis(50));

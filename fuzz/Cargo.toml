@@ -63,3 +63,18 @@ name = "trust_material"
 path = "fuzz_targets/trust_material.rs"
 test = false
 doc = false
+bench = false
+
+[[bin]]
+name = "http_validators"
+path = "fuzz_targets/http_validators.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "digest_parse"
+path = "fuzz_targets/digest_parse.rs"
+test = false
+doc = false
+bench = false

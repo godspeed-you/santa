@@ -1,0 +1,270 @@
+# Santa release workflow: the ONLY workflow with signing or publication
+# authority (SANTA-SPEC-01 §18.7). Its exact identity is public
+# verification policy:
+#   https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v<version>
+#   issuer https://token.actions.githubusercontent.com
+#
+# * push of an annotated tag v<version>: production path. Policy check
+#   (protected environment + tag ruleset), build, independent rebuild,
+#   keyless signing and publication, each signing/publication job behind
+#   the protected "release" environment (owner approval).
+# * workflow_dispatch on a branch: NON-PRODUCTION candidate path. The
+#   certificate identity is release.yml@refs/heads/<branch>, which never
+#   satisfies the production policy. Nothing is published.
+# No pull_request trigger; forks cannot run it. Persistent signing keys are
+# never used. Third-party actions are pinned by commit SHA; cosign by
+# version and SHA-256.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: {}
+permissions: {}
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  COSIGN_VERSION: v3.1.6
+  COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    permissions: {contents: read, actions: read}
+    outputs:
+      version: ${{ steps.p.outputs.version }}
+      production: ${{ steps.p.outputs.production }}
+    steps:
+      - name: Checkout the exact revision (SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse --show-object-format)" = sha256
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git log -1 --format='revision %H tree %T'
+      - id: p
+        name: Release ref policy
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          test "$GITHUB_REPOSITORY" = godspeed-you/santa
+          test "$GITHUB_WORKFLOW_REF" = "godspeed-you/santa/.github/workflows/release.yml@$GITHUB_REF"
+          case $GITHUB_EVENT_NAME:$GITHUB_REF in
+            push:refs/tags/v*)
+              test "$GITHUB_REF" = "refs/tags/v$version" || { echo "tag $GITHUB_REF does not match Cargo version $version"; exit 1; }
+              test "$(git cat-file -t "$GITHUB_REF")" = tag || { echo "$GITHUB_REF is not an annotated tag"; exit 1; }
+              test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$GITHUB_SHA"
+              # Fail closed unless the owner-controlled protections exist.
+              gh api "repos/$GITHUB_REPOSITORY/environments/release" > env.json || { echo "environment 'release' is missing"; exit 1; }
+              python3 -I -c 'import json,sys; e=json.load(open("env.json")); r=[p for p in e.get("protection_rules",[]) if p.get("type")=="required_reviewers" and p.get("reviewers")]; sys.exit(0 if r and e.get("deployment_branch_policy") else "environment release lacks required reviewers or a deployment ref policy")'
+              gh api "repos/$GITHUB_REPOSITORY/rulesets?targets=tag" > rs.json || { echo "cannot read tag rulesets"; exit 1; }
+              python3 -I -c 'import json,sys; r=[x for x in json.load(open("rs.json")) if x.get("target")=="tag" and x.get("enforcement")=="active"]; sys.exit(0 if r else "no active tag ruleset protecting release tags")'
+              echo "production=true" >> "$GITHUB_OUTPUT"; echo "PRODUCTION release v$version" ;;
+            workflow_dispatch:refs/heads/*)
+              echo "production=false" >> "$GITHUB_OUTPUT"; echo "NON-PRODUCTION candidate from $GITHUB_REF" ;;
+            *) echo "refusing event $GITHUB_EVENT_NAME on $GITHUB_REF"; exit 1 ;;
+          esac
+
+  build:
+    needs: policy
+    runs-on: ubuntu-24.04
+    permissions: {contents: read}
+    outputs:
+      sums: ${{ steps.out.outputs.sums }}
+    steps:
+      - name: Checkout the exact revision (SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse --show-object-format)" = sha256
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git log -1 --format='revision %H tree %T'
+      - name: Build the unsigned asset set (two fresh-clone builds, packages, SBOMs, provenance)
+        env: {SANTA_RELEASE_SIGNING: sigstore-keyless}
+        run: scripts/release-candidate.sh dist
+      - id: out
+        run: |
+          echo "sums=$(sha256sum dist/SHA256SUMS | cut -c1-64)" >> "$GITHUB_OUTPUT"
+          cat dist/SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: {name: release-unsigned, path: dist/, if-no-files-found: error, retention-days: 30}
+
+  rebuild:
+    # Independent rebuild on a separate runner from a fresh clone; every
+    # installable artifact must be byte-identical to the build job's.
+    needs: policy
+    runs-on: ubuntu-24.04
+    permissions: {contents: read}
+    steps:
+      - name: Checkout the exact revision (SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: scripts/release-candidate.sh rebuild
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: {name: release-rebuild-sums, path: rebuild/SHA256SUMS, if-no-files-found: error}
+
+  compare:
+    needs: [build, rebuild]
+    runs-on: ubuntu-24.04
+    permissions: {contents: read}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: release-unsigned, path: dist}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: release-rebuild-sums, path: rebuild}
+      - name: Byte-identical installable artifacts and build-info across independent runners
+        run: |
+          for f in $(cd dist && ls santa-*-linux-musl santa_*.deb santa-*.rpm build-info-*.json | grep -v spdx); do
+            a=$(sha256sum "dist/$f" | cut -c1-64); b=$(awk -v n="$f" '$2==n {print $1}' rebuild/SHA256SUMS)
+            echo "$f $a $b"; test "$a" = "$b"
+          done
+
+  sign-candidate:
+    # NON-PRODUCTION: identity release.yml@refs/heads/<branch>. Also signs
+    # deliberately malformed manifests (negative-test fixtures) with the
+    # same non-production identity. Never runs for tags.
+    needs: [policy, build, compare]
+    if: needs.policy.outputs.production == 'false' && github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/')
+    runs-on: ubuntu-24.04
+    permissions: {contents: read, id-token: write}
+    steps:
+      - name: Checkout the exact revision (SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: release-unsigned, path: dist}
+      - name: Inputs are exactly the build job's output
+        run: |
+          test "$(sha256sum dist/SHA256SUMS | cut -c1-64)" = "${{ needs.build.outputs.sums }}"
+          scripts/verify-release.sh --unsigned --commit "$GITHUB_SHA" dist "${{ needs.policy.outputs.version }}"
+      - name: Install cosign (pinned version and digest)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/bin/cosign" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
+          echo "$COSIGN_SHA256  $RUNNER_TEMP/bin/cosign" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/bin/cosign"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Keyless signature over SHA256SUMS (non-production identity)
+        run: |
+          cosign sign-blob --yes --bundle dist/SHA256SUMS.sigstore.json dist/SHA256SUMS
+          scripts/verify-release.sh --identity-ref "$GITHUB_REF" --commit "$GITHUB_SHA" dist "${{ needs.policy.outputs.version }}"
+      - name: Sign malformed manifests for the negative tests (same non-production identity)
+        run: tests/release/make-signed-negatives.sh dist negatives
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: {name: release-candidate-signed, path: dist/, if-no-files-found: error, retention-days: 30}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: {name: release-negative-fixtures, path: negatives/, if-no-files-found: error, retention-days: 30}
+
+  verify-candidate:
+    needs: [policy, sign-candidate]
+    runs-on: ubuntu-24.04
+    permissions: {contents: read}
+    steps:
+      - name: Checkout the exact revision (SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: release-candidate-signed, path: dist}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: release-negative-fixtures, path: negatives}
+      - name: Install cosign (pinned version and digest)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/bin/cosign" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
+          echo "$COSIGN_SHA256  $RUNNER_TEMP/bin/cosign" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/bin/cosign"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/cosign-linux-amd64.sigstore.json" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64.sigstore.json"
+      - name: Positive (online and offline) and negative verification with real signatures
+        env:
+          SANTA_OTHER_ISSUER_BLOB: ${{ runner.temp }}/bin/cosign
+          SANTA_OTHER_ISSUER_BUNDLE: ${{ runner.temp }}/cosign-linux-amd64.sigstore.json
+        run: tests/release/verify-negative.sh dist negatives "$GITHUB_SHA" "$GITHUB_REF" "${{ needs.policy.outputs.version }}"
+
+  sign-release:
+    # PRODUCTION: identity release.yml@refs/tags/v<version>, behind the
+    # protected environment (owner approval before signing).
+    needs: [policy, build, compare]
+    if: needs.policy.outputs.production == 'true' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions: {contents: read, id-token: write}
+    steps:
+      - name: Checkout the exact revision (SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: release-unsigned, path: dist}
+      - name: Inputs are exactly the build job's output
+        run: |
+          test "$(sha256sum dist/SHA256SUMS | cut -c1-64)" = "${{ needs.build.outputs.sums }}"
+          scripts/verify-release.sh --unsigned --commit "$GITHUB_SHA" --repo . dist "${{ needs.policy.outputs.version }}"
+      - name: Install cosign (pinned version and digest)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/bin/cosign" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
+          echo "$COSIGN_SHA256  $RUNNER_TEMP/bin/cosign" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/bin/cosign"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Keyless signature over SHA256SUMS (production identity)
+        run: |
+          cosign sign-blob --yes --bundle dist/SHA256SUMS.sigstore.json dist/SHA256SUMS
+          scripts/verify-release.sh --commit "$GITHUB_SHA" --repo . dist "${{ needs.policy.outputs.version }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: {name: release-signed, path: dist/, if-no-files-found: error, retention-days: 90}
+
+  publish:
+    needs: [policy, sign-release]
+    if: needs.policy.outputs.production == 'true'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions: {contents: write}
+    steps:
+      - name: Checkout the exact revision (SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: {name: release-signed, path: dist}
+      - name: Install cosign (pinned version and digest)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/bin/cosign" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
+          echo "$COSIGN_SHA256  $RUNNER_TEMP/bin/cosign" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/bin/cosign"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Verify, then publish exactly the verified asset set
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          v="${{ needs.policy.outputs.version }}"
+          scripts/verify-release.sh --commit "$GITHUB_SHA" --repo . dist "$v"
+          gh release create "v$v" --verify-tag --title "Santa $v" --notes-file "docs/RELEASE-NOTES-V$(echo "$v" | tr -d .).md" dist/*
+
+  verify-published:
+    needs: [policy, publish]
+    runs-on: ubuntu-24.04
+    permissions: {contents: read}
+    steps:
+      - name: Checkout the exact revision (SHA-256 object format)
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
+      - name: Install cosign (pinned version and digest)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/bin/cosign" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
+          echo "$COSIGN_SHA256  $RUNNER_TEMP/bin/cosign" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/bin/cosign"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Download the published release anonymously and verify it
+        run: |
+          v="${{ needs.policy.outputs.version }}"; mkdir pub
+          for f in $(curl -fsSL "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v$v" | python3 -I -c 'import json,sys; print(" ".join(a["name"] for a in json.load(sys.stdin)["assets"]))'); do
+            curl -fsSL --retry 4 -o "pub/$f" "https://github.com/$GITHUB_REPOSITORY/releases/download/v$v/$f"
+          done
+          scripts/verify-release.sh --commit "$GITHUB_SHA" --repo . pub "$v"

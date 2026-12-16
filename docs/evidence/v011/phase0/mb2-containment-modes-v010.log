@@ -1,0 +1,14 @@
+# MB-2 probe (tests/serve-containment-modes.sh, 8 clients x 2000 requests) against the PUBLISHED v0.1.0 binary: the canonical-path fallback serves outside content under a concurrent directory/outside-symlink swap (finding F-1, pre-existing since v0.1.0); openat2 mode does not.
+# binary santa-0.1.0-x86_64-linux-musl sha256 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881; host x86_64 7.0.0-44-generic
+mode openat2-resolve-beneath (host)
+  openat2: {"statuses": {"404": 7011, "200": 8989}, "non_expected_bodies": {}}
+  openat2: PASS no outside content, statuses within 200/404/503
+  openat2: serving process before: 4048 11; after: 4200 11
+  openat2: PASS bounded resources (RSS 4200 KiB < 64 MiB, descriptors 11 vs baseline 11)
+mode canonical-fallback (container, seccomp openat2 -> ENOSYS)
+  fallback: {"statuses": {"200": 8686, "404": 7314}, "non_expected_bodies": {"SECRET
+": 153}}
+  fallback: FAIL outside or unexpected content served: {'SECRET\n': 153}
+  fallback: serving process before: 4040 11; after: 4276 11
+  fallback: PASS bounded resources (RSS 4276 KiB < 64 MiB, descriptors 11 vs baseline 11)
+containment in both modes: FAIL (1)

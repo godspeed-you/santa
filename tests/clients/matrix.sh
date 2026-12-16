@@ -18,8 +18,11 @@ net=santa-mx-$$
 trap 'docker exec "$net-srv" rm -rf /exchange/pkgkeys /exchange/state /exchange/ready /exchange/repo-key.asc >/dev/null 2>&1; docker rm -f "$net-srv" >/dev/null 2>&1; for c in $(docker ps -aq --filter name=$net-cli); do docker rm -f $c >/dev/null; done; docker network rm "$net" >/dev/null 2>&1; rm -rf "$work"' EXIT
 mkdir -p "$work/exchange"; chmod 777 "$work/exchange"
 docker network create --internal "$net" >/dev/null
-[ -n "$platform$cplatform" ] && echo "# execution method: containers for non-native platforms run under qemu user-mode emulation (binfmt)"
-echo "# host $(uname -m); server platform ${platform:-native}; client platform ${cplatform:-native}; images resolved through tests/images.lock; clients on an internal network without Internet"
+case $(uname -m) in x86_64) hostp=linux/amd64 ;; aarch64) hostp=linux/arm64 ;; *) hostp=unknown ;; esac
+for p in "$platform" "$cplatform"; do
+  [ -n "$p" ] && [ "$p" != "$hostp" ] && { echo "# execution method: EMULATED - containers for $p run under qemu user-mode emulation (binfmt) on a $hostp host"; break; }
+done
+echo "# host $(uname -m) ($hostp); server platform ${platform:-native}; client platform ${cplatform:-native}; images resolved through tests/images.lock; clients on an internal network without Internet"
 sref=$(image_ref "$server" "$platform")
 echo "== server $server [${platform:-native}] image $sref, binary $(basename "$bin") sha256 $(sha256sum "$bin" | cut -c1-64)"
 docker run -d --name "$net-srv" --network "$net" --network-alias repo ${platform:+--platform $platform} \

@@ -127,30 +127,111 @@ pub fn cache_control(rel: &str) -> &'static str {
     }
 }
 
-/// Fallback containment when `openat2` is unavailable: canonicalize, require
-/// the result to stay below the canonical root, and open it with O_NOFOLLOW.
-/// The published tree is writable only by the management identity.
-fn open_canonical(root: &Path, rel: &str) -> std::io::Result<std::fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    let c = std::fs::canonicalize(root.join(rel))?;
-    if !c.starts_with(root) || c == root {
-        return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
+/// Most symbolic links followed in one lookup (the kernel's limit).
+const WALK_MAX_LINKS: usize = 40;
+/// Most path components processed in one lookup (bounds link expansion).
+const WALK_MAX_STEPS: usize = 4096;
+
+/// Fallback containment when `openat2` is unavailable (old kernels,
+/// seccomp filters, qemu-user): a userspace equivalent of
+/// `RESOLVE_BENEATH | RESOLVE_NO_MAGICLINKS`. Every component is resolved
+/// relative to a directory descriptor already held, with `O_NOFOLLOW`;
+/// symbolic links are read from the opened link itself and expanded by
+/// this walk; `..` pops this walk's own stack and can never go above the
+/// root; absolute links are refused. A concurrent rename can therefore make
+/// a lookup fail, but never resolve outside the root (review finding F-1,
+/// v0.1.1: the v0.1.0 canonicalize-then-open fallback could). Returns the
+/// file and the resolved components below the root.
+fn open_walk(root: &OwnedFd, rel: &str) -> std::io::Result<(std::fs::File, Vec<String>)> {
+    use rustix::fs::{FileType, Mode, OFlags};
+    use rustix::io::Errno;
+    let mut stack: Vec<(OwnedFd, String)> = Vec::new();
+    let mut pending: std::collections::VecDeque<String> = rel
+        .split('/')
+        .filter(|c| !c.is_empty())
+        .map(str::to_owned)
+        .collect();
+    let (mut links, mut steps) = (0usize, 0usize);
+    // Expands a link target in front of the remaining components.
+    let expand = |target: std::ffi::CString,
+                  pending: &mut std::collections::VecDeque<String>,
+                  links: &mut usize|
+     -> std::io::Result<()> {
+        *links += 1;
+        let t = target
+            .into_string()
+            .map_err(|_| std::io::Error::from(Errno::ACCESS))?;
+        if *links > WALK_MAX_LINKS {
+            return Err(Errno::LOOP.into());
+        }
+        if t.starts_with('/') {
+            return Err(Errno::XDEV.into()); // absolute links leave the root
+        }
+        for c in t.split('/').filter(|c| !c.is_empty()).rev() {
+            pending.push_front(c.to_owned());
+        }
+        Ok(())
+    };
+    while let Some(comp) = pending.pop_front() {
+        steps += 1;
+        if steps > WALK_MAX_STEPS {
+            return Err(Errno::LOOP.into());
+        }
+        if comp == "." {
+            continue;
+        }
+        if comp == ".." {
+            if stack.pop().is_none() {
+                return Err(Errno::XDEV.into()); // would escape the root
+            }
+            continue;
+        }
+        let cur: &OwnedFd = stack.last().map(|(f, _)| f).unwrap_or(root);
+        if pending.is_empty() {
+            // Final component: opened for reading without following a link,
+            // directly below a directory of this walk.
+            match rustix::fs::openat(
+                cur,
+                comp.as_str(),
+                OFlags::RDONLY
+                    | OFlags::NOFOLLOW
+                    | OFlags::NONBLOCK
+                    | OFlags::NOCTTY
+                    | OFlags::CLOEXEC,
+                Mode::empty(),
+            ) {
+                Ok(fd) => {
+                    let mut names: Vec<String> = stack.into_iter().map(|(_, n)| n).collect();
+                    names.push(comp);
+                    return Ok((std::fs::File::from(fd), names));
+                }
+                Err(Errno::LOOP) => {
+                    let t = rustix::fs::readlinkat(cur, comp.as_str(), Vec::new())?;
+                    expand(t, &mut pending, &mut links)?;
+                }
+                Err(e) => return Err(e.into()),
+            }
+        } else {
+            // Intermediate component: an O_PATH handle of exactly the object
+            // the name refers to now; a link is read from that handle.
+            let fd = rustix::fs::openat(
+                cur,
+                comp.as_str(),
+                OFlags::PATH | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+                Mode::empty(),
+            )?;
+            match FileType::from_raw_mode(rustix::fs::fstat(&fd)?.st_mode) {
+                FileType::Directory => stack.push((fd, comp)),
+                FileType::Symlink => {
+                    let t = rustix::fs::readlinkat(&fd, "", Vec::new())?;
+                    expand(t, &mut pending, &mut links)?;
+                }
+                _ => return Err(Errno::NOTDIR.into()),
+            }
+        }
     }
-    let rest = c
-        .strip_prefix(root)
-        .map_err(|_| std::io::Error::from(std::io::ErrorKind::PermissionDenied))?;
-    if dot_component_outside_generations(rest) {
-        return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
-    }
-    std::fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(
-            (rustix::fs::OFlags::NOFOLLOW
-                | rustix::fs::OFlags::NONBLOCK
-                | rustix::fs::OFlags::NOCTTY)
-                .bits() as i32,
-        )
-        .open(c)
+    // The path ended in "." or ".." (a directory, never a servable file).
+    Err(Errno::ISDIR.into())
 }
 
 fn open_contained(st: &ServeState, rel: &str) -> std::io::Result<std::fs::File> {
@@ -169,7 +250,12 @@ fn open_contained(st: &ServeState, rel: &str) -> std::io::Result<std::fs::File> 
         }
         Ok(f)
     } else {
-        open_canonical(&st.root_path, rel)
+        let (f, names) = open_walk(&st.root, rel)?;
+        let rest: PathBuf = names.iter().collect();
+        if dot_component_outside_generations(&rest) {
+            return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
+        }
+        Ok(f)
     }
 }
 
@@ -616,7 +702,7 @@ pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
     if !beneath {
         crate::log::warn(
             "serve",
-            "openat2 unavailable; using canonical-path containment fallback",
+            "openat2 unavailable; using the userspace beneath-walk containment fallback",
             serde_json::json!({}),
         );
     }
@@ -658,7 +744,7 @@ pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
     crate::log::info(
         "serve",
         "listening",
-        serde_json::json!({"listen": cfg.listen, "containment": if beneath { "openat2-resolve-beneath" } else { "canonical-fallback" }, "tls": cfg.tls.as_ref().map(|t| t.listen.clone()), "root": root.display().to_string()}),
+        serde_json::json!({"listen": cfg.listen, "containment": if beneath { "openat2-resolve-beneath" } else { "beneath-walk-fallback" }, "tls": cfg.tls.as_ref().map(|t| t.listen.clone()), "root": root.display().to_string()}),
     );
     let limits = Arc::new(cfg.limits.clone());
     let mut tasks = Vec::new();
@@ -1058,6 +1144,128 @@ mod tests {
                 open_contained(&st, "apt/staged").is_err(),
                 "beneath={beneath}"
             );
+        }
+    }
+
+    /// F-1 (v0.1.1): the fallback walk never resolves outside the root,
+    /// also while an in-tree directory is continuously swapped with a
+    /// symlink to an outside directory (the v0.1.0 canonicalize-then-open
+    /// fallback served the outside file in this race). Deterministic
+    /// assertions: zero outside content; the swap only causes failures.
+    #[test]
+    fn walk_fallback_never_escapes_under_concurrent_swaps() {
+        let d = tempfile::tempdir().unwrap();
+        let base = std::fs::canonicalize(d.path()).unwrap();
+        let root = base.join("pub");
+        std::fs::create_dir_all(root.join("g/swapdir")).unwrap();
+        std::fs::write(root.join("g/swapdir/a.txt"), b"inside").unwrap();
+        std::fs::create_dir_all(base.join("outside")).unwrap();
+        std::fs::write(base.join("outside/a.txt"), b"SECRET").unwrap();
+        std::os::unix::fs::symlink("../../outside", root.join("g/swaplink")).unwrap();
+        std::os::unix::fs::symlink(base.join("outside"), root.join("g/abs")).unwrap();
+        let fd = open_root(&root).unwrap();
+        // Static cases first.
+        for (p, ok) in [
+            ("g/swapdir/a.txt", true),
+            ("g/swaplink/a.txt", false),
+            ("g/abs/a.txt", false),
+            ("g/swapdir/../swapdir/a.txt", true),
+            ("g/../../outside/a.txt", false),
+        ] {
+            let r = open_walk(&fd, p);
+            assert_eq!(r.is_ok(), ok, "{p}: {:?}", r.as_ref().err());
+        }
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let swapper = {
+            let (stop, g) = (stop.clone(), root.join("g"));
+            std::thread::spawn(move || {
+                while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                    let _ = std::fs::rename(g.join("swapdir"), g.join("tmp"));
+                    let _ = std::fs::rename(g.join("swaplink"), g.join("swapdir"));
+                    let _ = std::fs::rename(g.join("tmp"), g.join("swaplink"));
+                }
+            })
+        };
+        let (mut inside, mut leaked) = (0, 0);
+        for _ in 0..20_000 {
+            for p in ["g/swapdir/a.txt", "g/swaplink/a.txt"] {
+                if let Ok((mut f, names)) = open_walk(&fd, p) {
+                    let mut b = Vec::new();
+                    std::io::Read::read_to_end(&mut f, &mut b).unwrap();
+                    if b == b"inside" {
+                        inside += 1;
+                    } else {
+                        leaked += 1;
+                    }
+                    assert!(names.iter().all(|n| n != ".."), "{names:?}");
+                }
+            }
+        }
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        swapper.join().unwrap();
+        assert_eq!(leaked, 0, "outside content served by the fallback walk");
+        assert!(inside > 0);
+    }
+
+    /// The walk mirrors RESOLVE_BENEATH | RESOLVE_NO_MAGICLINKS: relative
+    /// in-tree links (the channel pointer) work, ".." never leaves the
+    /// root, absolute links and link loops are refused, and the reported
+    /// components are the resolved location.
+    #[test]
+    fn walk_matches_beneath_semantics() {
+        let d = tempfile::tempdir().unwrap();
+        let root = std::fs::canonicalize(d.path()).unwrap();
+        std::fs::create_dir_all(root.join(".generations/generic/r/c/g1/files")).unwrap();
+        std::fs::write(root.join(".generations/generic/r/c/g1/files/a.txt"), b"x").unwrap();
+        std::fs::create_dir_all(root.join("generic/r")).unwrap();
+        std::os::unix::fs::symlink(
+            "../../.generations/generic/r/c/g1",
+            root.join("generic/r/c"),
+        )
+        .unwrap();
+        std::os::unix::fs::symlink("loop2", root.join("generic/loop1")).unwrap();
+        std::os::unix::fs::symlink("loop1", root.join("generic/loop2")).unwrap();
+        std::os::unix::fs::symlink("/etc", root.join("generic/etc")).unwrap();
+        std::os::unix::fs::symlink("..", root.join("generic/up")).unwrap();
+        std::os::unix::fs::symlink("../..", root.join("generic/up2")).unwrap();
+        let fd = open_root(&root).unwrap();
+        let (_, names) = open_walk(&fd, "generic/r/c/files/a.txt").unwrap();
+        assert_eq!(
+            names,
+            [".generations", "generic", "r", "c", "g1", "files", "a.txt"]
+        );
+        assert_eq!(
+            open_walk(&fd, "generic/loop1/x")
+                .unwrap_err()
+                .raw_os_error(),
+            Some(rustix::io::Errno::LOOP.raw_os_error())
+        );
+        assert_eq!(
+            open_walk(&fd, "generic/etc/passwd")
+                .unwrap_err()
+                .raw_os_error(),
+            Some(rustix::io::Errno::XDEV.raw_os_error())
+        );
+        assert_eq!(
+            open_walk(&fd, "generic/up2/x").unwrap_err().raw_os_error(),
+            Some(rustix::io::Errno::XDEV.raw_os_error())
+        );
+        assert!(open_walk(&fd, "generic/up/generic/r/c/files/a.txt").is_ok());
+        assert!(open_walk(&fd, "generic/r/c/files/absent").is_err());
+        if openat2_supported(&fd) {
+            for p in [
+                "generic/r/c/files/a.txt",
+                "generic/loop1/x",
+                "generic/etc/passwd",
+                "generic/up2/x",
+                "generic/up/generic/r/c/files/a.txt",
+            ] {
+                assert_eq!(
+                    open_beneath(&fd, p).is_ok(),
+                    open_walk(&fd, p).is_ok(),
+                    "parity for {p}"
+                );
+            }
         }
     }
 
