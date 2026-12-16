@@ -219,6 +219,7 @@ The security channel (O-04) is configured; G19 is PASS.
 | RP-03 | keep `Last-Modified` at or before the HTTP `Date` | O-15 |
 | MB-1 | make `tests/recovery-trust.sh` exit non-zero on any unexpected outcome | final review §5 |
 | MB-2 | answer a transient `503` instead of `404` when all bounded `openat2` `EAGAIN` retries are exhausted, without weakening containment | final review §2, §7 |
+| MB-3 | CI secret scan limited to the tested commit's history (see §13) | CI run 49734522875 |
 
 ## 12. Release recommendation
 
@@ -249,6 +250,16 @@ downloaded files are not executable — instructions now include
 `chmod +x`); `santa --version` of both binaries offline (aarch64 under qemu
 user-mode emulation); full offline install and smoke test of the published
 x86_64 binary OK.
+
+Hosted CI after publication: run 49735132947 on `main` (`ab31b17`,
+documentation-only commits after the release commit) **success**, all 5
+jobs including the full-history secret scan. Run 49734522875 triggered by
+the tag on `b3722e9`: 4 of 5 jobs success (release build, native clients,
+emulated arm64, fuzz smoke); the secret-scan step failed because the
+fresh clone contains later refs whose public fingerprints are listed only
+in the newer `.gitleaksignore` — no secret, reproduced locally (6 findings,
+all in commits after the release commit); recorded as MB-3. The release
+commit itself passed every job in run 49651797600.
 
 All 21 gates G00–G20 are satisfied, G17 by the owner-approved exceptions
 O-06 (tested distributions only) and O-09 (emulated arm64, v0.1.0 only).

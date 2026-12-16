@@ -80,6 +80,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 | RP-03 | `Last-Modified` never later than the HTTP `Date` | O-15 |
 | MB-1 | `tests/recovery-trust.sh` exits non-zero on any unexpected outcome | `docs/INDEPENDENT-REVIEW-V010-FINAL.md` §5 |
 | MB-2 | transient `503` (instead of `404`) when all bounded `openat2` `EAGAIN` retries are exhausted, containment unchanged | `docs/INDEPENDENT-REVIEW-V010-FINAL.md` §2, §7 |
+| MB-3 | CI secret scan: scan the history of the tested commit only (or use the current ignore list); on the `v0.1.0` tag run (49734522875) gitleaks scanned later refs of the fresh clone with the release commit's older `.gitleaksignore` and reported 6 known public fingerprints from later evidence commits | hosted CI run 49734522875 |
 
 ## Risks
 
