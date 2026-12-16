@@ -249,9 +249,12 @@ it `VERIFIED-NON-PRODUCTION`. Nothing is published.
   agent generated the key on the owner's build host in a dedicated GnuPG
   directory outside the repository and signed v0.1.0 there. The signed
   v0.1.0 files are not modified; this document is the authoritative record.
-* **Old key:** not needed by CI or any developer host for v0.1.1 or later.
-  Retiring, revoking or retaining it securely is the owner's decision; this
-  release neither deletes nor revokes it.
+* **Old key: retired from active use** (owner decision O-19, 2026-12-16).
+  It signs no release from v0.1.1 on and is not needed by CI or any
+  developer host. Its public material and the v0.1.0 verification
+  instructions below are preserved; the private key was neither accessed,
+  exported, deleted nor revoked by this release (revocation would be a
+  separate owner decision).
 
 ## 7. Rules
 

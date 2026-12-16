@@ -1,0 +1,13 @@
+# kernel 7.0.0-44-generic; fs.protected_hardlinks=1
+## (a) mode selection: openat2 blocked by seccomp
+with procfs:    "completion_check":"procfs" "containment":"beneath-walk-fallback" 
+without procfs: "completion_check":"descriptor-chain" "containment":"beneath-walk-fallback" 
+## (b) can the tree writer (mgr) bring a serve-only file into a directory of the tree?
+rename: mv: cannot move '/etc/tls/serve.key' to '/srv/outside/x.txt': Permission denied
+hardlink: ln: failed to create hard link '/srv/outside/x.txt' => '/etc/tls/serve.key': Operation not permitted
+symlink: created (the walk never follows absolute links: refused with EXDEV)
+read: cat: /etc/tls/serve.key: Permission denied
+"completion_check":"descriptor-chain" "containment":"beneath-walk-fallback" 
+/generic/mv/a.txt -> HTTP/1.0 200 OK body: inside
+/generic/mv/abs.txt -> HTTP/1.0 404 Not Found body: not found
+/generic/mv/rel.txt -> HTTP/1.0 404 Not Found body: not found

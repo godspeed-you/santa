@@ -75,11 +75,28 @@ All dispositions above were independently verified as resolved (re-verification 
 | ID | Decision | Status |
 |---|---|---|
 | O-16 | v0.1.1 scope: five maintenance items, native DEB/RPM, keyless release signing; push branch and run hosted CI | APPROVED 2026-12-16 (order) |
-| O-17 | Protected release path: environment `release` with required reviewers and a `v*` tag deployment policy; active tag ruleset for `refs/tags/v*`; optionally SHA-pinning requirement for actions (`docs/RELEASE-SIGNING.md` §5 commands) | **OPEN — blocker for K01/K03** (not configured: no environments, no rulesets, `main` unprotected, checked read-only 2026-12-16) |
-| O-18 | Production workflow/ref policy `release.yml@refs/tags/v0.1.1` and release authorization (merge, tag, publish) | **OPEN** |
-| O-19 | Retirement/revocation or secure retention of the v0.1.0 OpenPGP release key; optional old-key transition statement | **OPEN** (nothing done; key never accessed) |
-| O-20 | zypper `--allow-unsigned-rpm` for the verified local file in the documented openSUSE instructions (DNF installs local unsigned files by default with a warning) | **OPEN — confirm** (alternative: standalone binary only on openSUSE) |
+| O-17 | Protected release path: environment `release` with required reviewers and a `v*` tag deployment policy; active tag ruleset for `refs/tags/v*`; optionally SHA-pinning requirement for actions (`docs/RELEASE-SIGNING.md` §5 commands) | APPROVED 2026-12-16 (see "Owner release decisions") (not configured: no environments, no rulesets, `main` unprotected, checked read-only 2026-12-16) |
+| O-18 | Production workflow/ref policy `release.yml@refs/tags/v0.1.1` and release authorization (merge, tag, publish) | APPROVED 2026-12-16 |
+| O-19 | Retirement/revocation or secure retention of the v0.1.0 OpenPGP release key; optional old-key transition statement | APPROVED 2026-12-16 (nothing done; key never accessed) |
+| O-20 | zypper `--allow-unsigned-rpm` for the verified local file in the documented openSUSE instructions (DNF installs local unsigned files by default with a warning) | APPROVED 2026-12-16 (alternative: standalone binary only on openSUSE) |
 | O-21 | Independent reviewer for the v0.1.1 delta (G19), including F-1 | Review of rc.1 performed 2026-12-16 on `d81b2d1` (`docs/INDEPENDENT-REVIEW-V011.md`): F-1 verified resolved, G19 FAIL (NF-1). **Re-verification of rc.2 `5a4f0f6` performed 2026-12-16 (§16): G19 PASS**, NF-1 … NF-14 resolved. Both by a separate Claude session (not the implementing session); **owner to confirm this reviewer arrangement** |
+
+### Owner release decisions (2026-12-16, release order)
+
+| ID | Decision |
+|---|---|
+| O-17 | **APPROVED**: configure the GitHub release protection (environment `release` with owner review and tag deployment policy `v*`, release tag ruleset, default-branch protection with required CI checks, SHA-pinned actions) |
+| O-18 | **APPROVED**: merge, tag `v0.1.1` and publish after all pre-publication requirements are satisfied |
+| O-19 | **APPROVED**: the historical OpenPGP release key `7C1903E97925328AB47F5E1CA2CF5A981D6725B6` is retired from active use; its public verification material for v0.1.0 is preserved; the private key is not accessed, exported, deleted or revoked |
+| O-20 | **APPROVED**: the documented openSUSE procedure (`zypper install --allow-unsigned-rpm` for one individually Cosign-authenticated local RPM file) |
+| O-21 | **APPROVED**: the separately executed independent review sessions and their independently collected evidence are accepted for this release |
+
+Final containment clarification (release order §2):
+`docs/evidence/v011/release/containment-clarification.md`: the
+descriptor-chain completion check is reachable only without `openat2` and
+without procfs (unsupported environment) and grants no capability beyond
+what the tree writer can already publish; verified limitation, no
+production-code change.
 
 ### v0.1.1 maintenance backlog dispositions
 
