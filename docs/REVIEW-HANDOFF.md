@@ -1,94 +1,70 @@
-# Targeted independent re-verification — Santa v0.1.0-rc.4
+# Independent review handoff — Santa v0.1.1
 
-The final independent review (`docs/INDEPENDENT-REVIEW-V010-RC3.md`)
-passed G19 for rc.3 (`387a5c8`). During release preparation the first
-hosted CI run found a **production defect, RP-02**, which required a code
-change. This handoff asks a reviewer **distinct from the implementing
-agent** to verify that change in a targeted way, before v0.1.0 is built.
-The rc.3 handoff is in git history (`docs/REVIEW-HANDOFF.md` at `943ee59`).
+This asks a reviewer **distinct from the implementing agent** to assess the
+complete v0.1.1 delta (gate G19, SANTA-SPEC-01 §18.9). The implementing
+agent's own tests are evidence, not approval; G19 stays BLOCKED until the
+review is recorded. The v0.1.0 handoffs are preserved in git history
+(`docs/REVIEW-HANDOFF.md` at `9355c29` and earlier) and the v0.1.0 reviews
+in `docs/INDEPENDENT-REVIEW-V010*.md`.
 
-## Exact delta to review
+## Exact delta
 
-* Reviewed baseline: `387a5c8c8584d051e612a8e88b1d2d41fb440b869c14f63bd063e0ad7db45808` (rc.3).
-* Candidate: `28c33d8698847fe4dcb025ac6e96d9a94360b0ded945eb96f6856d54f4f6a43d` (rc.4).
-* Production delta: `git diff 387a5c8 28c33d8 -- src build.rs Cargo.toml Cargo.lock`
-  — **only** `src/serve.rs` (`open_beneath`, `OPENAT2_ATTEMPTS`, and the new
-  unit test) plus the version number. Everything else in `387a5c8..28c33d8`
-  is documentation, tests, CI and release tooling (`git diff --stat
-  387a5c8 28c33d8`).
+* Reviewed baseline: `main` = `9355c29bfc4dd6344b980e9fa1332d522c50e3495da3ecb89454a800621be34f`
+  (v0.1.0 production code = `b3722e97…` = rc.4; `git diff b3722e9 9355c29 -- src` is empty).
+* Candidate: the commit named in `docs/IMPLEMENTATION-V011.md` §11 (candidate
+  `v0.1.1-rc.1`); branch `implementation-v011`.
+* Production code: `git diff 9355c29 <candidate> -- src build.rs Cargo.toml Cargo.lock`
+  — `src/serve.rs` (validators, 503, fallback walk), `src/cli.rs`
+  (artifact show), `src/faults.rs` (counted test-only fault),
+  `src/manager/publish.rs` and `src/manager/export.rs` (D-11 removal),
+  `src/util.rs` (date parser), version 0.1.1. No new dependency
+  (`Cargo.lock`: own version only).
+* Everything else: `git diff --stat 9355c29 <candidate>` (packaging,
+  release tooling, workflows, tests, docs, evidence).
 
-**Release commit:** `b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37`
-(version `0.1.0`). `git diff 28c33d8 b3722e9 -- src build.rs` is empty: the
-release commit's production code is exactly rc.4; the delta is the version
-number, documentation, evidence and the test changes listed below. A
-verdict on rc.4 therefore applies to the release commit.
+## Areas to assess
 
-## RP-02
+| # | Area | Where | Please challenge |
+|---|---|---|---|
+| 1 | RP-01 digest normalization | `src/cli.rs` `ArtifactCmd::Show`, `util::Sha256Digest::parse`, `docs/openapi.yaml` | grammar exactly bare/`sha256:` lower-case hex; rejection before any request; API path behaviour (literal colon, percent-encoded form refused); authorization and exit codes unchanged |
+| 2 | RP-03 HTTP validators | `src/serve.rs` `validators`, `not_modified`, `if_range_matches`, `respond` | no false 304 for any mutable representation (same-second generations, rollback, clock moves, future mtimes); `Last-Modified` ≤ `Date`; `If-None-Match` precedence; `If-Range`; immutable caching unchanged; removal of `monotonic_mtime` has no other dependency (exports, activation) |
+| 3 | MB-2 retry exhaustion | `retry_beneath`, `RetryExhausted`, `openat2_supported` | identical flags/fd/path on every attempt; exactly 32 attempts; only EAGAIN retried; 503 is `no-store` without validators or paths; startup probe cannot select the fallback because of EAGAIN; the fault hook (`faults::count`) is a no-op without `fault-injection` |
+| 4 | **F-1 fallback walk** (new security-relevant code) | `src/serve.rs` `open_walk`, `open_contained` | equivalence with `RESOLVE_BENEATH \| RESOLVE_NO_MAGICLINKS`; no path of any component sequence or concurrent rename/swap reaches outside the root; `..` handling via the walk's stack; absolute links; link and step bounds; O_PATH/readlinkat semantics; R-17 dot-component check on the resolved components; descriptor usage per request |
+| 5 | MB-1 / MB-3 test correctness | `tests/recovery-trust.sh`, `tests/recovery-trust-selftest.sh`, `scripts/secret-scan.sh`, `tests/secret-scan-history.sh` | every outcome asserted; status preserved through cleanup; exact-commit scope (no `--all`), merge diffs, configuration of the tested tree, incomplete history refused |
+| 6 | **Privileged package scripts** | `packaging/native/common.sh`, `deb/*`, `rpm/santa.spec.in`, `build-packages.sh` | account reuse rules; no symlink following; no modification of existing state or accounts; failure atomicity (DEB preinst / RPM %pre abort; `set -e` in RPM); conffile/noreplace semantics; removal/purge preserve state; no service start/enable/restart |
+| 7 | Package lifecycle and service isolation evidence | `tests/packages/*`, CI jobs `packages-*`, `systemd-deb`, `systemd-rpm` | adequacy of the booted-systemd proof (namespace-level checks, identities, capabilities, socket authorization, serving without management, upgrade/removal) |
+| 8 | Native package authenticity boundary | `docs/RELEASE-SIGNING.md` §4, `docs/OPERATIONS.md` §2.0 | no advice that weakens signature policy; zypper `--allow-unsigned-rpm` for one verified file (owner decision O-20) |
+| 9 | Reproducibility | `scripts/release-candidate.sh`, `packaging/native/toolchain.lock`, `release.yml` `rebuild`/`compare` | byte-identical binaries and packages; nothing faked (complete archives compared, not payloads only) |
+| 10 | **GitHub Actions permissions, OIDC identity, authorization** | `.github/workflows/release.yml`, `ci.yml` | `id-token: write` only in `sign-candidate`/`sign-release`; `contents: write` only in `publish`; no untrusted input in signing jobs; tag/annotated/commit checks; fail-closed policy job; candidate identity can never satisfy production policy; protections the owner must configure (O-17) |
+| 11 | Strict release verification | `scripts/verify-release.sh`, `scripts/santa_release.py`, `tests/release/*` | order (authenticate before trusting); exact inventory; manifest grammar; certificate-claim parsing (DER walk) used only after cosign succeeded; provenance/build-info/SBOM/payload bindings; offline path; negative cases with real signatures |
+| 12 | Historical trust migration | `docs/RELEASE-SIGNING.md` §6 | accuracy of the custody correction; no silent fallback to the v0.1.0 key |
+| 13 | Preservation of v0.1.0 properties | full suite, `tests/review_*.rs`, client matrix | no regression in trust, retention, recovery, admission, containment |
 
-* **Defect:** `openat2(RESOLVE_BENEATH)` returns `EAGAIN` when the kernel
-  cannot rule out that a `..` component escaped because a rename or mount
-  happened anywhere on the system during the lookup. Every channel path
-  resolves the relative symlink `../../.generations/…`, so on busy hosts a
-  small fraction of legitimate requests failed with 404 (rc.3: 47–55 of
-  20,000 requests under concurrent renames,
-  `docs/evidence/release/rp-02-rename-race.log`). Seen first as a 404 for a
-  published pool file in hosted CI run 49613117724 (Debian 13 client).
-* **Fix:** `open_beneath` repeats the complete, unchanged lookup
-  (`RESOLVE_BENEATH | RESOLVE_NO_MAGICLINKS`) up to 32 times when — and only
-  when — the error is `EAGAIN`; every other error is returned as before.
-  The R-17 dot-component check on the resolved path is unchanged.
-* **Please challenge:** that containment is not weakened (no fallback, no
-  change of flags, no path rewriting); that the retry is bounded and cannot
-  be turned into a CPU amplification by a remote client (lookups run per
-  request; a remote client cannot cause renames on the host); behaviour when
-  every attempt returns `EAGAIN` (404, fail closed); and that no other
-  serving behaviour changed.
-* **Tests:** `serve::tests::beneath_lookup_survives_concurrent_renames`
-  (50,000 lookups under concurrent renames: 2,551–3,273 failures without the
-  retry, 0 with it); `tests/serve-rename-race.sh <binary>`; the full suite.
-
-## Also changed since rc.3 (no production code)
-
-* N3-01 documentation (`docs/OPERATIONS.md` §9a, §10, §10a, §12) and
-  `tests/recovery-trust.sh`.
-* Release tooling: `SANTA_RELEASE_SIGNING=external` in
-  `scripts/release-candidate.sh`, unsigned mode (`-`) in
-  `scripts/verify-provenance.sh` and `tests/provenance-negative.sh`,
-  `scripts/sign-release.sh` (owner signing). These do not affect binaries;
-  please confirm that the test-signing path is unchanged and that the
-  external mode cannot produce a release that claims a signature it lacks.
-* Test harness: platform-specific arm64 image pins, explicit client-kind
-  detection, 404 diagnostics in `tests/clients/matrix.sh`; tampered
-  metadata now gets an mtime newer than the original
-  (`tests/clients/server-ctl.sh`) — the earlier harness could get a 304 and
-  report a false "tampered InRelease was accepted" (see RP-03 in
-  `STATE.md`, documented, owner decision O-15: fix in v0.1.1).
-* **Your rc.1 test `review_v010::expired_data_signature_is_rejected`**
-  was changed (test only, `b3722e9`): it evaluated "valid today" against
-  the wall clock, and the fixture signature from 2026-12-14 has a one-day
-  expiration, so it started failing on 2026-12-15. It now evaluates both
-  assertions relative to the signature's creation time and also asserts
-  the rejection code. Please confirm that the intent is preserved.
-* CI workflow: plain `git clone` (SHA-256 repository), additional jobs.
-
-## Artifacts and evidence
-
-rc.4 artifact digests, provenance and gate evidence:
-`docs/RELEASE-READINESS-V010.md` and `docs/evidence/rc4/`. Hosted CI runs:
-`docs/RELEASE-READINESS-V010.md` §6.
-
-## Reproduce
+## Commands
 
 ```sh
-git checkout --detach 28c33d8698847fe4dcb025ac6e96d9a94360b0ded945eb96f6856d54f4f6a43d
-cargo test --locked --features fault-injection
-cargo test --locked --lib serve::tests::beneath_lookup_survives_concurrent_renames
-scripts/release-candidate.sh /tmp/rc4          # compare digests with the readiness document
-tests/serve-rename-race.sh /tmp/rc4/santa-0.1.0-rc.4-x86_64-linux-musl on 20000
+git clone https://github.com/godspeed-you/santa.git && cd santa
+git checkout --detach <candidate-commit>
+test "$(git rev-parse --show-object-format)" = sha256
+git diff 9355c29 HEAD -- src build.rs Cargo.toml Cargo.lock
+cargo test --locked --features fault-injection                 # includes tests/maintenance_v011.rs
+cargo test --locked --features fault-injection --lib serve::   # validators, retry, fallback walk (concurrent swap)
+scripts/release-candidate.sh dist                              # two fresh-clone builds, byte-identical
+tests/serve-containment-modes.sh dist/santa-0.1.1-x86_64-linux-musl
+tests/recovery-trust-selftest.sh dist/santa-0.1.1-x86_64-linux-musl
+tests/secret-scan-history.sh
+tests/packages/lifecycle.sh <dir-with-packages> debian:13 all   # see the CI jobs for the inputs
+# booted systemd (disposable host or VM only):
+sudo tests/packages/systemd-host.sh <0.1.1.deb> <0.1.1~rc0 test .deb> <santa-0.1.0 binary>
+# release verification of the signed candidate (download from the candidate run's artifacts):
+scripts/verify-release.sh --identity-ref refs/heads/implementation-v011 --commit <candidate-commit> <dir> 0.1.1
 ```
 
-## Expected output
+Evidence, CI run identities and artifact digests: `docs/IMPLEMENTATION-V011.md`
+and `docs/ACCEPTANCE.md` (v0.1.1 section).
 
-A verdict on RP-02 (verified fixed / not fixed / regressed), confirmation
-that no other production behaviour changed, any new findings, and the
-reviewer identity and date recorded under G19 in `docs/ACCEPTANCE.md`.
+## Out of scope for this review
+
+Public release authorization, the production signing run (requires the
+owner's tag and environment approval, O-17/O-18) and post-publication
+verification (G20/K03).

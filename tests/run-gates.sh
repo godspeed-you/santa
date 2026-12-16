@@ -4,7 +4,12 @@
 # (review N-04). Raw output of every gate goes, unfiltered, into a NEW
 # directory; the runner refuses to reuse or overwrite existing evidence.
 #
-#   tests/run-gates.sh <dist-dir> <out-dir> [previous-rc-x86_64-binary] [private-patterns-file]
+#   tests/run-gates.sh <dist-dir> <out-dir> [previous-x86_64-binary] [private-patterns-file] [test-packages-dir]
+#
+# v0.1.1: <dist-dir> is an unsigned or signed v0.1.1 asset set
+# (scripts/release-candidate.sh); <test-packages-dir> holds the test-only
+# 0.1.1~rc0 packages and the published v0.1.0 binaries (package gates).
+# arm64 gates run natively in hosted CI (no local emulation).
 #
 # * Static gates and five consecutive full test-suite runs execute in a
 #   fresh `git clone --no-local` checked out at the provenance commit.
@@ -19,6 +24,7 @@ dist=$(cd "$1" && pwd)
 out=$2
 prev=${3:-}
 patterns=${4:-}
+testpkgs=${5:-}
 mkdir "$out" || { echo "run-gates: refusing to write into existing $out" >&2; exit 3; }
 out=$(cd "$out" && pwd)
 set -C
@@ -55,7 +61,13 @@ run rustdoc sh -c "$C RUSTDOCFLAGS='-D warnings' cargo doc --locked --no-deps"
 run deny sh -c "$C cargo deny check"
 run audit sh -c "$C cargo audit"
 gl=$(grep -o 'ghcr.io/gitleaks/gitleaks@sha256:[0-9a-f]*' "$clone/src/.github/workflows/ci.yml" | head -1)
-run gitleaks-history docker run --rm -v "$here:/repo:ro" "$gl" detect --source /repo --no-banner --redact --log-opts=--all
+# MB-3: history reachable from exactly the tested commit, configuration of
+# that commit's tree; the all-ref audit is a separately scoped gate.
+run secret-scan-history sh -c "cd $clone/src && GITLEAKS_IMAGE=$gl scripts/secret-scan.sh history $commit ."
+run secret-scan-tree sh -c "cd $clone/src && GITLEAKS_IMAGE=$gl scripts/secret-scan.sh tree $commit ."
+run secret-scan-assets env GITLEAKS_IMAGE="$gl" "$here/scripts/secret-scan.sh" files "$dist" "release assets"
+run secret-scan-history-regression sh -c "cd $clone/src && tests/secret-scan-history.sh"
+run secret-audit-all-refs env GITLEAKS_IMAGE="$gl" "$here/scripts/secret-scan.sh" all-refs "$here"
 if [ -n "$patterns" ]; then
   run private-context-scan sh -c '
     n=0; k=0
@@ -68,27 +80,34 @@ if [ -n "$patterns" ]; then
     echo "patterns: $k (kept outside the repository); hits in reachable blobs and commit messages: $n"
     [ "$n" -eq 0 ]' sh "$here" "$patterns"
 fi
-# --- release verification
-# Release-candidate directories carry the RC test key; an unsigned release
-# build (SANTA_RELEASE_SIGNING=external) is checked without the signature
-# step, or against SANTA_VERIFY_KEY once the release key holder has signed.
-vkey=${SANTA_VERIFY_KEY:-$dist/RC-TEST-SIGNING-KEY.asc}
-[ -e "$vkey" ] || vkey=-
-echo "# release verification key: $( [ "$vkey" = - ] && echo 'none (unsigned build)' || basename "$vkey")" >> "$st"
-run provenance-verify "$here/scripts/verify-provenance.sh" "$dist" "$here" "$commit" "$vkey"
-run provenance-negative "$here/tests/provenance-negative.sh" "$dist" "$here" "$commit" "$vkey"
+# --- release verification (v0.1.1 profile; signature only if the set is signed)
+version=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$dist/provenance.json")
+if [ -e "$dist/SHA256SUMS.sigstore.json" ]; then
+  run release-verify "$here/scripts/verify-release.sh" ${SANTA_VERIFY_REF:+--identity-ref "$SANTA_VERIFY_REF"} --commit "$commit" --repo "$here" "$dist" "$version"
+else
+  echo "# release verification: unsigned set (signature not checked)" >> "$st"
+  run release-verify "$here/scripts/verify-release.sh" --unsigned --commit "$commit" --repo "$here" "$dist" "$version"
+fi
 # --- runtime gates on the release binaries
 export SANTA_BIN="$X"
 run offline-smoke "$here/tests/offline-smoke.sh" "$dist"
 run matrix-server-debian12 "$here/tests/clients/matrix.sh" debian:12 debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 almalinux:9 almalinux:10 fedora:43 opensuse/leap:16.0
 run matrix-server-almalinux9 "$here/tests/clients/matrix.sh" almalinux:9 debian:13 almalinux:9 opensuse/leap:16.0
 run matrix-server-debian13 "$here/tests/clients/matrix.sh" debian:13 ubuntu:24.04 fedora:43
-run matrix-arm64-clients env SANTA_CLIENT_PLATFORM=linux/arm64 "$here/tests/clients/matrix.sh" debian:12 debian:12 ubuntu:24.04 almalinux:9 fedora:43 opensuse/leap:16.0
-run matrix-arm64-server env SANTA_PLATFORM=linux/arm64 SANTA_CLIENT_PLATFORM=linux/arm64 SANTA_BIN="$A" "$here/tests/clients/matrix.sh" debian:12 debian:12 almalinux:9
 run static-export "$here/tests/clients/static-export.sh"
 run isolation "$here/tests/isolation.sh"
 run diskfull "$here/tests/diskfull.sh"
-run aarch64-smoke "$here/tests/aarch64-smoke.sh" "$A"
+run recovery-trust "$here/tests/recovery-trust.sh" "$X"
+run recovery-trust-selftest "$here/tests/recovery-trust-selftest.sh" "$X"
+run serve-rename-race "$here/tests/serve-rename-race.sh" "$X" on 20000
+run serve-containment-modes "$here/tests/serve-containment-modes.sh" "$X"
+if [ -n "$testpkgs" ]; then
+  P=$(mktemp -d /tmp/santa-gate-pkgs.XXXXXX); cp "$dist"/* "$testpkgs"/* "$P/"
+  for img in debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 almalinux:9 almalinux:10 fedora:43 opensuse/leap:16.0; do
+    run "packages-$(echo "$img" | tr ':/' '__')" env SANTA_V010_DIR="$P" "$here/tests/packages/lifecycle.sh" "$P" "$img" all x86_64
+  done
+  rm -rf "$P"
+fi
 run availability-review "$here/tests/review/availability.sh" "$X" 4
 run saturation "$here/tests/saturation.sh" "$X"
 run overload "$here/tests/clients/overload.sh" "$X" 5
