@@ -1,0 +1,19 @@
+Package: santa
+Version: @VERSION@
+Architecture: @DEB_ARCH@
+Maintainer: Santa project <https://github.com/godspeed-you/santa>
+Installed-Size: @INSTALLED_SIZE@
+Depends: passwd
+Section: admin
+Priority: optional
+Homepage: https://github.com/godspeed-you/santa
+Description: minimal universal package repository manager
+ Santa imports already-built DEB, RPM and generic artifacts, verifies and
+ stores them, generates signed APT and RPM-MD repository metadata and
+ serves the published repositories to standard clients. One static
+ executable provides the management service (santa-manage.service) and the
+ anonymous read-only distribution service (santa-serve.service), which run
+ under separate unprivileged identities.
+ .
+ Installing the package creates the accounts and state directories but
+ neither enables nor starts a service; see /usr/share/doc/santa.

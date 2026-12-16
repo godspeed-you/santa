@@ -1,0 +1,11 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: santa
+Source: https://github.com/godspeed-you/santa
+
+Files: *
+Copyright: Santa contributors
+License: Apache-2.0
+ The full license text is in /usr/share/doc/santa/LICENSE and, on Debian
+ systems, in /usr/share/common-licenses/Apache-2.0. Statically linked
+ third-party components and their licenses are listed in the release SBOM
+ (santa-@VERSION@-@ARCH@-linux-musl.spdx.json).

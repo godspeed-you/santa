@@ -1,0 +1,10 @@
+case "$1" in
+  configure)
+    santa_create_accounts
+    santa_create_dirs
+    santa_daemon_reload
+    santa_tmpfiles
+    santa_adoption_hints
+    if [ -n "${2:-}" ]; then santa_upgrade_notice; else santa_install_notice; fi
+    ;;
+esac

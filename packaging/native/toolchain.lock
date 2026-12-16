@@ -1,0 +1,8 @@
+# Pinned native packaging toolchain (SANTA-SPEC-01 §18.6). The image is the
+# digest-pinned debian:13 entry of tests/images.lock; packaging tools come
+# from the fixed snapshot.debian.org timestamp below, so a rebuild at any
+# later time installs exactly these versions (the build refuses others).
+image      debian:13
+snapshot   20261215T000000Z
+dpkg       1.22.22
+rpm        4.20.1+dfsg-3

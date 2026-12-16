@@ -11,7 +11,9 @@ ExecStart=/usr/local/bin/santa serve --config /etc/santa/serve.toml
 Restart=on-failure
 RestartSec=2
 # The serving identity has no access to private state, keys or the socket.
-InaccessiblePaths=/var/lib/santa/private /etc/santa/keys /run/santa
+# ("-": a host provisioned only for serving may lack a path; file modes
+# deny access to them in any case.)
+InaccessiblePaths=-/var/lib/santa/private -/etc/santa/keys -/run/santa
 ReadOnlyPaths=/var/lib/santa/published /etc/santa
 NoNewPrivileges=yes
 CapabilityBoundingSet=

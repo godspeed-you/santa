@@ -1,7 +1,9 @@
 # Santa public distribution server configuration (example).
 config_version = 1
 published_root = "/var/lib/santa/published"
-listen = ["0.0.0.0:8080"]
+# Loopback only until the operator decides to expose the public listener,
+# e.g. listen = ["0.0.0.0:8080"] (anonymous, read-only).
+listen = ["127.0.0.1:8080"]
 health_path = "/healthz"
 
 # Optional HTTPS with an operator-supplied certificate (distinct transport key).

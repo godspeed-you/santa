@@ -13,9 +13,12 @@ User=santa-manage
 Group=santa-admin
 ExecStart=/usr/local/bin/santa manage --config /etc/santa/manage.toml
 # The socket directory is group santa-admin, setgid, not accessible to others.
+# It is kept after stop (and also created at boot by tmpfiles.d/santa.conf)
+# so that santa-serve.service can always make it inaccessible; santa manage
+# removes its socket on shutdown and replaces a stale one on start.
 RuntimeDirectory=santa
 RuntimeDirectoryMode=2750
-RuntimeDirectoryPreserve=no
+RuntimeDirectoryPreserve=yes
 UMask=0022
 Restart=on-failure
 RestartSec=5
