@@ -1,0 +1,27 @@
+== SHA256SUMS
+santa-0.1.0-aarch64-linux-musl: OK
+santa-0.1.0-aarch64-linux-musl.spdx.json: OK
+santa-0.1.0-x86_64-linux-musl: OK
+santa-0.1.0-x86_64-linux-musl.spdx.json: OK
+provenance.json: OK
+build-info-aarch64.json: OK
+build-info-x86_64.json: OK
+== provenance
+{"cargo_lock_sha256": "8b131be01cd53def6e1c4f7cebacc4198556ec7befbf8ca0d35e652a468d8a71", "commit": "b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37", "git_archive_sha256": "eebb02c096999b7f10e487f98de96717d5df0f311c00d55dd3e359be180fbc34", "object_format": "sha256", "tree": "6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496"}
+[{"name": "santa-0.1.0-x86_64-linux-musl", "sha256": "45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881", "size": 7991056, "target": "x86_64-unknown-linux-musl"}, {"name": "santa-0.1.0-aarch64-linux-musl", "sha256": "0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b", "size": 6933632, "target": "aarch64-unknown-linux-musl"}]
+[{"build_1_sha256": "45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881", "build_2_sha256": "45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881", "identical": true, "target": "x86_64-unknown-linux-musl"}, {"build_1_sha256": "0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b", "build_2_sha256": "0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b", "identical": true, "target": "aarch64-unknown-linux-musl"}]
+{"identity": "owner-held production OpenPGP release key; detached signature SHA256SUMS.asc over SHA256SUMS, made after the build by the key holder (docs/RELEASE-SIGNING.md)", "mode": "external"}
+== git archive / Cargo.lock digests
+eebb02c096999b7f10e487f98de96717d5df0f311c00d55dd3e359be180fbc34
+8b131be01cd53def6e1c4f7cebacc4198556ec7befbf8ca0d35e652a468d8a71
+== embedded identity
+santa 0.1.0 (source commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, tree 6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496)
+2
+== ELF
+santa-0.1.0-aarch64-linux-musl: ELF 64-bit LSB executable, ARM aarch64; INTERP=0 NEEDED=0
+santa-0.1.0-x86_64-linux-musl: ELF 64-bit LSB pie executable, x86-64; INTERP=0 NEEDED=0
+== offline in empty-network container
+version-ok
+1
+== signature present?
+ls: Zugriff auf 'SHA256SUMS.asc' nicht möglich: Datei oder Verzeichnis nicht gefunden

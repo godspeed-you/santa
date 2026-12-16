@@ -1,0 +1,7 @@
+# all reachable blobs and commit messages scanned by the reviewer on 2026-12-16 (pattern values kept outside the repository; counts only)
+host home paths: blobs=0 msgs=0
+local user name: blobs=0 msgs=0
+private key armor: blobs=0 msgs=0
+GitHub / AWS token patterns (3): blobs=0 msgs=0
+unrelated project names (4): blobs=0 msgs=0
+name of the implementer's external pattern file: blobs=3 (only the file name, in docs/evidence/{rc3,rc4,release/gates}/private-context-scan.log; no private content)

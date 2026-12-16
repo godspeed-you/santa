@@ -1,0 +1,9 @@
+== x86_64 05:31:20
+45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881  /tmp/santa-final-reverify/out/santa-0.1.0-x86_64-linux-musl
+== aarch64 05:37:12
+0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b  /tmp/santa-final-reverify/out/santa-0.1.0-aarch64-linux-musl
+DONE
+x86_64: rebuilt == dist/ (byte-identical)
+x86_64: hosted CI artifact (run 49651797600) == dist/ (byte-identical)
+aarch64: rebuilt == dist/ (byte-identical)
+aarch64: hosted CI artifact (run 49651797600) == dist/ (byte-identical)

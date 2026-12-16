@@ -1,0 +1,15 @@
+== santa-0.1.0-rc.3-x86_64-linux-musl (c93e21723e5041e7) renamer=off, 20000 requests
+{200: 20000}
+serve log warnings: 0
+rc=0
+== santa-0.1.0-rc.3-x86_64-linux-musl (c93e21723e5041e7) renamer=on, 20000 requests
+{200: 19965, 404: 35}
+rc=1
+== santa-0.1.0-x86_64-linux-musl (45091f5257cda3c8) renamer=off, 20000 requests
+{200: 20000}
+serve log warnings: 0
+rc=0
+== santa-0.1.0-x86_64-linux-musl (45091f5257cda3c8) renamer=on, 20000 requests
+{200: 20000}
+serve log warnings: 0
+rc=0

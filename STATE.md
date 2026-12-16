@@ -13,7 +13,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 |---|---|
 | Branch | `implementation-v010` (from `main` @ `4665530`), pushed to `origin` on 2026-12-15 with owner authorization (O-07); not merged, not tagged |
 | Target | v0.1.0 (release commit `b3722e9`; candidate history rc.1 → rc.4) |
-| Current phase | 6 — release preparation for v0.1.0 (`docs/RELEASE-READINESS-V010.md`): release commit built, verified, reproducible and green in hosted CI; **blocked by** the targeted independent re-verification of RP-02 (G19), production signing (O-03) and publication authorization (O-08) |
+| Current phase | 6 — release preparation for v0.1.0 (`docs/RELEASE-READINESS-V010.md`): release commit `b3722e9` built, verified, reproducible and green in hosted CI; **G19 PASS** after the final independent RP-02 verification (`docs/INDEPENDENT-REVIEW-V010-FINAL.md`, 2026-12-16); remaining: production signature (O-03) and publication authorization (O-08), G20 |
 | Release source commit | `b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37` (v0.1.0, unsigned artifacts x86_64 `45091f52…`, aarch64 `0ae544dd…`; production code = rc.4 `28c33d8`); rc.3 was `387a5c8…` |
 | License | Apache-2.0 (owner-selected) |
 | Toolchain | Rust 1.94.0 pinned (`rust-toolchain.toml`), edition 2024, MSRV 1.94 |
@@ -28,7 +28,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 | 3 Lifecycle | G08–G10 | PASS |
 | 4 Interfaces | G11–G13 | PASS |
 | 5 Security/durability | G14–G16 | PASS |
-| 6 Release readiness | G17–G20 | G17 PASS by owner exception (O-06, O-09); G18 PASS; G19 BLOCKED (targeted re-verification of RP-02); G20 BLOCKED (production signature, publication authorization); hosted CI PASS (run 49651797600) |
+| 6 Release readiness | G17–G20 | G17 PASS by owner exception (O-06, O-09); G18 PASS; **G19 PASS** for release commit `b3722e9` (final independent RP-02 verification); G20 BLOCKED (production signature, publication authorization); hosted CI PASS (run 49651797600) |
 
 ## Decisions (implementation-level, recorded per spec §6)
 
@@ -69,7 +69,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 | O-09 | arm64/aarch64 evidence | **DECIDED 2026-12-15: exception for v0.1.0 only.** The emulated arm64/aarch64 evidence (qemu user mode, labeled) is accepted to close G17 **for v0.1.0**; it is not a native-client result (S-141) and does not set a policy for later releases. Native arm64 evidence remains expected for later releases. |
 | O-12 | Catalog schema incompatibility between pre-releases | **ACCEPTED 2026-12-15:** catalogs of rc.1/rc.2 are migrated to schema v2 automatically (pre-migration backup kept); older binaries refuse v2; downgrade only by restoring the backup. Stated in the release notes. |
 | O-13 | RP-01 (LOW, CLI): `santa artifact show sha256:<hex>` answers 404 | **DECIDED 2026-12-15:** no production-code change in v0.1.0; documented workaround (bare 64-hex digest) as known issue; fix planned for v0.1.1. |
-| O-14 | RP-02 (production defect found by hosted CI on 2026-12-15): intermittent 404 from `openat2` EAGAIN | FIXED in `0.1.0-rc.4` (`src/serve.rs` `open_beneath`: bounded retry, containment unchanged). Material production-code change after the reviewed rc.3 → **targeted independent re-verification required** before the final release (task instruction); G19 approval covers rc.3 only until then. |
+| O-14 | RP-02 (production defect found by hosted CI on 2026-12-15): intermittent 404 from `openat2` EAGAIN | FIXED in `0.1.0-rc.4` (`src/serve.rs` `open_beneath`: bounded retry, containment unchanged). Material production-code change after the reviewed rc.3 → **targeted independent re-verification required** before the final release (task instruction); G19 approval covers rc.3 only until then. | **Independently verified 2026-12-16** (`docs/INDEPENDENT-REVIEW-V010-FINAL.md`): reproduced on rc.3 (35 × 404 in 20,000 requests), resolved in the release binary; containment unchanged.
 | O-15 | RP-03 (LOW, pre-existing since D-11): after more than one publication per second, mutable files carry mtimes ahead of the clock and `santa serve` sends a `Last-Modified` later than `Date` (RFC 9110 MUST NOT). No security impact (clients verify signatures; a 304 only keeps the client's verified copy) and no observed client failure; surfaced as a false negative of the tamper test harness (hosted CI run 49631544237, fixed in the harness) | **DECIDED 2026-12-15:** document as a known issue in v0.1.0, fix in v0.1.1; no production-code change. |
 
 ## Risks

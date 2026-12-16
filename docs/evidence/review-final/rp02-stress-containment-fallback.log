@@ -1,0 +1,5 @@
+== release binary, canonical-path FALLBACK mode (openat2 -> ENOSYS via seccomp), same mutators
+-- channel-symlink path, 8 clients x 12500
+{"statuses": {"200": 100000}, "non_expected_bodies": {}}
+-- swapped path (dir <-> symlink to outside the root), 8 clients x 5000
+{"statuses": {"404": 31342, "200": 8658}, "non_expected_bodies": {}}

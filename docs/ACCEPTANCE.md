@@ -41,7 +41,7 @@ name, image reference, platform, emulation and the full binary digest.
 | G16 | PASS | `release/gates/diskfull.log` 10/0, crash tests |
 | G17 | **PASS by owner exception** | full declared matrix with 0 failures; arm64/aarch64 emulated, accepted for v0.1.0 only (O-09); tested distributions only, no RHEL/SLES claim (O-06) |
 | G18 | PASS | `release/gates/perf.log`, `serve-ab.log`: budgets met |
-| G19 | **BLOCKED** | PASS for rc.3 (`docs/INDEPENDENT-REVIEW-V010-RC3.md`); the RP-02 change in `src/serve.rs` requires the targeted independent re-verification (`docs/REVIEW-HANDOFF.md`); hosted CI PASS (run 49651797600) |
+| G19 | **PASS** (release commit `b3722e9`) | Final independent RP-02 verification 2026-12-16 (`docs/INDEPENDENT-REVIEW-V010-FINAL.md`, evidence `docs/evidence/review-final/`): RP-02 reproduced on rc.3 and resolved in the release binary; containment unchanged in both modes under concurrent mutation; no other production change since rc.3; fmt, clippy, 2 full suite runs (126 tests), rustdoc, deny, audit PASS at the release commit; byte-identical independent rebuild = hosted CI artifacts; hosted CI run 49651797600 success on `b3722e9` |
 | G20 | **BLOCKED** | reproducible (local double build and hosted CI byte-identical), provenance and negative tests PASS, offline smoke PASS; unsigned — production signature (O-03) and publication authorization (O-08) outstanding |
 
 ### rc.3 gate status (history)

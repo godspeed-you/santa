@@ -1,0 +1,9 @@
+# hosted CI run 49651797600 (queried with gh / GitHub API by the reviewer, 2026-12-16T05:46:53Z)
+{"conclusion":"success","createdAt":"2026-12-15T21:28:25Z","event":"push","headBranch":"implementation-v010","headSha":"b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37","jobs":[{"conclusion":"success","name":"release-candidate"},{"conclusion":"success","name":"checks"},{"conclusion":"success","name":"fuzz-smoke"},{"conclusion":"success","name":"native-clients"},{"conclusion":"success","name":"arm64-emulated"}],"status":"completed"}
+# tested commit lines from the downloaded job logs:
+      5 tested commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37 tree 6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496
+# test totals summed over all 'test result:' lines in the job logs (cargo test + review_rc3 --include-ignored step):
+passed=128 failed=0 ignored=1
+# artifact digests (downloaded artifact 'release-candidate'):
+0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b  santa-0.1.0-aarch64-linux-musl
+45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881  santa-0.1.0-x86_64-linux-musl

@@ -1,0 +1,6 @@
+== release binary 45091f5257cda3c8, openat2 mode, 4 renamers + in-tree dir<->outside-symlink swapper
+-- channel-symlink path, 8 clients x 12500
+{"statuses": {"200": 100000}, "non_expected_bodies": {}}
+-- swapped path (dir <-> symlink to outside the root), 8 clients x 5000
+{"statuses": {"404": 31765, "200": 8235}, "non_expected_bodies": {}}
+serve fds after: 11; warnings: 0
