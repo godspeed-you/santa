@@ -31,6 +31,16 @@ candidate identity, bundle `SHA256SUMS.sigstore.json` in the same
 directory). Every package embeds exactly the standalone binary as
 `/usr/bin/santa` (independent extraction, `scripts/santa_release.py`).
 
+Local gate run on the signed candidate set (`tests/run-gates.sh`,
+`docs/evidence/v011/rc1/gates-local/`): 40 of 41 gates rc=0 (fmt, clippy,
+5 × suite, rustdoc, deny, audit, exact-commit/tree/asset secret scans,
+MB-3 regression, all-ref audit, private-context scan, release verification,
+offline smoke, three client matrices, static export, isolation, disk full,
+recovery-trust + self-test, rename race, containment in both modes,
+package lifecycle on 8 distributions, saturation, overload, perf, A/B);
+`availability-review` could not run on this host (Python 3.14 strict X.509
+rejects the harness's test CA) and passed in hosted CI.
+
 ### Gates
 
 | Gate | Status | Evidence |
