@@ -206,12 +206,10 @@ hosted runner VMs (Ubuntu 24.04, systemd 255) and AlmaLinux 9.9 under KVM.
 
 `docs/ACCEPTANCE.md`, section "v0.1.1".
 
-## 14. Remaining owner decisions
+## 14. Owner decisions
 
-O-17 protected release path (blocker for K01/K03), O-18 production
-policy and release authorization (merge, tag, publish), O-19 v0.1.0 key
-retirement, O-20 zypper `--allow-unsigned-rpm` instruction, O-21
-independent reviewer (`STATE.md`).
+O-17 … O-21 approved by the owner on 2026-12-16 and executed (`STATE.md`,
+"Owner release decisions"); see §17.
 
 ## 15. Independent review handoff
 
@@ -253,3 +251,26 @@ found NF-1 (release-blocking) and NF-2 … NF-14. rc.2 addresses all of them
 
 Candidate identity, hosted runs and evidence: `docs/ACCEPTANCE.md`
 (v0.1.1-rc.2) and `docs/evidence/v011/rc2/`.
+
+## 17. Release (2026-12-16)
+
+* Final containment clarification: no material defect; the
+  descriptor-chain completion check is a verified limitation of an
+  unsupported environment (`docs/evidence/v011/release/containment-clarification.md`).
+* O-17 protections configured and read back
+  (`docs/evidence/v011/release/o17-protection-readback.txt`); the policy
+  job of the production run accepted them.
+* `main` fast-forwarded to `843c6ab`; annotated tag `v0.1.1` on the
+  approved candidate `5a4f0f6` itself (no new candidate, no code change).
+* Production release run 49868303048: two byte-identical builds (identical
+  to rc.2 except `provenance.json`), owner approval of the `release`
+  environment, keyless signature with the production identity (Rekor log
+  index 4440822804), publication after a second approval, and verification
+  of the published assets.
+* Independent post-publication verification, online and offline, with
+  negatives, native packages, offline execution and scans:
+  `docs/evidence/v011/release/post-publication-verification.md`.
+* Final gate status: all 33 gates PASS (`docs/ACCEPTANCE.md`).
+* Follow-up (not changed in v0.1.1): in tag-triggered CI runs, the
+  non-gating `secret-audit-all-refs` job should use the default branch's
+  suppressions.

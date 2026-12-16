@@ -1,0 +1,7 @@
+# post-publication read-back 2026-12-16T19:22:25Z
+{"deployment_branch_policy":{"custom_branch_policies":true,"protected_branches":false},"name":"release","protection_rules":[{"prevent_self_review":false,"reviewers":["User:godspeed-you"],"type":"required_reviewers"},{"prevent_self_review":null,"reviewers":[],"type":"branch_policy"}]}
+tag v*
+{"bypass":[],"enforcement":"active","id":29721424,"include":["~DEFAULT_BRANCH"],"name":"default branch","required_checks":25,"rules":["deletion","non_fast_forward","required_linear_history","required_status_checks"],"target":"branch"}
+{"bypass":["RepositoryRole:5:always"],"enforcement":"active","id":29721423,"include":["refs/tags/v*"],"name":"release tags","required_checks":0,"rules":["creation","update","deletion"],"target":"tag"}
+{"allowed_actions":"all","enabled":true,"sha_pinning_required":true}
+refs/tags/v0.1.1 -> tag 0f7fef39e1ee5ed137ecc30063da4746f4e5593f834dbb71afd24df10b9cd43d

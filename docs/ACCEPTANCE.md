@@ -8,7 +8,40 @@ no KVM); hosted = GitHub Actions runs listed below. Evidence files:
 `docs/evidence/v011/`. Implementation record: `docs/IMPLEMENTATION-V011.md`.
 The v0.1.0 sections below are history, not evidence for v0.1.1.
 
-## v0.1.1-rc.2 — CURRENT CANDIDATE (supersedes rc.1; independently re-verified, G19 PASS)
+## v0.1.1 — RELEASED 2026-12-16 (final gate status)
+
+**Release:** <https://github.com/godspeed-you/santa/releases/tag/v0.1.1>,
+annotated tag `v0.1.1` (object `0f7fef39e1ee5ed137ecc30063da4746f4e5593f834dbb71afd24df10b9cd43d`)
+on commit `5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a`
+(= candidate rc.2, unchanged), tree `c253dd40…`. Production release
+workflow run **49868303048** (policy, build, rebuild, compare, sign-release,
+publish, verify-published success; both protected steps approved by the
+owner). Production identity
+`https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1`,
+issuer `https://token.actions.githubusercontent.com`, Rekor log index
+4440822804. Evidence: `docs/evidence/v011/release/`
+(`post-publication-verification.md`). The six installables are the rc.2
+artifacts listed below (same digests).
+
+| Gate | Final status | Evidence |
+|---|---|---|
+| G00–G18 | PASS | rc.2 evidence below (unchanged release commit) |
+| G19 | **PASS** (independent) | re-verification of `5a4f0f6` (`docs/INDEPENDENT-REVIEW-V011.md` §16); reviewer arrangement accepted by the owner (O-21) |
+| G20 | **PASS** | clean-checkout reproducible build (two builds in run 49868303048, identical to rc.2 and the tag CI build); signed checksums and provenance; independent download and verification online and offline; offline install and smoke; all new gates PASS; owner authorization O-18 (`release/post-publication-verification.md`) |
+| M01–M05 | PASS | rc.2 evidence; M05 release gate on the tag: history of exactly `5a4f0f6` and its tree, assets and package payloads without findings (`release/post-publication/secret-scans-tag.log`); all-refs audit see "CI of the release commit" in the post-publication record |
+| P01 | PASS | six published installables present; metadata, architecture and payload identity verified on the downloaded assets (`release/post-publication/verify-online.log`, `payload-binaries.txt`) |
+| P02 | PASS | rc.2 evidence and the downloaded packages: 24/24 lifecycle, adoption and conflict scenarios on 8 distributions, x86_64 (`release/post-publication/packages-*.log`); arm64 packages identical to those passing natively in CI 49868302827 |
+| P03 | PASS | rc.2 evidence; booted-systemd jobs passed again in the tag CI run 49868302827 on identical packages |
+| P04 | PASS | rc.2 evidence; production build and rebuild byte-identical to rc.2 except `provenance.json` (`release/release-run-49868303048-compare.log`) |
+| K01 | **PASS** | real keyless signature by the authorized workflow on the protected tag after the owner's environment approval; exact workflow/ref/issuer policy enforced (`release-run-49868303048-policy.log`, `-sign-release.log`); protections configured and read back before and after publication (`release/o17-protection-readback.txt`, `post-publication/protection-readback-post.txt`); no persistent signing credential |
+| K02 | PASS (independently verified) | rc.2 evidence; production bundle verified online and offline; candidate identity, mixed signatures and tampering rejected (`post-publication/negatives.log`) |
+| K03 | **PASS** | published asset set independently downloaded and verified; tag, source and provenance identity; native install and offline smoke of the downloaded files; owner authorization O-18 (`release/post-publication-verification.md`) |
+
+All 33 gates (G00–G20, M01–M05, P01–P04, K01–K03) PASS. The tag-triggered
+CI run 49868302827 has one failed non-gating audit job
+(`secret-audit-all-refs`); it is explained in the post-publication record.
+
+## v0.1.1-rc.2 — RELEASED AS v0.1.1 (supersedes rc.1; independently re-verified, G19 PASS)
 
 Remediation of the independent review of rc.1 (`docs/INDEPENDENT-REVIEW-V011.md`,
 G19 FAIL for `d81b2d1`; dispositions in `STATE.md`). **Candidate:** commit
@@ -16,8 +49,9 @@ G19 FAIL for `d81b2d1`; dispositions in `STATE.md`). **Candidate:** commit
 (trailer `Release-Candidate: v0.1.1-rc.2`). Hosted CI run **49840221876**
 (25/25 success); release workflow run **49840221841** (candidate path:
 policy, build, rebuild, compare, sign-candidate, verify-candidate success;
-production jobs skipped). Evidence: `docs/evidence/v011/rc2/`. Not
-published, not tagged, not merged.
+production jobs skipped). Evidence: `docs/evidence/v011/rc2/`. Status at
+the time of the candidate: not published, not tagged, not merged (released
+unchanged as v0.1.1, see above).
 
 | Artifact | SHA-256 | Size (bytes) |
 |---|---|---|
@@ -28,7 +62,7 @@ published, not tagged, not merged.
 | `santa-0.1.1-1.x86_64.rpm` | `c8be78561ca3923cf32af65d9011e56493da1186673738749e6c1f5978a45e58` | 3,275,992 |
 | `santa-0.1.1-1.aarch64.rpm` | `714e1baa9ba60872b3d2933228be3221f8d912dc315c04de3c8ed71f8b4b6835` | 3,115,048 |
 
-| Gate | rc.2 status | Evidence (rc.2) |
+| Gate | rc.2 status (before release) | Evidence (rc.2) |
 |---|---|---|
 | G00–G18 | PASS (hosted, local) | as for rc.1 with the rc.2 runs: `rc2/ci-run-49840221876/`, five local suites 140 passed / 0 failed / 1 ignored each (`rc2/suite5-local.txt`), local gate run 41/41 (`rc2/gates-local/`) |
 | G19 | **PASS** (independent) | review of rc.1: FAIL (NF-1); **independent re-verification of rc.2 (`5a4f0f6`): PASS**, NF-1 … NF-14 resolved (`docs/INDEPENDENT-REVIEW-V011.md` §16, `docs/evidence/review-v011/rc2/`); owner confirmation of the reviewer arrangement (O-21) remains |

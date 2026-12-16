@@ -1,5 +1,9 @@
 # Targeted independent re-verification — Santa v0.1.1-rc.2
 
+> **Concluded.** The re-verification was performed on 2026-12-16 (G19 PASS,
+> `docs/INDEPENDENT-REVIEW-V011.md` §16), and `5a4f0f6` was released
+> unchanged as v0.1.1. This handoff is kept as a historical record.
+
 The rc.1 handoff is in git history (`docs/REVIEW-HANDOFF.md` at `3e5175b`). The independent review of rc.1 (`docs/INDEPENDENT-REVIEW-V011.md`, G19
 **FAIL** for `d81b2d1`) asked for a candidate with NF-1 fixed and a
 targeted re-verification of that delta (§15). This handoff asks a reviewer

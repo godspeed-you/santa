@@ -18,11 +18,13 @@ reprepro, aptly, createrepo_c, dpkg, rpm, GnuPG, Python, database server or
 web server is needed at runtime. Published trees are ordinary static files
 that also work on any HTTP server without Santa.
 
-Status: **v0.1.1 in preparation** (maintenance, native DEB/RPM packages,
-keyless release authentication; candidate `v0.1.1-rc.2`, awaiting independent re-verification, not published).
-The current published release is **v0.1.0**
-(`docs/RELEASE-NOTES-V010.md`). v0.1.1: `docs/IMPLEMENTATION-V011.md`,
-`docs/RELEASE-NOTES-V011.md`; tested systems: `docs/COMPATIBILITY.md`.
+Status: **v0.1.1 released 2026-12-16**
+(<https://github.com/godspeed-you/santa/releases/tag/v0.1.1>): maintenance,
+native DEB/RPM packages, keyless release authentication. Users of v0.1.0
+should upgrade (security correction F-1, `docs/RELEASE-NOTES-V011.md`).
+Implementation record: `docs/IMPLEMENTATION-V011.md`; tested systems:
+`docs/COMPATIBILITY.md`; previous release: v0.1.0
+(`docs/RELEASE-NOTES-V010.md`).
 
 ## Install
 

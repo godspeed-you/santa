@@ -9,13 +9,13 @@ Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:
 Earlier reviews and remediations are preserved unchanged (see the v0.1.0
 section below).
 
-## v0.1.1 (current target)
+## v0.1.1 (released 2026-12-16)
 
 | Item | Value |
 |---|---|
-| Branch | `implementation-v011` (pushed; no merge, no tag — owner authorization required) |
+| Branch | `implementation-v011`, fast-forwarded into `main` (O-18) |
 | Baseline | `main` `9355c29bfc4dd6344b980e9fa1332d522c50e3495da3ecb89454a800621be34f`; v0.1.0 release commit `b3722e97…`, signed tag object `15028898…` verified (`docs/evidence/v011/phase0/baseline-identity.log`) |
-| Current phase | **release candidate `v0.1.1-rc.2` = `5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a`**, independently re-verified (G19 PASS, `docs/INDEPENDENT-REVIEW-V011.md` §16); hosted ci 49840221876, release 49840221841. Ready for the authorized production release workflow once the owner configures O-17 and decides O-18 (O-19, O-20, O-21 as applicable); the release tag must point to `5a4f0f6` or a later commit with identical code paths. G20, K01 (production), K03 BLOCKED |
+| Current phase | **v0.1.1 released 2026-12-16**: <https://github.com/godspeed-you/santa/releases/tag/v0.1.1>, annotated tag `v0.1.1` (object `0f7fef39…`) on `5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a` (= rc.2, independently re-verified, G19 PASS); production release run 49868303048 (owner-approved `release` environment, keyless signature with identity `release.yml@refs/tags/v0.1.1`, Rekor log index 4440822804); post-publication verification PASS; all 33 gates PASS (`docs/ACCEPTANCE.md`, `docs/evidence/v011/release/post-publication-verification.md`). No v0.2.0 work started |
 | Version | `0.1.1` in `Cargo.toml` (candidates carry the final asset names; "rc" is the commit label and the non-production signing identity) |
 | Toolchain | Rust 1.94.0 pinned; packaging toolchain `debian:13` + snapshot.debian.org `20261215T000000Z` (dpkg 1.22.22, rpm 4.20.1+dfsg-3, `packaging/native/toolchain.lock`); cosign v3.1.6 (release workflow, verification) |
 
@@ -75,11 +75,11 @@ All dispositions above were independently verified as resolved (re-verification 
 | ID | Decision | Status |
 |---|---|---|
 | O-16 | v0.1.1 scope: five maintenance items, native DEB/RPM, keyless release signing; push branch and run hosted CI | APPROVED 2026-12-16 (order) |
-| O-17 | Protected release path: environment `release` with required reviewers and a `v*` tag deployment policy; active tag ruleset for `refs/tags/v*`; optionally SHA-pinning requirement for actions (`docs/RELEASE-SIGNING.md` §5 commands) | APPROVED 2026-12-16 (see "Owner release decisions") (not configured: no environments, no rulesets, `main` unprotected, checked read-only 2026-12-16) |
-| O-18 | Production workflow/ref policy `release.yml@refs/tags/v0.1.1` and release authorization (merge, tag, publish) | APPROVED 2026-12-16 |
-| O-19 | Retirement/revocation or secure retention of the v0.1.0 OpenPGP release key; optional old-key transition statement | APPROVED 2026-12-16 (nothing done; key never accessed) |
+| O-17 | Protected release path: environment `release` with required reviewers and a `v*` tag deployment policy; active tag ruleset for `refs/tags/v*`; optionally SHA-pinning requirement for actions (`docs/RELEASE-SIGNING.md` §5 commands) | APPROVED 2026-12-16; configured and read back 2026-12-16 (`docs/evidence/v011/release/o17-protection-readback.txt`), unchanged after publication (`…/post-publication/protection-readback-post.txt`) |
+| O-18 | Production workflow/ref policy `release.yml@refs/tags/v0.1.1` and release authorization (merge, tag, publish) | APPROVED 2026-12-16; executed: `main` fast-forwarded, tag `v0.1.1` on `5a4f0f6`, release run 49868303048, published 2026-12-16T19:16:26Z |
+| O-19 | Retirement/revocation or secure retention of the v0.1.0 OpenPGP release key; optional old-key transition statement | APPROVED 2026-12-16: retired from active use (no workflow, script or document uses it for v0.1.1 or later; `scripts/sign-release.sh` refuses any version other than 0.1.0). The public key and the v0.1.0 signatures stay published and documented for verifying v0.1.0. The private key was never accessed, exported, copied, deleted or revoked |
 | O-20 | zypper `--allow-unsigned-rpm` for the verified local file in the documented openSUSE instructions (DNF installs local unsigned files by default with a warning) | APPROVED 2026-12-16 (alternative: standalone binary only on openSUSE) |
-| O-21 | Independent reviewer for the v0.1.1 delta (G19), including F-1 | Review of rc.1 performed 2026-12-16 on `d81b2d1` (`docs/INDEPENDENT-REVIEW-V011.md`): F-1 verified resolved, G19 FAIL (NF-1). **Re-verification of rc.2 `5a4f0f6` performed 2026-12-16 (§16): G19 PASS**, NF-1 … NF-14 resolved. Both by a separate Claude session (not the implementing session); **owner to confirm this reviewer arrangement** |
+| O-21 | Independent reviewer for the v0.1.1 delta (G19), including F-1 | Review of rc.1 performed 2026-12-16 on `d81b2d1` (`docs/INDEPENDENT-REVIEW-V011.md`): F-1 verified resolved, G19 FAIL (NF-1). **Re-verification of rc.2 `5a4f0f6` performed 2026-12-16 (§16): G19 PASS**, NF-1 … NF-14 resolved. Both by a separate Claude session (not the implementing session); **accepted by the owner 2026-12-16** (release order) |
 
 ### Owner release decisions (2026-12-16, release order)
 
@@ -110,7 +110,7 @@ production-code change.
 
 ### Risks (v0.1.1)
 
-- R-10: The release trust boundary is GitHub account/repository/workflow administration and Sigstore; until O-17 is configured, anyone with write access could push a `v*` tag and obtain a production-identity signature (the workflow's policy job refuses to sign without the protections).
+- R-10: The release trust boundary is GitHub account/repository/workflow administration and Sigstore. Since O-17 (2026-12-16), `v*` tags can be created, moved or deleted only by repository administrators, and production signing needs the owner's approval of the `release` environment; the policy job refuses to sign without these protections.
 - R-11: The packages are natively unsigned; they rely on external verification before installation (documented); not publishable through a strict Santa RPM repository without an operator signature.
 - R-12: The packaging toolchain depends on snapshot.debian.org availability for rebuilds; the pinned versions make results reproducible as long as the archive serves them.
 - R-13: Booted-systemd evidence covers Ubuntu 24.04 (hosted runner) and AlmaLinux 9 (VM); other distributions are covered by container lifecycle tests without a service manager.

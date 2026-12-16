@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 — unreleased (candidate v0.1.1-rc.2)
+## 0.1.1 — 2026-12-16
 
 Maintenance and distribution release (SANTA-SPEC-01 Chapter 18). No new
 executable feature, API surface, catalog schema or dependency; v0.1.0

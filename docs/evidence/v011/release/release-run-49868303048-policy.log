@@ -1,0 +1,118 @@
+﻿2026-12-16T18:10:13.2390893Z Current runner version: '2.338.2'
+2026-12-16T18:10:13.2413701Z ##[group]Runner Image Provisioner
+2026-12-16T18:10:13.2414489Z Hosted Compute Agent
+2026-12-16T18:10:13.2414970Z Version: 20261111.635
+2026-12-16T18:10:13.2415503Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-16T18:10:13.2416363Z Build Date: 2026-11-11T01:49:01Z
+2026-12-16T18:10:13.2416994Z Worker ID: {a34a0652-1164-4489-bea0-f8356ca1532f}
+2026-12-16T18:10:13.2417577Z Region: centralus
+2026-12-16T18:10:13.2418072Z Cloud: Azure
+2026-12-16T18:10:13.2418562Z ##[endgroup]
+2026-12-16T18:10:13.2419827Z ##[group]Operating System
+2026-12-16T18:10:13.2420326Z Ubuntu
+2026-12-16T18:10:13.2420754Z 24.04.5
+2026-12-16T18:10:13.2421184Z LTS
+2026-12-16T18:10:13.2421628Z ##[endgroup]
+2026-12-16T18:10:13.2422088Z ##[group]Runner Image
+2026-12-16T18:10:13.2422581Z Image: ubuntu-24.04
+2026-12-16T18:10:13.2423025Z Version: 20261129.29.1
+2026-12-16T18:10:13.2424090Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-16T18:10:13.2425315Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-16T18:10:13.2426256Z ##[endgroup]
+2026-12-16T18:10:13.2427263Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T18:10:13.2429065Z Actions: read
+2026-12-16T18:10:13.2429541Z Contents: read
+2026-12-16T18:10:13.2430014Z Metadata: read
+2026-12-16T18:10:13.2430461Z ##[endgroup]
+2026-12-16T18:10:13.2432549Z Secret source: Actions
+2026-12-16T18:10:13.2433324Z Cache mode: write
+2026-12-16T18:10:13.2433884Z Prepare workflow directory
+2026-12-16T18:10:13.2773711Z Prepare all required actions
+2026-12-16T18:10:13.2843939Z Complete job name: policy
+2026-12-16T18:10:13.3653157Z ##[group]Run git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T18:10:13.3654222Z [36;1mgit clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .[0m
+2026-12-16T18:10:13.3655130Z [36;1mgit checkout --quiet --detach "$GITHUB_SHA"[0m
+2026-12-16T18:10:13.3656245Z [36;1mtest "$(git rev-parse --show-object-format)" = sha256[0m
+2026-12-16T18:10:13.3657018Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-16T18:10:13.3657766Z [36;1mgit log -1 --format='revision %H tree %T'[0m
+2026-12-16T18:10:13.4685804Z shell: /usr/bin/bash -e {0}
+2026-12-16T18:10:13.4687191Z env:
+2026-12-16T18:10:13.4687733Z   COSIGN_VERSION: v3.1.6
+2026-12-16T18:10:13.4688546Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T18:10:13.4689363Z ##[endgroup]
+2026-12-16T18:10:14.6460271Z revision 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a tree c253dd40ace06c457fd652dde16c8191a833e51ef8f592cbaa140753b26dba11
+2026-12-16T18:10:14.6577205Z ##[group]Run version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+2026-12-16T18:10:14.6577920Z [36;1mversion=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)[0m
+2026-12-16T18:10:14.6578446Z [36;1mecho "version=$version" >> "$GITHUB_OUTPUT"[0m
+2026-12-16T18:10:14.6578909Z [36;1mtest "$GITHUB_REPOSITORY" = godspeed-you/santa[0m
+2026-12-16T18:10:14.6579524Z [36;1mtest "$GITHUB_WORKFLOW_REF" = "godspeed-you/santa/.github/workflows/release.yml@$GITHUB_REF"[0m
+2026-12-16T18:10:14.6580050Z [36;1mcase $GITHUB_EVENT_NAME:$GITHUB_REF in[0m
+2026-12-16T18:10:14.6580419Z [36;1m  push:refs/tags/v*)[0m
+2026-12-16T18:10:14.6581009Z [36;1m    test "$GITHUB_REF" = "refs/tags/v$version" || { echo "tag $GITHUB_REF does not match Cargo version $version"; exit 1; }[0m
+2026-12-16T18:10:14.6581718Z [36;1m    test "$(git cat-file -t "$GITHUB_REF")" = tag || { echo "$GITHUB_REF is not an annotated tag"; exit 1; }[0m
+2026-12-16T18:10:14.6582396Z [36;1m    test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$GITHUB_SHA"[0m
+2026-12-16T18:10:14.6582897Z [36;1m    # Fail closed unless the owner-controlled protections exist[0m
+2026-12-16T18:10:14.6583403Z [36;1m    # exactly (review NF-6): environment "release" with required[0m
+2026-12-16T18:10:14.6583960Z [36;1m    # reviewers and a tag deployment policy "v*" only; an active[0m
+2026-12-16T18:10:14.6584575Z [36;1m    # tag ruleset covering refs/tags/v* with creation, update and[0m
+2026-12-16T18:10:14.6585115Z [36;1m    # deletion rules whose bypass is limited to repository admins.[0m
+2026-12-16T18:10:14.6585770Z [36;1m    gh api "repos/$GITHUB_REPOSITORY/environments/release" > env.json || { echo "environment 'release' is missing"; exit 1; }[0m
+2026-12-16T18:10:14.6586952Z [36;1m    gh api "repos/$GITHUB_REPOSITORY/environments/release/deployment-branch-policies" > dbp.json || { echo "cannot read deployment policies"; exit 1; }[0m
+2026-12-16T18:10:14.6587850Z [36;1m    gh api "repos/$GITHUB_REPOSITORY/rulesets?targets=tag" > rs.json || { echo "cannot read tag rulesets"; exit 1; }[0m
+2026-12-16T18:10:14.6588548Z [36;1m    for id in $(python3 -I -c 'import json; print(" ".join(str(x["id"]) for x in json.load(open("rs.json"))))'); do[0m
+2026-12-16T18:10:14.6589267Z [36;1m      gh api "repos/$GITHUB_REPOSITORY/rulesets/$id" > "rs-$id.json" || { echo "cannot read ruleset $id"; exit 1; }[0m
+2026-12-16T18:10:14.6589798Z [36;1m    done[0m
+2026-12-16T18:10:14.6590145Z [36;1m    python3 -I - <<'POLICY'[0m
+2026-12-16T18:10:14.6590518Z [36;1mimport glob, json, sys[0m
+2026-12-16T18:10:14.6590937Z [36;1me = json.load(open("env.json")); d = json.load(open("dbp.json"))[0m
+2026-12-16T18:10:14.6591418Z [36;1mproblems = [][0m
+2026-12-16T18:10:14.6591933Z [36;1mif not [p for p in e.get("protection_rules", []) if p.get("type") == "required_reviewers" and p.get("reviewers")]:[0m
+2026-12-16T18:10:14.6592580Z [36;1m    problems.append("environment release has no required reviewers")[0m
+2026-12-16T18:10:14.6593083Z [36;1mdp = e.get("deployment_branch_policy") or {}[0m
+2026-12-16T18:10:14.6593580Z [36;1mif not dp.get("custom_branch_policies") or dp.get("protected_branches"):[0m
+2026-12-16T18:10:14.6594172Z [36;1m    problems.append("environment release must use custom deployment policies")[0m
+2026-12-16T18:10:14.6594804Z [36;1mpols = [(p.get("name"), p.get("type", "branch")) for p in d.get("branch_policies", [])][0m
+2026-12-16T18:10:14.6595290Z [36;1mif pols != [("v*", "tag")]:[0m
+2026-12-16T18:10:14.6595839Z [36;1m    problems.append(f"environment release deployment policies are {pols}, expected only tag 'v*'")[0m
+2026-12-16T18:10:14.6596470Z [36;1mgood = [][0m
+2026-12-16T18:10:14.6596833Z [36;1mfor f in glob.glob("rs-*.json"):[0m
+2026-12-16T18:10:14.6597216Z [36;1m    r = json.load(open(f))[0m
+2026-12-16T18:10:14.6597704Z [36;1m    inc = r.get("conditions", {}).get("ref_name", {}).get("include", [])[0m
+2026-12-16T18:10:14.6598281Z [36;1m    rules = {x.get("type") for x in r.get("rules", [])}[0m
+2026-12-16T18:10:14.6598809Z [36;1m    bypass = r.get("bypass_actors", [])[0m
+2026-12-16T18:10:14.6599285Z [36;1m    if (r.get("target") == "tag" and r.get("enforcement") == "active"[0m
+2026-12-16T18:10:14.6599783Z [36;1m            and ("refs/tags/v*" in inc or "~ALL" in inc)[0m
+2026-12-16T18:10:14.6600218Z [36;1m            and {"creation", "update", "deletion"} <= rules[0m
+2026-12-16T18:10:14.6600821Z [36;1m            and all(b.get("actor_type") == "RepositoryRole" and b.get("actor_id") == 5 for b in bypass)):[0m
+2026-12-16T18:10:14.6601364Z [36;1m        good.append(r.get("name"))[0m
+2026-12-16T18:10:14.6601778Z [36;1mif not good:[0m
+2026-12-16T18:10:14.6602348Z [36;1m    problems.append("no active tag ruleset with refs/tags/v*, creation/update/deletion rules and admin-only bypass")[0m
+2026-12-16T18:10:14.6602903Z [36;1mif problems:[0m
+2026-12-16T18:10:14.6603270Z [36;1m    sys.exit("; ".join(problems))[0m
+2026-12-16T18:10:14.6603742Z [36;1mprint(f"release protections: environment ok, tag ruleset(s) {good}")[0m
+2026-12-16T18:10:14.6604190Z [36;1mPOLICY[0m
+2026-12-16T18:10:14.6604663Z [36;1m    echo "production=true" >> "$GITHUB_OUTPUT"; echo "PRODUCTION release v$version" ;;[0m
+2026-12-16T18:10:14.6605259Z [36;1m  push:refs/heads/implementation-v*|workflow_dispatch:refs/heads/*)[0m
+2026-12-16T18:10:14.6605982Z [36;1m    label=$(git log -1 --format='%(trailers:key=Release-Candidate,valueonly)' | head -1 | tr -d ' ')[0m
+2026-12-16T18:10:14.6606688Z [36;1m    if [ "$GITHUB_EVENT_NAME" = push ] && [ -z "$label" ]; then[0m
+2026-12-16T18:10:14.6607279Z [36;1m      echo "run=false" >> "$GITHUB_OUTPUT"; echo "no Release-Candidate trailer: nothing to do"; exit 0[0m
+2026-12-16T18:10:14.6607830Z [36;1m    fi[0m
+2026-12-16T18:10:14.6608363Z [36;1m    echo "$label" | grep -Eqx "(v$version-rc\.[0-9]+)?" || { echo "candidate label '$label' does not match v$version-rc.N"; exit 1; }[0m
+2026-12-16T18:10:14.6609037Z [36;1m    echo "label=${label:-dispatch}" >> "$GITHUB_OUTPUT"[0m
+2026-12-16T18:10:14.6609643Z [36;1m    echo "production=false" >> "$GITHUB_OUTPUT"; echo "NON-PRODUCTION candidate ${label} from $GITHUB_REF" ;;[0m
+2026-12-16T18:10:14.6610279Z [36;1m  *) echo "refusing event $GITHUB_EVENT_NAME on $GITHUB_REF"; exit 1 ;;[0m
+2026-12-16T18:10:14.6610750Z [36;1mesac[0m
+2026-12-16T18:10:14.6611093Z [36;1mecho "run=true" >> "$GITHUB_OUTPUT"[0m
+2026-12-16T18:10:14.6637342Z shell: /usr/bin/bash -e {0}
+2026-12-16T18:10:14.6637794Z env:
+2026-12-16T18:10:14.6638198Z   COSIGN_VERSION: v3.1.6
+2026-12-16T18:10:14.6638719Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T18:10:14.6641318Z   GH_TOKEN: ***
+2026-12-16T18:10:14.6641658Z ##[endgroup]
+2026-12-16T18:10:16.1623317Z release protections: environment ok, tag ruleset(s) ['release tags']
+2026-12-16T18:10:16.1655905Z PRODUCTION release v0.1.1
+2026-12-16T18:10:16.1759290Z Evaluate and set job outputs
+2026-12-16T18:10:16.1771308Z Set output 'version'
+2026-12-16T18:10:16.1772699Z Set output 'production'
+2026-12-16T18:10:16.1773201Z Set output 'run'
+2026-12-16T18:10:16.1774035Z Cleaning up orphan processes

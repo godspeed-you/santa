@@ -1,0 +1,68 @@
+﻿2026-12-16T19:16:31.9044388Z Current runner version: '2.338.2'
+2026-12-16T19:16:31.9067037Z ##[group]Runner Image Provisioner
+2026-12-16T19:16:31.9067815Z Hosted Compute Agent
+2026-12-16T19:16:31.9068352Z Version: 20261111.635
+2026-12-16T19:16:31.9068934Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-16T19:16:31.9069545Z Build Date: 2026-11-11T01:49:01Z
+2026-12-16T19:16:31.9070194Z Worker ID: {7d1f1c10-cb69-43c7-ba4f-3ae577049734}
+2026-12-16T19:16:31.9071064Z Region: westus3
+2026-12-16T19:16:31.9071543Z Cloud: Azure
+2026-12-16T19:16:31.9072075Z ##[endgroup]
+2026-12-16T19:16:31.9073281Z ##[group]Operating System
+2026-12-16T19:16:31.9073795Z Ubuntu
+2026-12-16T19:16:31.9074368Z 24.04.5
+2026-12-16T19:16:31.9074805Z LTS
+2026-12-16T19:16:31.9075268Z ##[endgroup]
+2026-12-16T19:16:31.9075756Z ##[group]Runner Image
+2026-12-16T19:16:31.9076283Z Image: ubuntu-24.04
+2026-12-16T19:16:31.9076839Z Version: 20261129.29.1
+2026-12-16T19:16:31.9077901Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-16T19:16:31.9079183Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-16T19:16:31.9079956Z ##[endgroup]
+2026-12-16T19:16:31.9081086Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T19:16:31.9082752Z Contents: read
+2026-12-16T19:16:31.9083340Z Metadata: read
+2026-12-16T19:16:31.9083812Z ##[endgroup]
+2026-12-16T19:16:31.9085637Z Secret source: Actions
+2026-12-16T19:16:31.9086482Z Cache mode: write
+2026-12-16T19:16:31.9087411Z Prepare workflow directory
+2026-12-16T19:16:31.9403407Z Prepare all required actions
+2026-12-16T19:16:31.9493264Z Complete job name: verify-published
+2026-12-16T19:16:32.0376802Z ##[group]Run git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T19:16:32.0377810Z [36;1mgit clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .[0m
+2026-12-16T19:16:32.0378691Z [36;1mgit checkout --quiet --detach "$GITHUB_SHA"[0m
+2026-12-16T19:16:32.1101515Z shell: /usr/bin/bash -e {0}
+2026-12-16T19:16:32.1102468Z env:
+2026-12-16T19:16:32.1103113Z   COSIGN_VERSION: v3.1.6
+2026-12-16T19:16:32.1103841Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T19:16:32.1104581Z ##[endgroup]
+2026-12-16T19:16:33.4465502Z ##[group]Run mkdir -p "$RUNNER_TEMP/bin"
+2026-12-16T19:16:33.4466872Z [36;1mmkdir -p "$RUNNER_TEMP/bin"[0m
+2026-12-16T19:16:33.4469374Z [36;1mcurl -fsSL --retry 4 -o "$RUNNER_TEMP/bin/cosign" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"[0m
+2026-12-16T19:16:33.4472408Z [36;1mecho "$COSIGN_SHA256  $RUNNER_TEMP/bin/cosign" | sha256sum -c[0m
+2026-12-16T19:16:33.4474355Z [36;1mchmod +x "$RUNNER_TEMP/bin/cosign"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"[0m
+2026-12-16T19:16:33.4515219Z shell: /usr/bin/bash -e {0}
+2026-12-16T19:16:33.4516226Z env:
+2026-12-16T19:16:33.4517064Z   COSIGN_VERSION: v3.1.6
+2026-12-16T19:16:33.4518538Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T19:16:33.4520176Z ##[endgroup]
+2026-12-16T19:16:34.2321693Z /home/runner/work/_temp/bin/cosign: OK
+2026-12-16T19:16:34.2396647Z ##[group]Run v="0.1.1"; mkdir pub
+2026-12-16T19:16:34.2396966Z [36;1mv="0.1.1"; mkdir pub[0m
+2026-12-16T19:16:34.2397651Z [36;1mfor f in $(curl -fsSL "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v$v" | python3 -I -c 'import json,sys; print(" ".join(a["name"] for a in json.load(sys.stdin)["assets"]))'); do[0m
+2026-12-16T19:16:34.2398448Z [36;1m  curl -fsSL --retry 4 -o "pub/$f" "https://github.com/$GITHUB_REPOSITORY/releases/download/v$v/$f"[0m
+2026-12-16T19:16:34.2398885Z [36;1mdone[0m
+2026-12-16T19:16:34.2399199Z [36;1mscripts/verify-release.sh --commit "$GITHUB_SHA" --repo . pub "$v"[0m
+2026-12-16T19:16:34.2441351Z shell: /usr/bin/bash -e {0}
+2026-12-16T19:16:34.2441621Z env:
+2026-12-16T19:16:34.2441840Z   COSIGN_VERSION: v3.1.6
+2026-12-16T19:16:34.2442184Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T19:16:34.2442858Z ##[endgroup]
+2026-12-16T19:16:42.9623274Z ok: exact asset inventory (18 files)
+2026-12-16T19:16:43.3471719Z ok: SHA256SUMS signed by https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1 (issuer https://token.actions.githubusercontent.com, trigger push)
+2026-12-16T19:16:44.4182355Z ok: SHA256SUMS grammar and all 16 digests
+2026-12-16T19:16:44.4182976Z ok: provenance, build-info, SBOMs and package payloads bind commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a
+2026-12-16T19:16:44.4278901Z ok: annotated tag v0.1.1 resolves to 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a
+2026-12-16T19:16:44.4873875Z ok: tree, Cargo.lock and git-archive digests match the clone
+2026-12-16T19:16:44.4903789Z VERIFIED: Santa 0.1.1, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, production identity https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1
+2026-12-16T19:16:44.5006696Z Cleaning up orphan processes

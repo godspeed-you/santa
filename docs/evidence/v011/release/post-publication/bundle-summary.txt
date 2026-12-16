@@ -1,0 +1,13 @@
+mediaType application/vnd.dev.sigstore.bundle.v0.3+json
+tlog logIndex 4440822804 logId wNI9atQGlz+VWfO6LRygH4QUfY/8W4RFwiT5i5WRgB0= kind {'kind': 'hashedrekord', 'version': '0.0.1'} integratedTime 1797448475 2026-12-16T19:14:35+00:00
+tlog inclusionProof present checkpoint present
+timestamps (TSA) 1
+URI:https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1
+Certificate:
+Issuer: O=sigstore.dev, CN=sigstore-intermediate
+Validity
+Not Before: Dec 16 19:14:35 2026 GMT
+Not After : Dec 16 19:24:35 2026 GMT
+Subject: 
+URI:https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1
+Signature Algorithm: ecdsa-with-SHA384

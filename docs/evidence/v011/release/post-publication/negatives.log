@@ -1,0 +1,13 @@
+== N1 rc.2 candidate set (identity refs/heads/implementation-v011) under the production policy
+  cosign: error during command execution: failed to verify certificate identity: no matching CertificateIdentity found, last error: expected SAN value "https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1", got "https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011"
+VERIFY FAIL: Sigstore verification of SHA256SUMS (identity https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1, issuer https://token.actions.githubusercontent.com)
+exit-marker
+== N2 production assets with the candidate bundle
+  cosign: error during command execution: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature
+VERIFY FAIL: Sigstore verification of SHA256SUMS (identity https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1, issuer https://token.actions.githubusercontent.com)
+== N3 candidate assets with the production bundle
+  cosign: error during command execution: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature
+VERIFY FAIL: Sigstore verification of SHA256SUMS (identity https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1, issuer https://token.actions.githubusercontent.com)
+== N4 production set with one modified package
+digest mismatch: santa_0.1.1_amd64.deb
+VERIFY FAIL: release content

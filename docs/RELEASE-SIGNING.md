@@ -184,7 +184,11 @@ tokens, has no `id-token` permission and cannot sign or publish.
    **Approval condition:** the `ci.yml` run of exactly the tag commit is
    green (tests, exact-commit secret scan, packages, booted systemd).
    `sign-release` checks this as well and refuses to sign without a
-   successful `ci.yml` run for that commit.
+   successful `ci.yml` run for that commit. The `secret-audit-all-refs`
+   job is a separate audit, not part of this condition: in a tag run it
+   uses the suppressions of the tagged tree, so evidence committed after
+   the tagged commit can make it fail there; it is judged with the default
+   branch's suppressions (v0.1.1: `docs/evidence/v011/release/post-publication-verification.md`).
 3. Two fresh-clone builds and an independent rebuild on another runner
    must produce byte-identical installable files.
 4. After the owner approves the `release` environment, `sign-release`
@@ -196,7 +200,11 @@ tokens, has no `id-token` permission and cannot sign or publish.
    GitHub release with exactly the verified files; `verify-published`
    downloads the public assets anonymously and verifies them.
 
-Required repository settings (owner; not configured by the implementation):
+Required repository settings (configured for this repository on 2026-12-16
+under owner decision O-17 and read back in
+`docs/evidence/v011/release/o17-protection-readback.txt`; in addition, a
+default-branch ruleset forbids deletion and force-pushes, requires linear
+history and requires the 25 `ci.yml` checks, without bypass):
 
 ```sh
 # environment "release": owner approval, only for v* tags
