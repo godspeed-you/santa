@@ -107,6 +107,27 @@ configuration and never restart running services. Bootstrap, upgrade,
 adoption of a v0.1.0 standalone installation and removal:
 `docs/OPERATIONS.md` §2.0–§2c.
 
+## Packages, lifecycle and service isolation
+
+* The packages create separate unprivileged identities (`santa-manage`
+  with the management socket group `santa-admin`, `santa-serve` without
+  any supplementary group) and validate existing accounts and groups
+  before changing anything; directories are created only if missing and
+  never modified when present.
+* Nothing is enabled, started, generated or published on installation;
+  upgrades keep modified configuration and never restart services (note
+  `needrestart` on Ubuntu 24.04, `docs/OPERATIONS.md` §2a); removal and
+  purge keep repository data, keys, trust material and accounts.
+* Verified on Debian 12/13, Ubuntu 22.04/24.04, AlmaLinux 9/10, Fedora 43
+  and openSUSE Leap 16.0 on x86_64 and **native arm64**, and under booted
+  systemd (Ubuntu 24.04 x86_64 and arm64, AlmaLinux 9.9): separate
+  identities, no capabilities, `NoNewPrivileges`, seccomp, read-only
+  serving filesystem, private data hidden from the serving namespace,
+  socket access only for `santa-admin`, serving with management stopped,
+  and `openat2` containment under the packaged unit.
+* The release assets are reproducible byte for byte (two clean builds, an
+  independent CI runner and an independent rebuild by the reviewer).
+
 ## Fixes
 
 * `santa artifact show sha256:<hex>` works (RP-01).
@@ -126,6 +147,14 @@ Tested systems: `docs/COMPATIBILITY.md`. Native arm64 evidence (no
 emulation). RHEL and SLES are not claimed.
 
 ## Known limitations
+
+* Without both `openat2` and a usable procfs (an unsupported environment:
+  procfs is required) the fallback containment uses a weaker completion
+  check (log `"completion_check":"descriptor-chain"`); it grants no access
+  beyond what the identity that writes the published tree can already
+  publish (`docs/evidence/v011/release/containment-clarification.md`).
+* The account checks enumerate `getent`; accounts of directory services
+  without enumeration are not seen (`docs/OPERATIONS.md` §2.0).
 
 * The trust in a release rests on the project's GitHub account and
   workflow administration, protected release tags and Sigstore; keyless
