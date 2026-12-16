@@ -7,7 +7,10 @@ fuzz_target!(|data: &[u8]| {
         if let Ok(d) = santa::util::Sha256Digest::parse(s) {
             let h = s.strip_prefix("sha256:").unwrap_or(s);
             assert_eq!(h.len(), 64);
-            assert!(h.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c)));
+            assert!(
+                h.bytes()
+                    .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
+            );
             assert_eq!(d.hex(), h);
             assert_eq!(santa::util::Sha256Digest::parse(&d.prefixed()).unwrap(), d);
         }

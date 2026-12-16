@@ -1,5 +1,81 @@
 # Santa — implementation state
 
+Normative input: `docs/SANTA-SPEC-01.md` (single product specification;
+v0.1.1 amendment integrated as Chapter 18 on 2026-12-16; before integration
+sha256 `7f179e59e18a51ebe086affb046b320109433c33320316696fa6d154e6bf0823`).
+Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:
+`docs/OPERATIONS.md`. v0.1.1 implementation record:
+`docs/IMPLEMENTATION-V011.md`. Review handoff: `docs/REVIEW-HANDOFF.md`.
+Earlier reviews and remediations are preserved unchanged (see the v0.1.0
+section below).
+
+## v0.1.1 (current target)
+
+| Item | Value |
+|---|---|
+| Branch | `implementation-v011` (pushed; no merge, no tag — owner authorization required) |
+| Baseline | `main` `9355c29bfc4dd6344b980e9fa1332d522c50e3495da3ecb89454a800621be34f`; v0.1.0 release commit `b3722e97…`, signed tag object `15028898…` verified (`docs/evidence/v011/phase0/baseline-identity.log`) |
+| Current phase | implementation and pre-publication verification; candidate `v0.1.1-rc.1` (see `docs/IMPLEMENTATION-V011.md` §11–§13); G19, G20, K03 BLOCKED by definition |
+| Version | `0.1.1` in `Cargo.toml` (candidates carry the final asset names; "rc" is the commit label and the non-production signing identity) |
+| Toolchain | Rust 1.94.0 pinned; packaging toolchain `debian:13` + snapshot.debian.org `20261215T000000Z` (dpkg 1.22.22, rpm 4.20.1+dfsg-3, `packaging/native/toolchain.lock`); cosign v3.1.6 (release workflow, verification) |
+
+### Decisions (v0.1.1, implementation level)
+
+| ID | Decision | Rationale / evidence |
+|---|---|---|
+| D-18 | RP-03: mutable entrypoints carry no `Last-Modified` and are validated by a strong `ETag` (file-object identity) only; immutable paths keep `Last-Modified` = min(mtime, Date); one response time per response | RFC 9110 §13.1.3 ("no modification date available"); same-second generations, staging before switch and clock moves make mtime unreliable; supersedes D-11 |
+| D-19 | MB-2: `openat2` retry exhaustion → distinct error → 503 `no-store`, `Retry-After: 1`; a startup-probe race never selects the fallback | spec §18.3 MB-2 |
+| D-20 | F-1: the fallback containment is a userspace `RESOLVE_BENEATH` walk over directory descriptors (replaces canonicalize-then-open) | race found by the M04 probe, pre-existing in v0.1.0 (`docs/evidence/v011/phase0/mb2-containment-modes-v010.log`) |
+| D-21 | Native packages built with `dpkg-deb` and `rpmbuild` (Debian snapshot pins exact tool versions forever); scripts from one inlined POSIX library `packaging/native/common.sh`; state directories created by scripts (never through links, never modified when present); RPM scriptlets run with `set -e` | reproducible, auditable, identical semantics for both formats |
+| D-22 | Packages never enable/start/restart services; removal stops and disables units; purge (DEB) removes only the two conffiles | spec §18.5 |
+| D-23 | `/run/santa` created at boot by `tmpfiles.d` and kept after manage stops (`RuntimeDirectoryPreserve=yes`); `santa-serve.service` uses `InaccessiblePaths=-…` | serving must start without management (spec §18.5); the v0.1.0 unit could not start on a host without `/run/santa` |
+| D-24 | Packaged `serve.toml` template listens on `127.0.0.1:8080`; public exposure is an explicit operator edit | "safe initial template" |
+| D-25 | Release authentication: Cosign keyless in `release.yml` only; exact identity `…/release.yml@refs/tags/v<version>`; candidates on `implementation-v*` branch pushes with a `Release-Candidate:` trailer (`workflow_dispatch` needs the workflow on the default branch) | spec §18.7 |
+| D-26 | Strict verifier `scripts/verify-release.sh` + stdlib-only package inspector `scripts/santa_release.py` (independent of Santa's Rust parsers) | spec §18.8 |
+| D-27 | Booted-systemd proof: hosted runner VM (Ubuntu 24.04, DEB, x86_64 and arm64 native) and AlmaLinux 9 KVM VM (RPM); local development VM under TCG | no KVM on the development host |
+| D-28 | Native arm64 evidence from GitHub-hosted `ubuntu-24.04-arm` runners; no arm64 emulation exception requested | spec §18.2 |
+
+### Findings during v0.1.1
+
+| ID | Finding | Disposition |
+|---|---|---|
+| F-1 | Fallback containment (no `openat2`) served outside content under a concurrent dir/outside-symlink swap (153 of 16,000 responses with the published v0.1.0 binary); attacker needs write access to the published tree (management identity) and could read files only the serving identity can read (e.g. its TLS key) | FIXED (D-20); **independent review required** |
+| F-2 | `util::parse_http_date` panicked on non-ASCII input of 29 bytes (fuzz target `http_validators`); unreachable from requests (`to_str()` rejects non-ASCII) | FIXED; regression seed |
+| F-3 | v0.1.0 CI static-linkage step used negated pipelines that cannot fail a `bash -e` step | FIXED in `ci.yml` |
+| F-4 | RPM scriptlets do not stop on errors; a failing `useradd` installed the package without accounts (found by the lifecycle harness before any release) | FIXED (D-21) |
+| F-5 | dnf5 truncates scriptlet output lines (~80 columns) | messages kept below 72 columns |
+
+### Owner decisions (v0.1.1)
+
+| ID | Decision | Status |
+|---|---|---|
+| O-16 | v0.1.1 scope: five maintenance items, native DEB/RPM, keyless release signing; push branch and run hosted CI | APPROVED 2026-12-16 (order) |
+| O-17 | Protected release path: environment `release` with required reviewers and a `v*` tag deployment policy; active tag ruleset for `refs/tags/v*`; optionally SHA-pinning requirement for actions (`docs/RELEASE-SIGNING.md` §5 commands) | **OPEN — blocker for K01/K03** (not configured: no environments, no rulesets, `main` unprotected, checked read-only 2026-12-16) |
+| O-18 | Production workflow/ref policy `release.yml@refs/tags/v0.1.1` and release authorization (merge, tag, publish) | **OPEN** |
+| O-19 | Retirement/revocation or secure retention of the v0.1.0 OpenPGP release key; optional old-key transition statement | **OPEN** (nothing done; key never accessed) |
+| O-20 | zypper `--allow-unsigned-rpm` for the verified local file in the documented openSUSE instructions (DNF installs local unsigned files by default with a warning) | **OPEN — confirm** (alternative: standalone binary only on openSUSE) |
+| O-21 | Independent reviewer for the v0.1.1 delta (G19), including F-1 | **OPEN** |
+
+### v0.1.1 maintenance backlog dispositions
+
+| ID | Disposition |
+|---|---|
+| RP-01 | FIXED (`2b7d75c`) |
+| RP-03 | FIXED (`2b7d75c`; D-18) |
+| MB-1 | FIXED (`23cccb8`; self-test and CI step demonstration) |
+| MB-2 | FIXED (`2b7d75c`; D-19) |
+| MB-3 | FIXED (`23cccb8`, `79265db`; regression `tests/secret-scan-history.sh`) |
+
+### Risks (v0.1.1)
+
+- R-10: The release trust boundary is GitHub account/repository/workflow administration and Sigstore; until O-17 is configured, anyone with write access could push a `v*` tag and obtain a production-identity signature (the workflow's policy job refuses to sign without the protections).
+- R-11: The packages are natively unsigned; they rely on external verification before installation (documented); not publishable through a strict Santa RPM repository without an operator signature.
+- R-12: The packaging toolchain depends on snapshot.debian.org availability for rebuilds; the pinned versions make results reproducible as long as the archive serves them.
+- R-13: Booted-systemd evidence covers Ubuntu 24.04 (hosted runner) and AlmaLinux 9 (VM); other distributions are covered by container lifecycle tests without a service manager.
+
+## v0.1.0 (released 2026-12-16) — historical record, unchanged below
+
+
 Normative input: `docs/SANTA-SPEC-01.md` (owner-provided, sha256
 `7f179e59e18a51ebe086affb046b320109433c33320316696fa6d154e6bf0823`).
 Evidence and gate status: `docs/ACCEPTANCE.md`. Operator guide:

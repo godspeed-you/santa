@@ -27,7 +27,11 @@ fuzz_target!(|data: &[u8]| {
         }
         t
     });
-    let _ = trust.verify_detached(include_bytes!("../../tests/fixtures/review/data.txt"), data, 1_800_000_000);
+    let _ = trust.verify_detached(
+        include_bytes!("../../tests/fixtures/review/data.txt"),
+        data,
+        1_800_000_000,
+    );
     if let Ok(s) = std::str::from_utf8(data) {
         let _ = trust.verify_cleartext(s, 1_800_000_000);
     }

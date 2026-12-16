@@ -31,7 +31,10 @@ fuzz_target!(|data: &[u8]| {
     }
     // If-None-Match decides alone when present.
     if let Some(a) = a {
-        assert_eq!(not_modified(&v, Some(a), b), not_modified(&v, Some(a), None));
+        assert_eq!(
+            not_modified(&v, Some(a), b),
+            not_modified(&v, Some(a), None)
+        );
     }
     let _ = c.map(|c| if_range_matches(&v, c));
     assert!(not_modified(&v, Some(&v.etag), b));

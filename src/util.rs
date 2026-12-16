@@ -423,10 +423,18 @@ mod tests {
         assert_eq!(parse_rfc3339("2026-13-14T12:00:00Z"), None);
         for ts in [0i64, 951_782_400, 1_709_164_800, 4_102_444_799] {
             assert_eq!(parse_http_date(&http_date(ts)), Some(ts));
-        // Non-ASCII input of the right byte length must not panic.
-        assert_eq!(parse_http_date("Mon, 14 Dec 2026 12:00:00 GMT\u{e9}"[2..].trim()), None);
-        assert_eq!(parse_http_date("Mon, 14 Dec 2026 12:00:0\u{e9}GMT"), None);
-        assert_eq!(parse_http_date("\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}a"), None);
+            // Non-ASCII input of the right byte length must not panic.
+            assert_eq!(
+                parse_http_date("Mon, 14 Dec 2026 12:00:00 GMT\u{e9}"[2..].trim()),
+                None
+            );
+            assert_eq!(parse_http_date("Mon, 14 Dec 2026 12:00:0\u{e9}GMT"), None);
+            assert_eq!(
+                parse_http_date(
+                    "\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}a"
+                ),
+                None
+            );
             assert_eq!(parse_rfc3339(&rfc3339(ts)), Some(ts));
         }
     }

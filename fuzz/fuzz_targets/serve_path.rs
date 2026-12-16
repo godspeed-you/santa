@@ -6,7 +6,9 @@ fuzz_target!(|data: &[u8]| {
             // Invariants: relative, no dot segments, no empty segments, no backslash/NUL.
             assert!(!p.starts_with('/'));
             for seg in p.split('/') {
-                if p.is_empty() { break; }
+                if p.is_empty() {
+                    break;
+                }
                 assert!(!seg.is_empty() && !seg.starts_with('.'), "{s:?} -> {p:?}");
             }
             assert!(!p.contains('\\') && !p.contains('\0'));
