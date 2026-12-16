@@ -22,9 +22,14 @@ on request.
 
 ## Verifying releases
 
-Release artifacts are signed with the owner-held release key; see
-`docs/RELEASE-SIGNING.md` for the fingerprint channels and the verification
-steps.
+From v0.1.1, release assets are authenticated by a Sigstore keyless
+signature of `SHA256SUMS` made by the release workflow
+`https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v<version>`
+(issuer `https://token.actions.githubusercontent.com`); there is no
+persistent release key. v0.1.0 remains verifiable with its OpenPGP release
+key. Exact commands, offline verification and the migration record:
+`docs/RELEASE-SIGNING.md`. The native DEB/RPM packages are natively
+unsigned and authenticated by that manifest only.
 
 ## Scope and boundaries
 
@@ -33,4 +38,5 @@ the serving role is unprivileged and has no access to catalog, keys, staging
 or management; clients verify native signatures independently. Out of scope:
 compromised kernel or root, compromised client trust stores, volumetric
 denial of service, and malicious content signed by an authorized publisher.
-Known operational limitations are listed in `docs/RELEASE-NOTES-V010.md`.
+Known operational limitations are listed in the release notes
+(`docs/RELEASE-NOTES-V011.md`, `docs/RELEASE-NOTES-V010.md`).

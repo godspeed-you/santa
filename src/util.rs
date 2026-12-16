@@ -279,7 +279,10 @@ pub fn http_date(ts: i64) -> String {
 /// return `None`, which callers treat as "no condition".
 pub fn parse_http_date(s: &str) -> Option<i64> {
     let b = s.as_bytes();
-    if b.len() != 29 || &s[25..] != " GMT" || &s[3..5] != ", " {
+    // ASCII first: byte offsets below must be character boundaries (found
+    // by the http_validators fuzz target; header values reach this only
+    // through to_str(), which already rejects non-ASCII).
+    if b.len() != 29 || !s.is_ascii() || &s[25..] != " GMT" || &s[3..5] != ", " {
         return None;
     }
     let d: u32 = s.get(5..7)?.parse().ok()?;
@@ -420,6 +423,10 @@ mod tests {
         assert_eq!(parse_rfc3339("2026-13-14T12:00:00Z"), None);
         for ts in [0i64, 951_782_400, 1_709_164_800, 4_102_444_799] {
             assert_eq!(parse_http_date(&http_date(ts)), Some(ts));
+        // Non-ASCII input of the right byte length must not panic.
+        assert_eq!(parse_http_date("Mon, 14 Dec 2026 12:00:00 GMT\u{e9}"[2..].trim()), None);
+        assert_eq!(parse_http_date("Mon, 14 Dec 2026 12:00:0\u{e9}GMT"), None);
+        assert_eq!(parse_http_date("\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}\u{e9}a"), None);
             assert_eq!(parse_rfc3339(&rfc3339(ts)), Some(ts));
         }
     }

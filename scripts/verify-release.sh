@@ -48,7 +48,7 @@ prod_ref=refs/tags/v$version
 production=1
 if [ -n "$ref" ] && [ "$ref" != "$prod_ref" ]; then production=0; else ref=$prod_ref; fi
 case $ref in refs/tags/v*|refs/heads/*) ;; *) fail "unsupported identity ref $ref" ;; esac
-[ "$production" = 1 ] && trigger=push || trigger=workflow_dispatch
+[ "$production" = 1 ] && trigger=push || trigger="push or workflow_dispatch"
 identity="$REPO_URL/$WORKFLOW@$ref"
 [ -z "$commit" ] || echo "$commit" | grep -Eqx '[0-9a-f]{64}|[0-9a-f]{40}' || fail "--commit must be a full commit id"
 
@@ -87,8 +87,10 @@ else
   [ "$cv" = "$COSIGN_VERSION" ] || fail "cosign $COSIGN_VERSION required (found '${cv:-unknown}')"
   set -- verify-blob --bundle "$dir/SHA256SUMS.sigstore.json" \
     --certificate-identity "$identity" --certificate-oidc-issuer "$ISSUER" \
-    --certificate-github-workflow-repository "$REPO_SLUG" --certificate-github-workflow-ref "$ref" \
-    --certificate-github-workflow-trigger "$trigger"
+    --certificate-github-workflow-repository "$REPO_SLUG" --certificate-github-workflow-ref "$ref"
+  # Production releases come only from a pushed tag; candidates may come
+  # from a branch push or a manual dispatch (non-production either way).
+  [ "$production" = 0 ] || set -- "$@" --certificate-github-workflow-trigger push
   [ -z "$commit" ] || set -- "$@" --certificate-github-workflow-sha "$commit"
   [ -z "$root" ] || set -- "$@" --trusted-root "$root"
   cosign "$@" "$dir/SHA256SUMS" > "$T/cosign.log" 2>&1 || { sed 's/^/  cosign: /' "$T/cosign.log" >&2; fail "Sigstore verification of SHA256SUMS (identity $identity, issuer $ISSUER)"; }
@@ -230,7 +232,9 @@ rc=$(cat "$T/commit")
 
 # (6) Tag resolution and source digests in an independent clone.
 if [ -n "$repo" ]; then
-  if [ "$production" = 1 ]; then
+  if [ "$production" = 1 ] && [ "$unsigned" = 1 ] && ! git -C "$repo" rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+    echo "NOTE: no tag v$version in $repo (candidate build): tag resolution not checked"
+  elif [ "$production" = 1 ]; then
     [ "$(git -C "$repo" cat-file -t "refs/tags/v$version" 2>/dev/null)" = tag ] || fail "v$version is not an annotated tag in $repo"
     [ "$(git -C "$repo" rev-parse "refs/tags/v$version^{commit}")" = "$rc" ] || fail "tag v$version does not resolve to $rc"
     echo "ok: annotated tag v$version resolves to $rc"

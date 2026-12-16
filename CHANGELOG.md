@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.1.1 — unreleased (candidate v0.1.1-rc.1)
+
+Maintenance and distribution release (SANTA-SPEC-01 Chapter 18). No new
+executable feature, API surface, catalog schema or dependency; v0.1.0
+data, configuration and trust material stay compatible.
+
+Fixes:
+
+* **RP-01:** `santa artifact show` accepts the documented `sha256:<hex>`
+  form as well as the bare digest; other input is rejected locally
+  (exit 2) before any request.
+* **RP-03:** `Last-Modified` is never later than `Date`. Mutable
+  entrypoints are validated by their entity tag only (no `Last-Modified`,
+  `If-Modified-Since` alone never yields `304`); immutable content keeps
+  date validation. Publication no longer writes future modification times
+  (v0.1.0 decision D-11 removed).
+* **MB-1:** `tests/recovery-trust.sh` asserts every outcome and fails on
+  unexpected results, failed setup or incomplete runs.
+* **MB-2:** exhaustion of the bounded `openat2` retry answers `503`
+  (`no-store`, `Retry-After: 1`, no validators) instead of `404`.
+* **MB-3:** the CI secret scan covers exactly the history of the tested
+  commit; an all-ref audit remains a separately scoped job.
+* **F-1 (found by the v0.1.1 containment probes; present since v0.1.0):**
+  in the fallback containment mode (no `openat2`), a concurrent swap of an
+  in-tree directory with a symlink to an outside directory could make
+  `santa serve` return the outside file. The fallback is now a race-free
+  userspace equivalent of `RESOLVE_BENEATH`. `openat2` mode was not
+  affected. Exploiting it required write access to the published tree.
+* **F-2 (found by fuzzing):** the HTTP date parser could panic on
+  non-ASCII input; not reachable from requests (header values are ASCII).
+
+Distribution:
+
+* Native packages `santa_0.1.1_{amd64,arm64}.deb` and
+  `santa-0.1.1-1.{x86_64,aarch64}.rpm` containing exactly the standalone
+  binary as `/usr/bin/santa`; separate unprivileged accounts; nothing is
+  enabled, started, generated or published on installation; upgrades never
+  restart services; removal keeps all state (`docs/OPERATIONS.md` §2).
+* Reproducible: two independent fresh-clone builds and an independent
+  rebuild must produce byte-identical binaries and packages (pinned
+  toolchains, `SOURCE_DATE_EPOCH`).
+* Release authentication by Sigstore keyless signing in the release
+  workflow, replacing the persistent OpenPGP release key; strict verifier
+  `scripts/verify-release.sh` (`docs/RELEASE-SIGNING.md`).
+* Example configuration: `serve.toml` listens on `127.0.0.1:8080` until the
+  operator chooses a public address; `santa-manage.service` keeps
+  `/run/santa` after stop (also created at boot by `tmpfiles.d`) so that
+  `santa-serve.service` starts independently.
+
 ## 0.1.0 — 2026-12-16
 
 First release. Based on `0.1.0-rc.3`, which passed the final independent

@@ -8,9 +8,12 @@
 #   (protected environment + tag ruleset), build, independent rebuild,
 #   keyless signing and publication, each signing/publication job behind
 #   the protected "release" environment (owner approval).
-# * workflow_dispatch on a branch: NON-PRODUCTION candidate path. The
-#   certificate identity is release.yml@refs/heads/<branch>, which never
-#   satisfies the production policy. Nothing is published.
+# * push to an implementation-v* branch whose head commit carries the
+#   trailer "Release-Candidate: <label>" (or workflow_dispatch on a branch,
+#   once this file is on the default branch): NON-PRODUCTION candidate
+#   path. The certificate identity is release.yml@refs/heads/<branch>, which
+#   never satisfies the production policy. Nothing is published. Branch
+#   pushes without the trailer run nothing.
 # No pull_request trigger; forks cannot run it. Persistent signing keys are
 # never used. Third-party actions are pinned by commit SHA; cosign by
 # version and SHA-256.
@@ -18,6 +21,7 @@ name: release
 on:
   push:
     tags: ['v*']
+    branches: ['implementation-v*']
   workflow_dispatch: {}
 permissions: {}
 concurrency:
@@ -33,6 +37,8 @@ jobs:
     outputs:
       version: ${{ steps.p.outputs.version }}
       production: ${{ steps.p.outputs.production }}
+      run: ${{ steps.p.outputs.run }}
+      label: ${{ steps.p.outputs.label }}
     steps:
       - name: Checkout the exact revision (SHA-256 object format)
         run: |
@@ -60,13 +66,21 @@ jobs:
               gh api "repos/$GITHUB_REPOSITORY/rulesets?targets=tag" > rs.json || { echo "cannot read tag rulesets"; exit 1; }
               python3 -I -c 'import json,sys; r=[x for x in json.load(open("rs.json")) if x.get("target")=="tag" and x.get("enforcement")=="active"]; sys.exit(0 if r else "no active tag ruleset protecting release tags")'
               echo "production=true" >> "$GITHUB_OUTPUT"; echo "PRODUCTION release v$version" ;;
-            workflow_dispatch:refs/heads/*)
-              echo "production=false" >> "$GITHUB_OUTPUT"; echo "NON-PRODUCTION candidate from $GITHUB_REF" ;;
+            push:refs/heads/implementation-v*|workflow_dispatch:refs/heads/*)
+              label=$(git log -1 --format='%(trailers:key=Release-Candidate,valueonly)' | head -1 | tr -d ' ')
+              if [ "$GITHUB_EVENT_NAME" = push ] && [ -z "$label" ]; then
+                echo "run=false" >> "$GITHUB_OUTPUT"; echo "no Release-Candidate trailer: nothing to do"; exit 0
+              fi
+              echo "$label" | grep -Eqx "(v$version-rc\.[0-9]+)?" || { echo "candidate label '$label' does not match v$version-rc.N"; exit 1; }
+              echo "label=${label:-dispatch}" >> "$GITHUB_OUTPUT"
+              echo "production=false" >> "$GITHUB_OUTPUT"; echo "NON-PRODUCTION candidate ${label} from $GITHUB_REF" ;;
             *) echo "refusing event $GITHUB_EVENT_NAME on $GITHUB_REF"; exit 1 ;;
           esac
+          echo "run=true" >> "$GITHUB_OUTPUT"
 
   build:
     needs: policy
+    if: needs.policy.outputs.run == 'true'
     runs-on: ubuntu-24.04
     permissions: {contents: read}
     outputs:
@@ -93,6 +107,7 @@ jobs:
     # Independent rebuild on a separate runner from a fresh clone; every
     # installable artifact must be byte-identical to the build job's.
     needs: policy
+    if: needs.policy.outputs.run == 'true'
     runs-on: ubuntu-24.04
     permissions: {contents: read}
     steps:
@@ -116,9 +131,9 @@ jobs:
         with: {name: release-rebuild-sums, path: rebuild}
       - name: Byte-identical installable artifacts and build-info across independent runners
         run: |
-          for f in $(cd dist && ls santa-*-linux-musl santa_*.deb santa-*.rpm build-info-*.json | grep -v spdx); do
-            a=$(sha256sum "dist/$f" | cut -c1-64); b=$(awk -v n="$f" '$2==n {print $1}' rebuild/SHA256SUMS)
-            echo "$f $a $b"; test "$a" = "$b"
+          for p in dist/santa-*-linux-musl dist/santa_*.deb dist/santa-*.rpm dist/build-info-*.json; do
+            f=$(basename "$p"); a=$(sha256sum "$p" | cut -c1-64); b=$(awk -v n="$f" '$2==n {print $1}' rebuild/SHA256SUMS)
+            echo "$f $a $b"; test -n "$b" && test "$a" = "$b"
           done
 
   sign-candidate:
@@ -126,7 +141,7 @@ jobs:
     # deliberately malformed manifests (negative-test fixtures) with the
     # same non-production identity. Never runs for tags.
     needs: [policy, build, compare]
-    if: needs.policy.outputs.production == 'false' && github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/')
+    if: needs.policy.outputs.run == 'true' && needs.policy.outputs.production == 'false' && startsWith(github.ref, 'refs/heads/')
     runs-on: ubuntu-24.04
     permissions: {contents: read, id-token: write}
     steps:
@@ -147,7 +162,7 @@ jobs:
           curl -fsSL --retry 4 -o "$RUNNER_TEMP/bin/cosign" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
           echo "$COSIGN_SHA256  $RUNNER_TEMP/bin/cosign" | sha256sum -c
           chmod +x "$RUNNER_TEMP/bin/cosign"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: Keyless signature over SHA256SUMS (non-production identity)
+      - name: Keyless signature over SHA256SUMS (non-production identity ${{ needs.policy.outputs.label }})
         run: |
           cosign sign-blob --yes --bundle dist/SHA256SUMS.sigstore.json dist/SHA256SUMS
           scripts/verify-release.sh --identity-ref "$GITHUB_REF" --commit "$GITHUB_SHA" dist "${{ needs.policy.outputs.version }}"
@@ -189,7 +204,7 @@ jobs:
     # PRODUCTION: identity release.yml@refs/tags/v<version>, behind the
     # protected environment (owner approval before signing).
     needs: [policy, build, compare]
-    if: needs.policy.outputs.production == 'true' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: needs.policy.outputs.run == 'true' && needs.policy.outputs.production == 'true' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     environment: release
     permissions: {contents: read, id-token: write}

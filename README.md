@@ -18,36 +18,66 @@ reprepro, aptly, createrepo_c, dpkg, rpm, GnuPG, Python, database server or
 web server is needed at runtime. Published trees are ordinary static files
 that also work on any HTTP server without Santa.
 
-Status: **v0.1.0** (first release). See
-`docs/RELEASE-READINESS-V010.md` for the release state,
-`docs/RELEASE-NOTES-V010.md` for what is included and the known
-limitations, and `docs/COMPATIBILITY.md` for the tested systems.
+Status: **v0.1.1 in preparation** (maintenance, native DEB/RPM packages,
+keyless release authentication; candidate `v0.1.1-rc.1`, not published).
+The current published release is **v0.1.0**
+(`docs/RELEASE-NOTES-V010.md`). v0.1.1: `docs/IMPLEMENTATION-V011.md`,
+`docs/RELEASE-NOTES-V011.md`; tested systems: `docs/COMPATIBILITY.md`.
 
 ## Install
 
-Download the binary for your architecture (`santa-0.1.0-x86_64-linux-musl`
-or `santa-0.1.0-aarch64-linux-musl`) together with `SHA256SUMS`,
-`SHA256SUMS.asc` and `SANTA-RELEASE-KEY.asc`, and check that the release
-key has this fingerprint (`gpg --show-keys SANTA-RELEASE-KEY.asc`):
+### Verify the release (v0.1.1 and later)
 
-```
-Santa release signing key (v0.1.x)
-7C19 03E9 7925 328A B47F  5E1C A2CF 5A98 1D67 25B6
-```
-
-Then verify:
+Releases are authenticated by a Sigstore keyless signature of
+`SHA256SUMS`, made by the release workflow; there is no release key to
+trust. With cosign v3.1.6 (`docs/RELEASE-SIGNING.md` §4 lists its digest):
 
 ```sh
-gpg --dearmor < SANTA-RELEASE-KEY.asc > santa-release-key.gpg   # gpgv needs a binary keyring
-gpgv --keyring ./santa-release-key.gpg SHA256SUMS.asc SHA256SUMS
-sha256sum -c --ignore-missing SHA256SUMS
-install -m 0755 santa-0.1.0-x86_64-linux-musl /usr/local/bin/santa
+cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity 'https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1' \
+  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+  SHA256SUMS
+sha256sum --check --strict SHA256SUMS
+# complete check (inventory, provenance, package payloads, tag):
+scripts/verify-release.sh --repo <santa-git-clone> <release-dir> 0.1.1
+```
+
+Offline verification with an independently obtained trusted root, the
+exact policy and the migration from the v0.1.0 key:
+`docs/RELEASE-SIGNING.md`.
+
+### Native packages
+
+```sh
+sudo apt-get install ./santa_0.1.1_amd64.deb          # Debian 12/13, Ubuntu 22.04/24.04 (or _arm64)
+sudo dnf install ./santa-0.1.1-1.x86_64.rpm           # AlmaLinux 9/10, Fedora 43 (or .aarch64)
+sudo zypper install --allow-unsigned-rpm ./santa-0.1.1-1.x86_64.rpm   # openSUSE Leap 16, this verified file only
+```
+
+The packages are natively unsigned (authenticated by the signed
+`SHA256SUMS`), contain exactly the standalone binary as `/usr/bin/santa`,
+create the `santa-manage`/`santa-serve` accounts and state directories,
+and **neither enable nor start** a service. Bootstrap, upgrades, adoption
+of a v0.1.0 installation and removal: `docs/OPERATIONS.md` §2.0–§2c.
+
+### Standalone binary
+
+```sh
+chmod 0755 santa-0.1.1-x86_64-linux-musl
+sudo install -m 0755 santa-0.1.1-x86_64-linux-musl /usr/local/bin/santa
 santa --version          # version, source commit and tree
 ```
 
-Details: `docs/RELEASE-SIGNING.md`. Requirements: Linux x86_64 or aarch64,
-kernel ≥ 5.6 recommended, procfs at `/proc` for `santa serve`; nothing else
-at runtime.
+Requirements: Linux x86_64 or aarch64, kernel ≥ 5.6 recommended, procfs at
+`/proc` for `santa serve`; nothing else at runtime.
+
+### v0.1.0 (historical)
+
+v0.1.0 is authenticated by its OpenPGP release key
+`7C19 03E9 7925 328A B47F  5E1C A2CF 5A98 1D67 25B6`
+(`SHA256SUMS.asc`, `SANTA-RELEASE-KEY.asc`); this key is not used for
+v0.1.1 or later. Instructions: `docs/RELEASE-SIGNING.md` (historical
+section).
 
 ## Quick start (single host, two users)
 
