@@ -9,7 +9,9 @@
 # release.yml@<candidate-ref>; <signed-negatives>: output of
 # make-signed-negatives.sh. SANTA_OTHER_ISSUER_BLOB/_BUNDLE: a blob with a
 # valid Sigstore bundle of another identity and issuer (the pinned cosign
-# release binary and its bundle). Needs cosign v3.1.6 in PATH; offline
+# release binary and its bundle); SANTA_FOREIGN_BLOB/_BUNDLE/_VERSION: a
+# GitHub Actions bundle of another repository (sigstore/gitsign v0.18.0).
+# Needs cosign v3.1.6 in PATH; offline
 # checks use a network namespace without interfaces (unshare) when available.
 set -u
 here=$(cd "$(dirname "$0")/../.." && pwd)
@@ -78,6 +80,19 @@ if [ -n "${SANTA_OTHER_ISSUER_BLOB:-}" ]; then
     && ok "control: the other-issuer bundle is itself a valid Sigstore signature" || bad "control: other-issuer bundle invalid"
   expect_fail "valid signature from another repository and OIDC issuer" "Sigstore verification" --identity-ref "$ref" "$c" "$v"
 else bad "no other-issuer fixture (SANTA_OTHER_ISSUER_BLOB)"; fi
+# Same issuer, same workflow file name, a tag ref - another repository (a
+# real GitHub Actions bundle; independent review of rc.1, NF follow-up).
+if [ -n "${SANTA_FOREIGN_BLOB:-}" ]; then
+  fv=${SANTA_FOREIGN_VERSION:?}
+  cosign verify-blob --bundle "$SANTA_FOREIGN_BUNDLE" --certificate-identity-regexp '^https://github.com/sigstore/' \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com "$SANTA_FOREIGN_BLOB" >/dev/null 2>&1 \
+    && ok "control: the foreign-repository bundle is a valid GitHub Actions signature" || bad "control: foreign bundle invalid"
+  rm -rf "$W/f"; mkdir "$W/f"
+  for f in "$dist"/*; do n=$(basename "$f"); cp "$f" "$W/f/$(echo "$n" | sed "s/$v/$fv/")"; done
+  cp "$SANTA_FOREIGN_BLOB" "$W/f/SHA256SUMS"; cp "$SANTA_FOREIGN_BUNDLE" "$W/f/SHA256SUMS.sigstore.json"
+  expect_fail "valid GitHub Actions signature of another repository (release.yml, tag ref)" "Sigstore verification" "$W/f" "$fv"
+  expect_fail "same, with the foreign ref as candidate identity" "Sigstore verification" --identity-ref "refs/tags/v$fv" "$W/f" "$fv"
+else bad "no foreign-repository fixture (SANTA_FOREIGN_BLOB)"; fi
 python3 -I - "$W/trusted_root.json" "$W/untrusted_root.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1])); r["certificateAuthorities"] = []  # remove every Fulcio CA

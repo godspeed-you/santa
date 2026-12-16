@@ -17,10 +17,14 @@ are pinned by digest (`tests/images.lock`), VM images by SHA-256
 | Linux aarch64 | Debian 12, AlmaLinux 9.9 (containers); Ubuntu 24.04 arm64 runner VM under booted systemd | **native** arm64 |
 | Minimal runtime | container without network interfaces, x86_64 and aarch64 | native |
 
-Requirements: Linux kernel ≥ 5.6 recommended (`openat2`; otherwise the
-userspace beneath-walk fallback), procfs at `/proc` for `santa serve` in
-`openat2` mode, one filesystem for the published tree. No other runtime
-dependency.
+Requirements: Linux kernel ≥ 5.6 recommended: `santa serve` then uses
+`openat2`, also under the packaged 0.1.1 `santa-serve.service` (the v0.1.0
+example unit's `RestrictSUIDSGID=yes` rejected `openat2` and forced the
+fallback; review NF-4). Without `openat2` it uses the userspace
+beneath-walk fallback. procfs at `/proc` for `santa serve` in `openat2`
+mode (and for the fallback's completion check), one filesystem for the
+published tree. No other runtime dependency. The booted-systemd tests
+assert the containment mode under the packaged unit.
 
 ## Repository clients (unchanged contract, re-tested with 0.1.1)
 

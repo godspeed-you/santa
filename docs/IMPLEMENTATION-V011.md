@@ -70,14 +70,15 @@ served no outside content; the canonical-path fallback (forced by a
 seccomp profile returning ENOSYS for `openat2`) served "SECRET" in 153 of
 16,000 responses (`phase0/mb2-containment-modes-v010.log`). The window is
 between `canonicalize()` and `open()`, which re-resolves intermediate
-components. The fallback is now `open_walk`: each component is opened
-relative to a held directory descriptor with `O_NOFOLLOW` (intermediate
-components as `O_PATH`), links are read from the opened link and expanded
-by the walk, `..` pops the walk's own stack, absolute links are refused
-(as `RESOLVE_BENEATH` does), ≤ 40 links and ≤ 4,096 steps. A rename can
-only make a lookup fail. Unit test: 40,000 lookups under a concurrent swap,
-zero outside content; parity with `openat2` on escape, loop, absolute and
-relative-link cases.
+components. In rc.1 the fallback became `open_walk`: each component is
+opened relative to a held directory descriptor with `O_NOFOLLOW`
+(intermediate components as `O_PATH`), links are read from the opened
+link and expanded by the walk, `..` pops the walk's own stack, absolute
+links are refused (as `RESOLVE_BENEATH` does), ≤ 40 links and ≤ 4,096
+steps. The independent review verified F-1 as resolved, but found that a
+directory the walk already held could be moved out of the root before
+the final open (NF-5): the rc.1 claim "a rename can only make a lookup
+fail" was inaccurate. rc.2 (§16) adds the completion check.
 
 ## 5. Native packaging architecture
 
@@ -212,3 +213,40 @@ independent reviewer (`STATE.md`).
 ## 15. Independent review handoff
 
 `docs/REVIEW-HANDOFF.md`.
+
+## 16. rc.2 delta (remediation of the independent review of rc.1)
+
+The review (`docs/INDEPENDENT-REVIEW-V011.md`, G19 FAIL for `d81b2d1`)
+found NF-1 (release-blocking) and NF-2 … NF-14. rc.2 addresses all of them
+(dispositions: `STATE.md`); production code changes are confined to
+`src/serve.rs`:
+
+* **Walk (NF-5, NF-12):** directory identities `(st_dev, st_ino)` are
+  recorded; `..` opens the kernel's parent of the current directory and is
+  accepted only if it is the recorded parent; one directory descriptor is
+  held at any depth. Completion check: the location of the opened file in
+  `/proc/self/fd` (computed by the kernel under its rename lock) must be
+  below the root; without procfs, the final name must still refer to the
+  opened file and the chain of `..` must match the recorded ancestors
+  (weaker, logged). A pure userspace check sequence is not atomic: a first
+  rc.2 attempt with the descriptor chain only still served the
+  never-inside file 43 times in 40,000 lookups under the review's
+  moved-directory race; the procfs check served it 0 times (unit test,
+  three repetitions) and the review's probe (`tests/serve-moved-dir-probe.sh`)
+  likewise in both modes.
+* **Startup probe (NF-13):** only `ENOSYS`, `EPERM` and `EOPNOTSUPP`
+  select the fallback; other errors stop `santa serve`
+  (`containment_probe_failed`).
+* **Units (NF-4):** `santa-serve.service` without `RestrictSUIDSGID=`.
+* **Packages (NF-1, NF-2, NF-3, NF-13):** identity validation, leftover
+  handling, `%ghost` `/etc/santa`, dependencies; lifecycle conflict cases
+  6–13 and an adoption fixture with `/etc/santa` 0711.
+* **Workflow (NF-6, NF-7):** exact protection checks; `sign-release`
+  requires a green `ci.yml` run of the tag commit.
+* **Tests:** review probes adopted (moved directory, swap variants V1–V4),
+  differential test as a unit test, foreign-repository negative
+  (sigstore/gitsign v0.18.0), availability fixture CA (NF-10).
+* **Docs:** NF-8, NF-9, NF-11, NF-13, NF-14, NF-4 corrections.
+
+Candidate identity, hosted runs and evidence: `docs/ACCEPTANCE.md`
+(v0.1.1-rc.2) and `docs/evidence/v011/rc2/`.

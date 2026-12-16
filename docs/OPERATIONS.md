@@ -32,11 +32,19 @@ verification: `docs/RELEASE-SIGNING.md`). The normative product contract is
 
 ## 2. Requirements and installation
 
-* Linux x86_64 or aarch64, kernel ≥ 5.6 recommended (`openat2` is used for
-  path containment; on older kernels, under seccomp filters or qemu-user,
-  `santa serve` logs `containment: beneath-walk-fallback` and resolves paths
-  with an equivalent userspace walk over directory descriptors; since
-  v0.1.1 that fallback is free of the v0.1.0 rename window, finding F-1).
+* Linux x86_64 or aarch64, kernel ≥ 5.6 recommended. `santa serve` uses
+  `openat2(RESOLVE_BENEATH)` for path containment and logs
+  `"containment":"openat2-resolve-beneath"`; this includes the packaged
+  0.1.1 `santa-serve.service`. Without `openat2` (older kernels, seccomp
+  filters that reject it, qemu-user) it logs
+  `"containment":"beneath-walk-fallback"` and resolves paths with a
+  userspace walk over directory descriptors that completes every lookup
+  with a check that the opened file is below the root (`"completion_check":
+  "procfs"`, or `"descriptor-chain"` without procfs). Any other failure of
+  the startup probe stops `santa serve` instead of selecting the fallback.
+  The v0.1.0 example unit set `RestrictSUIDSGID=yes`, which also rejects
+  `openat2` and forced the v0.1.0 fallback (finding F-1); for such units add
+  a drop-in with `RestrictSUIDSGID=no`.
   Any POSIX filesystem; the published tree must be a single filesystem
   (atomic `rename(2)` of the channel pointer).
 * `santa serve` in `openat2` mode needs **procfs at `/proc`**: every opened
@@ -53,8 +61,17 @@ verification: `docs/RELEASE-SIGNING.md`). The normative product contract is
 ### 2.0 Native packages (recommended, v0.1.1)
 
 Verify the release first (`docs/RELEASE-SIGNING.md`: Sigstore bundle of
-`SHA256SUMS`, then every digest) and install the verified local file with
-the system's ordinary package mechanism. The packages are natively
+`SHA256SUMS`, then every digest) **in a directory only root can write**,
+and install exactly that verified file from there with the system's
+ordinary package mechanism, so no other process can replace it between
+verification and installation:
+
+```sh
+sudo install -d -m 0700 /root/santa-0.1.1
+sudo cp santa_0.1.1_amd64.deb SHA256SUMS SHA256SUMS.sigstore.json /root/santa-0.1.1/   # files to install + manifest
+cd /root/santa-0.1.1 && sudo cosign verify-blob …   # docs/RELEASE-SIGNING.md §4, then:
+sudo sha256sum --check --ignore-missing --strict SHA256SUMS
+``` The packages are natively
 **unsigned**; they are authenticated by the signed release manifest, not
 by a repository key (see "RPM authenticity" in `docs/RELEASE-SIGNING.md`).
 
@@ -68,6 +85,17 @@ sudo dnf install ./santa-0.1.1-1.x86_64.rpm
 sudo zypper install --allow-unsigned-rpm ./santa-0.1.1-1.x86_64.rpm
 ```
 
+**Failed installation.** All checks run before the first change. If a
+system tool itself fails afterwards (e.g. `useradd`), the message says
+"accounts created before this point remain": groups or users created up to
+that point stay, a DEB package is left unconfigured
+(`dpkg -s santa`: `half-configured`), an RPM transaction is rolled back
+without the package. Fix the cause and rerun `dpkg --configure -a` (DEB) or
+the installation (RPM); valid leftover groups are reused. To discard them
+instead, delete them (`groupdel`/`userdel`) before retrying. Error messages
+point to this section; images without documentation
+(`tsflags=nodocs`, dpkg path excludes) find it in the source repository.
+
 Installation works offline when the OS prerequisites are present
 (`useradd`/`groupadd`/`usermod`, `getent`, `awk`, `stat`; DEB: package
 `passwd`). If a local policy forbids natively unsigned packages, do not
@@ -79,7 +107,7 @@ What the package does — and does not do:
 |---|---|
 | `/usr/bin/santa` | root-owned 0755, byte-identical to `santa-0.1.1-<arch>-linux-musl` |
 | `/etc/santa/manage.toml`, `/etc/santa/serve.toml` | configuration templates (DEB conffiles / RPM `%config(noreplace)`); management on the local socket only, serving on `127.0.0.1:8080` |
-| accounts | `santa-manage` (member of `santa-admin`), `santa-serve`, group `santa-admin`; system accounts without a login shell. Existing accounts are reused only if they are unprivileged system accounts without an interactive shell, with distinct uids, and `santa-serve` is not in `santa-admin`; otherwise the installation stops before changing anything |
+| accounts | users `santa-manage` (supplementary group `santa-admin`) and `santa-serve`, each with the primary group of the same name, and group `santa-admin`; system accounts without a login shell. Existing users and groups are reused only if: uids and gids are non-zero, in the system range and unique; the three groups are distinct; each user's primary group is the group of its name; `santa-serve` has no supplementary group and `santa-manage` none other than `santa-admin`; a leftover group without its user has no members. Otherwise the installation stops before changing anything (the message says "nothing was changed by this step") |
 | directories | created only if missing: `/etc/santa` 0755, `/etc/santa/trusted` 0755, `/etc/santa/keys` `santa-manage` 0700, `/var/lib/santa` 0755, `/var/lib/santa/private` `santa-manage` 0700, `/var/lib/santa/published` `santa-manage` 0755. Existing directories are never changed (a warning names deviations); symbolic links refuse the installation (custom layouts: §2b) |
 | `santa-manage.service`, `santa-serve.service` | installed in `/usr/lib/systemd/system`, **not enabled, not started**; no listener is opened |
 | `/run/santa` | `santa-manage:santa-admin` 2750 via `/usr/lib/tmpfiles.d/santa.conf` (at boot) and `RuntimeDirectory=` |
@@ -166,7 +194,7 @@ documented layout with management stopped (consistent backup and restore,
 
 | Action | Removes | Keeps |
 |---|---|---|
-| `apt-get remove santa` / `dnf remove santa` / `zypper rm santa` | `/usr/bin/santa`, units, tmpfiles entry, documentation; stops and disables both units | `/var/lib/santa` (catalog, objects, publications, audit), `/etc/santa/keys`, `/etc/santa/trusted`, other files in `/etc/santa`, accounts and group; DEB keeps the two conffiles; RPM saves modified ones as `*.rpmsave` |
+| `apt-get remove santa` / `dnf remove santa` / `zypper rm santa` | `/usr/bin/santa`, units, tmpfiles entry, documentation; stops and disables both unit **names** (this also stops an operator's own `/etc/systemd/system/santa-*.service` of the same name) | `/var/lib/santa` (catalog, objects, publications, audit), `/etc/santa/keys`, `/etc/santa/trusted`, other files in `/etc/santa`, accounts and group; DEB keeps the two conffiles; RPM saves modified ones as `*.rpmsave` |
 | `apt-get purge santa` (DEB) | additionally the two conffiles `/etc/santa/manage.toml` and `/etc/santa/serve.toml`, **also when modified** (copy them first if you need them) | everything else listed above |
 
 Reinstalling the package uses the preserved state as is (enable and start
@@ -373,6 +401,17 @@ deleted. Activations on one root are serialized by a lock; leftovers of an
 interrupted activation are cleaned up by the next one. Static mirrors must keep the same cache semantics
 (`no-cache` for entrypoints) and retention; an extracted tarball alone has no
 history of older generations.
+
+Generic HTTP servers derive their own validators: many build the `ETag`
+from modification time and size and send `Last-Modified`. Since v0.1.1
+Santa no longer writes future modification times (RP-03), so two
+publications of the same size within one second could, in theory, give a
+mirror's client a stale `304` for `InRelease`/`repomd.xml`. Clients still
+verify signatures and fail closed on mixed metadata; to avoid even that,
+configure the mirror to revalidate entrypoints by content (e.g. disable
+`If-Modified-Since` handling or use content-based `ETag`s for
+`InRelease`, `Release*`, `repomd.xml*`, `manifest.json*`) or do not publish
+more than once per second.
 
 ## 8. Remote management (mTLS)
 

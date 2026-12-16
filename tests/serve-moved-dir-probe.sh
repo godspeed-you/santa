@@ -58,7 +58,7 @@ mkenv; p=$(port)
 printf 'config_version = 1\npublished_root = "%s/pub"\nlisten = ["0.0.0.0:8080"]\nallow_writable_root = true\n' "$W" > "$W/s.toml"
 docker run -d --name $C --security-opt seccomp="$SRC/tests/review/seccomp-no-openat2.json" -p "127.0.0.1:$p:8080" -v "$W:$W" -v "$bin:/santa:ro" "$(image_ref debian:13)" /santa serve --config "$W/s.toml" >/dev/null
 until curl -fsS -o /dev/null "http://127.0.0.1:$p/healthz" 2>/dev/null; do sleep 0.1; done
-echo "fallback mode: $(docker logs $C 2>&1 | grep -o '"containment":"[^"]*","completion_check":"[^"]*"')"
+echo "fallback mode: $(docker logs $C 2>&1 | grep -o '"co[a-z_]*":"[^"]*"' | tr '\n' ' ')"
 mutate; r=$(clients $p); echo "fallback mode results: $r"; kill $MUT; wait $MUT 2>/dev/null || true; MUT=
 case $r in *NEVER-INSIDE*) echo "FAIL: fallback mode served a file that was never inside the root"; fails=$((fails + 1));; esac
 [ $fails -eq 0 ] && echo "moved-directory probe: PASS (no file served that was never inside the root, both modes)" || { echo "moved-directory probe: FAIL"; exit 1; }

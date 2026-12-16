@@ -25,7 +25,7 @@ section below).
 |---|---|---|
 | D-18 | RP-03: mutable entrypoints carry no `Last-Modified` and are validated by a strong `ETag` (file-object identity) only; immutable paths keep `Last-Modified` = min(mtime, Date); one response time per response | RFC 9110 §13.1.3 ("no modification date available"); same-second generations, staging before switch and clock moves make mtime unreliable; supersedes D-11 |
 | D-19 | MB-2: `openat2` retry exhaustion → distinct error → 503 `no-store`, `Retry-After: 1`; a startup-probe race never selects the fallback | spec §18.3 MB-2 |
-| D-20 | F-1: the fallback containment is a userspace `RESOLVE_BENEATH` walk over directory descriptors (replaces canonicalize-then-open) | race found by the M04 probe, pre-existing in v0.1.0 (`docs/evidence/v011/phase0/mb2-containment-modes-v010.log`) |
+| D-20 | F-1: the fallback containment is a userspace walk over directory descriptors modelled on `RESOLVE_BENEATH` (replaces canonicalize-then-open). rc.1 lacked the kernel's completion check (review NF-5); rc.2 adds it (D-29). It is not a full equivalent of the kernel: lookups are not atomic with respect to renames; the completion check guarantees that the served file is below the root when the lookup completes | race found by the M04 probe, pre-existing in v0.1.0 (`docs/evidence/v011/phase0/mb2-containment-modes-v010.log`) |
 | D-21 | Native packages built with `dpkg-deb` and `rpmbuild` (Debian snapshot pins exact tool versions forever); scripts from one inlined POSIX library `packaging/native/common.sh`; state directories created by scripts (never through links, never modified when present); RPM scriptlets run with `set -e` | reproducible, auditable, identical semantics for both formats |
 | D-22 | Packages never enable/start/restart services; removal stops and disables units; purge (DEB) removes only the two conffiles | spec §18.5 |
 | D-23 | `/run/santa` created at boot by `tmpfiles.d` and kept after manage stops (`RuntimeDirectoryPreserve=yes`); `santa-serve.service` uses `InaccessiblePaths=-…` | serving must start without management (spec §18.5); the v0.1.0 unit could not start on a host without `/run/santa` |
@@ -35,15 +35,38 @@ section below).
 | D-27 | Booted-systemd proof: hosted runner VM (Ubuntu 24.04, DEB, x86_64 and arm64 native) and AlmaLinux 9 KVM VM (RPM); local development VM under TCG | no KVM on the development host |
 | D-28 | Native arm64 evidence from GitHub-hosted `ubuntu-24.04-arm` runners; no arm64 emulation exception requested | spec §18.2 |
 
+| D-29 | rc.2 (NF-5): the fallback walk records directory identities, accepts `..` only to the recorded parent, holds one directory descriptor (NF-12) and completes with an atomic check: the kernel-computed location of the opened file (`/proc/self/fd`) must be below the root; without procfs, the name and the parent chain are re-checked (weaker, logged as `"completion_check":"descriptor-chain"`) | userspace has no rename-atomic lookup; `/proc/self/fd` is computed under the kernel's rename lock |
+| D-30 | rc.2 (NF-4): `santa-serve.service` without `RestrictSUIDSGID=` (systemd's filter rejects `openat2`); `santa-manage.service` keeps it (no `openat2` use) | bisected by the review on systemd 252 and 255 |
+| D-31 | rc.2 (NF-1, NF-2): the package scripts validate all three groups and both users the units run with before any change; refusals say "nothing was changed", failures after a change name the remaining accounts | review of rc.1 |
+
 ### Findings during v0.1.1
 
 | ID | Finding | Disposition |
 |---|---|---|
 | F-1 | Fallback containment (no `openat2`) served outside content under a concurrent dir/outside-symlink swap (153 of 16,000 responses with the published v0.1.0 binary); attacker needs write access to the published tree (management identity) and could read files only the serving identity can read (e.g. its TLS key) | FIXED (D-20); **independently verified as resolved 2026-12-16** (`docs/INDEPENDENT-REVIEW-V011.md` §4). The review found that the documented v0.1.0 systemd unit (`RestrictSUIDSGID=yes`) forces the fallback, so systemd deployments of v0.1.0 were affected (NF-4); residual LOW deviation NF-5 |
 | F-2 | `util::parse_http_date` panicked on non-ASCII input of 29 bytes (fuzz target `http_validators`); unreachable from requests (`to_str()` rejects non-ASCII) | FIXED; regression seed |
-| F-3 | v0.1.0 CI static-linkage step used negated pipelines that cannot fail a `bash -e` step | FIXED in `ci.yml` |
+| F-3 | v0.1.0 CI static-linkage step used negated pipelines: the interpreter check (`! readelf -l … \| grep -q INTERP`) could never fail a `bash -e` step; the dynamic-section check could fail only for the last file of the loop (review NF-11 corrected the earlier "could not fail") | FIXED in `ci.yml` (explicit conditions) |
 | F-4 | RPM scriptlets do not stop on errors; a failing `useradd` installed the package without accounts (found by the lifecycle harness before any release) | FIXED (D-21) |
 | F-5 | dnf5 truncates scriptlet output lines (~80 columns) | messages kept below 72 columns |
+
+### Independent review of rc.1 (`docs/INDEPENDENT-REVIEW-V011.md`): dispositions in rc.2
+
+| ID | Severity | Disposition in rc.2 |
+|---|---|---|
+| NF-1 | MEDIUM, release-blocking | FIXED (D-31); conflict cases 6–13 in `tests/packages/in-container.sh` |
+| NF-2 | LOW | FIXED: leftovers checked before changes, valid leftover groups reused, messages and `OPERATIONS.md` §2.0 "Failed installation" |
+| NF-3 | LOW | FIXED: `%ghost %dir /etc/santa`; adoption fixture with `/etc/santa` 0711 |
+| NF-4 | MEDIUM | FIXED (D-30); `systemd-host.sh` asserts `openat2` mode; `OPERATIONS.md` §2, `COMPATIBILITY.md` corrected |
+| NF-5 | LOW | FIXED (D-29); review probes adopted (`tests/serve-moved-dir-probe.sh`, `tests/serve-swap-variants.sh`), unit tests incl. the review's differential test; claims corrected |
+| NF-6 | LOW | FIXED: exact environment/ruleset checks in `release.yml` |
+| NF-7 | LOW | FIXED: approval condition in `RELEASE-SIGNING.md` §5 and a check in `sign-release` |
+| NF-8, NF-9 | LOW (docs) | FIXED in `RELEASE-SIGNING.md` §4 and `OPERATIONS.md` §2.0 |
+| NF-10 | INFO | FIXED: fixture CA with `basicConstraints`/`keyUsage` |
+| NF-11 | INFO | FIXED: F-3 wording |
+| NF-12 | INFO | FIXED (D-29) |
+| NF-13 | INFO | FIXED: probe restricted to `ENOSYS`/`EPERM`/`EOPNOTSUPP`; dependencies; removal note; messages point to the repository too |
+| NF-14 | INFO | FIXED: `OPERATIONS.md` §7 note |
+| foreign repository | test | ADDED to `tests/release/verify-negative.sh` (sigstore/gitsign v0.18.0, pinned) |
 
 ### Owner decisions (v0.1.1)
 

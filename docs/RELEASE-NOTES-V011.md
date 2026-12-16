@@ -37,7 +37,21 @@ in v0.1.0. **Users of v0.1.0 are advised to upgrade to v0.1.1.**
   to a directory descriptor it already holds, never follows a link with an
   absolute target and never climbs above the published root with `..`.
   A concurrent swap of a directory with a symbolic link can no longer
-  redirect a lookup out of the published tree.
+  redirect a lookup out of the published tree. Since 0.1.1-rc.2 the
+  fallback also completes every lookup with a check that the opened file
+  is below the published root at that moment (the kernel-computed
+  location in `/proc/self/fd`, as in the `openat2` mode), so a directory
+  moved out of the tree during a lookup cannot be used either.
+* **Default mode under the packaged unit:** `santa-serve.service` of 0.1.1
+  no longer sets `RestrictSUIDSGID=yes`, so on kernels ≥ 5.6 the service
+  uses `openat2` (log `"containment":"openat2-resolve-beneath"`); the
+  fallback remains for systems without `openat2`.
+* **Until you can upgrade:** a v0.1.0 deployment using the documented unit
+  can restore the `openat2` mode with a drop-in
+  (`systemctl edit santa-serve`, add `[Service]` and
+  `RestrictSUIDSGID=no`, then restart the service); the serving
+  filesystem stays read-only apart from its private `/tmp` and
+  `NoNewPrivileges=yes` remains.
 
 ## Verify before you install
 

@@ -86,7 +86,12 @@ echo "318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6  cosign-l
 install -m 0755 cosign-linux-amd64 ~/.local/bin/cosign
 ```
 
-Download all release assets into an empty directory, then:
+Download all release assets, then copy them into an empty directory that
+only root can write (e.g. `sudo install -d -m 0700 /root/santa-0.1.1`),
+and run the verification there as root; install exactly the files you
+verified from that directory. A file verified in a user-writable download
+directory could be replaced by another process of that user before a
+privileged installation.
 
 ```sh
 # 1. authenticate the manifest (exact identity and issuer)
@@ -125,8 +130,9 @@ copy it together with the release to the disconnected machine and verify
 there without any network access:
 
 ```sh
-HOME=$(mktemp -d) cosign initialize    # online; writes ~/.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json
-cp "$HOME/.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json" .
+H=$(mktemp -d)                         # online, in a fresh cosign home:
+HOME=$H cosign initialize              # TUF-verified against the root embedded in cosign
+cp "$H/.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json" .
 # offline:
 santa-src/scripts/verify-release.sh --trusted-root trusted_root.json --repo santa-src <release-dir> 0.1.1
 ```
@@ -167,10 +173,18 @@ tokens, has no `id-token` permission and cannot sign or publish.
    profile the tag carries no OpenPGP signature; it is bound to the commit
    by the signed provenance and the certificate's source-digest claim.
 2. The workflow refuses to sign unless the tag matches `Cargo.toml`, is
-   annotated, resolves to the built commit, and the repository has an
-   environment `release` with required reviewers and a deployment ref
-   policy plus an active tag ruleset (it checks this through the API and
-   fails closed).
+   annotated and resolves to the built commit, and unless the repository
+   protections exist exactly as below (checked through the API, failing
+   closed): environment `release` with required reviewers and only the tag
+   deployment policy `v*`; an active tag ruleset that includes
+   `refs/tags/v*`, has creation, update and deletion rules and lets only
+   repository administrators bypass. These checks are defense in depth:
+   whoever can push a tag controls the workflow at that commit, so the
+   owner also confirms the settings before approving.
+   **Approval condition:** the `ci.yml` run of exactly the tag commit is
+   green (tests, exact-commit secret scan, packages, booted systemd).
+   `sign-release` checks this as well and refuses to sign without a
+   successful `ci.yml` run for that commit.
 3. Two fresh-clone builds and an independent rebuild on another runner
    must produce byte-identical installable files.
 4. After the owner approves the `release` environment, `sign-release`

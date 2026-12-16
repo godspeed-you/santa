@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 — unreleased (candidate v0.1.1-rc.1)
+## 0.1.1 — unreleased (candidate v0.1.1-rc.2)
 
 Maintenance and distribution release (SANTA-SPEC-01 Chapter 18). No new
 executable feature, API surface, catalog schema or dependency; v0.1.0
@@ -23,7 +23,19 @@ Security:
   files readable by the serving identity, such as its TLS private key. The
   fallback now resolves each component relative to a held directory
   descriptor, refuses absolute link targets and never climbs above the
-  root. **Users of v0.1.0 should upgrade to v0.1.1.**
+  root; since rc.2 it accepts `..` only back to the directory it came
+  from and completes each lookup with a check that the opened file is
+  below the root (review NF-5). **Users of v0.1.0 should upgrade to
+  v0.1.1.**
+* **Packaged serving unit uses `openat2` (review NF-4):**
+  `santa-serve.service` no longer sets `RestrictSUIDSGID=yes`, whose
+  seccomp filter also rejected `openat2` and forced the fallback walk.
+* **Account validation of the packages (review NF-1, found in rc.1, never
+  released):** installation now validates every identity the services run
+  with (groups `santa-serve`, `santa-manage`, `santa-admin` and both
+  users: system ids, uniqueness, primary groups, no unexpected
+  supplementary groups) before changing anything. rc.1 accepted, for
+  example, an existing group `santa-serve` with gid 0.
 
 Fixes:
 
@@ -43,6 +55,13 @@ Fixes:
   commit; an all-ref audit remains a separately scoped job.
 * **F-2 (found by fuzzing):** the HTTP date parser could panic on
   non-ASCII input; not reachable from requests (header values are ASCII).
+* `santa serve` refuses to start if the `openat2` probe fails for a reason
+  other than `ENOSYS`, `EPERM` or `EOPNOTSUPP` instead of selecting the
+  fallback (review NF-13); the fallback walk holds one directory
+  descriptor at any depth (NF-12).
+* CI: the v0.1.0 static-linkage step could fail only through the last
+  file's dynamic-section check (the program-interpreter check could not
+  fail a `bash -e` step); both checks are explicit conditions now (F-3).
 
 Distribution:
 
@@ -61,6 +80,10 @@ Distribution:
   operator chooses a public address; `santa-manage.service` keeps
   `/run/santa` after stop (also created at boot by `tmpfiles.d`) so that
   `santa-serve.service` starts independently.
+* Packages (rc.2): an existing `/etc/santa` keeps its mode and owner also
+  with RPM (NF-3); leftovers of a failed installation are detected before
+  any change and a valid leftover group is reused (NF-2); DEB depends on
+  `awk`, RPM declares `cut`, `awk` and `getent` for its scriptlets.
 
 ## 0.1.0 — 2026-12-16
 

@@ -12,7 +12,10 @@ trap cleanup EXIT
 echo "# binary sha256 $(sha256sum "$bin" | cut -c1-64) ($("$bin" --version))"
 # PKI for mTLS (reader identity) via openssl (test tooling only).
 cd $W/tls
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout ca.key -out ca.pem -days 2 -subj "/CN=Santa Test CA" 2>/dev/null
+# Fixture CA with explicit CA extensions (Python >= 3.13 verifies strictly;
+# review NF-10). Test fixture only; verification is not weakened.
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout ca.key -out ca.pem -days 2 -subj "/CN=Santa Test CA" \
+  -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign 2>/dev/null
 for c in server reader; do
   openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout $c.key -out $c.csr -subj "/CN=$c" 2>/dev/null
   if [ $c = server ]; then ext="subjectAltName=DNS:localhost"; else ext="extendedKeyUsage=clientAuth"; fi
