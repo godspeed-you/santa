@@ -59,8 +59,16 @@ timeout ${SANTA_VM_TIMEOUT:-3600} qemu-system-x86_64 -machine q35,accel=$accel -
   -drive file="$W/disk.qcow2",if=virtio -nic user,model=virtio-net-pci \
   -smbios "type=1,serial=ds=nocloud;s=http://10.0.2.2:$port/" \
   -serial file:"$W/console.log" -display none -no-reboot || true
-sed -n 's/\r$//; s/^.*@@ //p' "$W/console.log" | grep -v '^@@VM-RUN-EXIT'
+touch "$W/console.log"
+sed -n 's/\r$//; s/^.*@@ //p' "$W/console.log" | grep -v '^@@VM-RUN-EXIT' || true
 st=$(sed -n 's/\r$//; s/^.*@@VM-RUN-EXIT \([0-9]*\).*/\1/p' "$W/console.log" | tail -1)
-[ -n "$st" ] || { echo "VM run did not report a result; console tail:"; tail -40 "$W/console.log"; exit 1; }
+case $st in
+  97) echo "VM: the guest could not fetch the test files from the host";;
+  98) echo "VM: a test file's digest did not match in the guest";;
+  99) echo "VM: the test did not record a status";;
+esac
+if [ -z "$st" ] || [ "$st" -ge 97 ]; then
+  echo "VM run did not complete; console tail:"; tail -60 "$W/console.log" | sed 's/\r$//'; exit 1
+fi
 echo "### VM test exit status $st"
 exit "$st"

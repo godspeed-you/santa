@@ -2,15 +2,16 @@
 # Offline install and smoke test of a release binary in a container without
 # network interfaces (only loopback): verify checksums, then initialize,
 # generate a key, run santa manage, publish a generic artifact and verify it
-# with santa verify.   tests/offline-smoke.sh <dist-dir>
+# with santa verify.   tests/offline-smoke.sh <dist-dir> [x86_64|aarch64]
+# The architecture defaults to x86_64; aarch64 runs natively on arm64 hosts.
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 SANTA_IMAGES_LOCK=$here/tests/images.lock; . "$here/tests/lib/images.sh"
-dist=$(cd "$1" && pwd)
-echo "# binary under test: $(ls "$dist"/santa-*-x86_64-linux-musl | xargs basename) sha256 $(sha256sum "$dist"/santa-*-x86_64-linux-musl | cut -c1-64)"
-docker run --rm --network none -v "$dist:/d:ro" "$(image_ref debian:12)" sh -euc '
+dist=$(cd "$1" && pwd); arch=${2:-x86_64}
+echo "# binary under test: $(ls "$dist"/santa-*-$arch-linux-musl | xargs basename) sha256 $(sha256sum "$dist"/santa-*-$arch-linux-musl | cut -c1-64); host $(uname -m)"
+docker run --rm --network none -e ARCH="$arch" -v "$dist:/d:ro" "$(image_ref debian:12)" sh -euc '
 cd /d && sha256sum --quiet -c SHA256SUMS && echo "ok: checksums"
-cp santa-*-x86_64-linux-musl /tmp/santa && chmod +x /tmp/santa
+cp santa-*-$ARCH-linux-musl /tmp/santa && chmod +x /tmp/santa
 R=/tmp/r; mkdir -p $R/run
 printf "config_version = 1\n[paths]\nprivate_root = \"$R/private\"\npublished_root = \"$R/published\"\nkeys_dir = \"$R/keys\"\ntrusted_keys_dir = \"$R/trusted\"\nsocket = \"$R/run/manage.sock\"\n" > /tmp/m.toml
 /tmp/santa --version

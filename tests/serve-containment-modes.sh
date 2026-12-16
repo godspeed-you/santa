@@ -18,7 +18,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 SANTA_IMAGES_LOCK=$here/tests/images.lock; . "$here/tests/lib/images.sh"
 bin=$(cd "$(dirname "$1")" && pwd)/$(basename "$1"); n=${2:-5000}
 W=$(mktemp -d /tmp/santa-cm.XXXXXX); SP=; MUT=; C=santa-cm-$$
-trap 'kill $SP $MUT 2>/dev/null; docker rm -f $C >/dev/null 2>&1; rm -rf "$W"' EXIT
+trap 'st=$?; [ -z "$SP$MUT" ] || kill $SP $MUT 2>/dev/null; docker rm -f $C >/dev/null 2>&1; rm -rf "$W"; exit $st' EXIT
 echo "# binary $(basename "$bin") sha256 $(sha256sum "$bin" | cut -c1-64); host $(uname -m) $(uname -r)"
 fails=0
 # "<VmRSS KiB> <open descriptors>" of the serving process.
