@@ -1,0 +1,7 @@
+# gate offline-smoke, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, 2026-12-16T16:21:00Z
+# command: ~/git/santa/tests/offline-smoke.sh ~/.cache/santa-v011/rc2-ci/dist
+# binary under test: santa-0.1.1-x86_64-linux-musl sha256 49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7; host x86_64
+ok: checksums
+santa 0.1.1 (source commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, tree c253dd40ace06c457fd652dde16c8191a833e51ef8f592cbaa140753b26dba11)
+manifest valid (signer FF46F7FBD4EBF6C5D7190B8882DD1BADFF75405A, expires 2027-01-15T16:21:01Z); artifact tool.bin valid
+offline install + smoke: OK (network interfaces: lo )

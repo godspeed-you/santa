@@ -1,0 +1,6 @@
+# gate audit, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, 2026-12-16T16:20:32Z
+# command: sh -c cd /tmp/santa-gates.Z4bpZO/src && CARGO_TARGET_DIR=/tmp/santa-gates.Z4bpZO/target cargo audit
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1651 security advisories (from ~/.cargo/advisory-db)
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (273 crate dependencies)

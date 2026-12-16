@@ -15,7 +15,7 @@ section below).
 |---|---|
 | Branch | `implementation-v011` (pushed; no merge, no tag — owner authorization required) |
 | Baseline | `main` `9355c29bfc4dd6344b980e9fa1332d522c50e3495da3ecb89454a800621be34f`; v0.1.0 release commit `b3722e97…`, signed tag object `15028898…` verified (`docs/evidence/v011/phase0/baseline-identity.log`) |
-| Current phase | **release candidate `v0.1.1-rc.1` = `d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293`** verified locally and in hosted CI (ci 49784098892, release 49784098851); awaiting independent review (G19), owner configuration of the protected release path (O-17) and release authorization (O-18); G20, K01 (production), K03 BLOCKED |
+| Current phase | **release candidate `v0.1.1-rc.2` = `5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a`** (remediation of the independent review of rc.1, which failed G19 on NF-1); verified locally and in hosted CI (ci 49840221876, release 49840221841); awaiting the **targeted independent re-verification** of the rc.2 delta (G19), owner configuration of the protected release path (O-17) and release authorization (O-18); G20, K01 (production), K03 BLOCKED |
 | Version | `0.1.1` in `Cargo.toml` (candidates carry the final asset names; "rc" is the commit label and the non-production signing identity) |
 | Toolchain | Rust 1.94.0 pinned; packaging toolchain `debian:13` + snapshot.debian.org `20261215T000000Z` (dpkg 1.22.22, rpm 4.20.1+dfsg-3, `packaging/native/toolchain.lock`); cosign v3.1.6 (release workflow, verification) |
 

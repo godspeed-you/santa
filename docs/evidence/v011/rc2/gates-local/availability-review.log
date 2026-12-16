@@ -1,0 +1,10 @@
+# gate availability-review, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, 2026-12-16T16:29:15Z
+# command: ~/git/santa/tests/review/availability.sh ~/.cache/santa-v011/rc2-ci/dist/santa-0.1.1-x86_64-linux-musl 4
+# binary sha256 49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7 (santa 0.1.1 (source commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, tree c253dd40ace06c457fd652dde16c8191a833e51ef8f592cbaa140753b26dba11))
+# R-04: 4 stalled readers vs. a fresh /healthz request (reviewer script tests/review/slow_clients.py)
+{"test": "slow-read", "slow_clients": 4, "victim": "HTTP/1.1 200 OK", "elapsed_s": 5.0}
+{"test": "idle-keepalive", "closed_by_server": true, "after_s": 10.0, "configured_idle_timeout_secs": 30}
+# R-03: 4 reader-scope slow-body mTLS clients vs. local administration (tests/review/mgmt_slowbody.py)
+{"test": "mgmt-reader-slow-body", "reader_connections": 4, "local_admin_status": "exit 0", "elapsed_s": 0.0}
+# R-03 (pre-auth): 4 unauthenticated TCP holders vs. local administration (tests/review/mgmt_preauth.py)
+{"test": "mgmt-preauth-exhaustion", "unauthenticated_tcp_holders": 4, "local_admin_status": "exit 0", "elapsed_s": 0.0}

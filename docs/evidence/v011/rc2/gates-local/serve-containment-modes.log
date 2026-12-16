@@ -1,0 +1,30 @@
+# gate serve-containment-modes, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, 2026-12-16T16:23:25Z
+# command: ~/git/santa/tests/serve-containment-modes.sh ~/.cache/santa-v011/rc2-ci/dist/santa-0.1.1-x86_64-linux-musl
+# binary santa-0.1.1-x86_64-linux-musl sha256 49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7; host x86_64 7.0.0-44-generic
+mode openat2-resolve-beneath (host)
+  openat2: {"statuses": {"404": 17546, "200": 22454}, "non_expected_bodies": {}}
+  openat2: PASS no outside content, statuses within 200/404/503
+  openat2: serving process before: 3728 11; after: 3952 11
+  openat2: PASS bounded resources (RSS 3952 KiB < 64 MiB, descriptors 11 vs baseline 11)
+mode beneath-walk-fallback (container, seccomp openat2 -> ENOSYS)
+  fallback: {"statuses": {"200": 22199, "404": 17801}, "non_expected_bodies": {}}
+  fallback: PASS no outside content, statuses within 200/404/503
+  fallback: serving process before: 3660 11; after: 4012 11
+  fallback: PASS bounded resources (RSS 4012 KiB < 64 MiB, descriptors 11 vs baseline 11)
+# binary santa-0.1.1-x86_64-linux-musl sha256 49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7; host 7.0.0-44-generic
+openat2 mode: "containment":"openat2-resolve-beneath"
+openat2 mode results: {"404:not found": 68204}
+fallback mode: "completion_check":"procfs" "containment":"beneath-walk-fallback" 
+fallback mode results: {"404:not found": 71595}
+moved-directory probe: PASS (no file served that was never inside the root, both modes)
+# binary santa-0.1.1-x86_64-linux-musl sha256 49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7
+ok   openat2 V1: {"404:not found": 30865, "200:inside": 13534}
+ok   openat2 V2: {"404:not found": 28047, "200:inside": 17447}
+ok   openat2 V3: {"404:not found": 27014, "200:inside": 16872}
+ok   openat2 V4: {"404:not found": 38348, "200:inside": 6764}
+ok   fallback V1: {"200:inside": 14753, "404:not found": 32320}
+ok   fallback V2: {"404:not found": 33171, "200:inside": 14049}
+ok   fallback V3: {"404:not found": 33954, "200:inside": 13305}
+ok   fallback V4: {"404:not found": 43369, "200:inside": 4681}
+swap variants: 0 failures
+containment in both modes: PASS

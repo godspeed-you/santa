@@ -1,0 +1,99 @@
+﻿2026-12-16T16:11:33.3550605Z Current runner version: '2.338.2'
+2026-12-16T16:11:33.3572233Z ##[group]Runner Image Provisioner
+2026-12-16T16:11:33.3573033Z Hosted Compute Agent
+2026-12-16T16:11:33.3573569Z Version: 20261111.635
+2026-12-16T16:11:33.3574090Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-16T16:11:33.3574791Z Build Date: 2026-11-11T01:49:01Z
+2026-12-16T16:11:33.3575383Z Worker ID: {b1a2fa57-2dcb-4adb-abf7-1ef696a21db9}
+2026-12-16T16:11:33.3576028Z Region: westus3
+2026-12-16T16:11:33.3576597Z Cloud: Azure
+2026-12-16T16:11:33.3577035Z ##[endgroup]
+2026-12-16T16:11:33.3578560Z ##[group]Operating System
+2026-12-16T16:11:33.3579092Z Ubuntu
+2026-12-16T16:11:33.3579597Z 24.04.5
+2026-12-16T16:11:33.3580093Z LTS
+2026-12-16T16:11:33.3580529Z ##[endgroup]
+2026-12-16T16:11:33.3581072Z ##[group]Runner Image
+2026-12-16T16:11:33.3581580Z Image: ubuntu-24.04
+2026-12-16T16:11:33.3582043Z Version: 20261129.29.1
+2026-12-16T16:11:33.3583283Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-16T16:11:33.3584710Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-16T16:11:33.3585551Z ##[endgroup]
+2026-12-16T16:11:33.3586986Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T16:11:33.3588937Z Contents: read
+2026-12-16T16:11:33.3589506Z Metadata: read
+2026-12-16T16:11:33.3589987Z ##[endgroup]
+2026-12-16T16:11:33.3591810Z Secret source: Actions
+2026-12-16T16:11:33.3592706Z Cache mode: write
+2026-12-16T16:11:33.3593326Z Prepare workflow directory
+2026-12-16T16:11:33.3857634Z Prepare all required actions
+2026-12-16T16:11:33.3904184Z Getting action download info
+2026-12-16T16:11:33.8302153Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-16T16:11:34.5964646Z Complete job name: compare
+2026-12-16T16:11:34.6495055Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-16T16:11:34.6496350Z with:
+2026-12-16T16:11:34.6496869Z   name: release-unsigned
+2026-12-16T16:11:34.6497549Z   path: dist
+2026-12-16T16:11:34.6498065Z   merge-multiple: false
+2026-12-16T16:11:34.6498663Z   repository: godspeed-you/santa
+2026-12-16T16:11:34.6499283Z   run-id: 49840221841
+2026-12-16T16:11:34.6500043Z env:
+2026-12-16T16:11:34.6500610Z   COSIGN_VERSION: v3.1.6
+2026-12-16T16:11:34.6501484Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T16:11:34.6502447Z ##[endgroup]
+2026-12-16T16:11:34.8580322Z Downloading single artifact
+2026-12-16T16:11:34.8700003Z (node:1950) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T16:11:34.8702367Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T16:11:35.1593631Z Preparing to download the following artifacts:
+2026-12-16T16:11:35.1595911Z - release-unsigned (ID: 17019449365, Size: 19721536, Expected Digest: sha256:3c6f898d6ac7b9c1076fb7609c42cb47eb36c0eed4907cd72a204c365df3639e)
+2026-12-16T16:11:35.4282182Z Redirecting to blob download url: https://productionresultssa2.blob.core.windows.net/actions-results/d062e2fa-526d-8a7a-b8ac-49c322958b4c/workflow-job-run-7cea2a24-a3a6-5752-b3a6-72dc90c8e826/artifacts/e52b2d896ec982f473c796fe91cf7696ba1729221b5b19c9f6d469edee53d74a.zip
+2026-12-16T16:11:35.4286663Z Starting download of artifact to: /home/runner/work/santa/santa/dist
+2026-12-16T16:11:35.7575172Z (node:1950) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-16T16:11:36.7211977Z SHA256 digest of downloaded artifact is 3c6f898d6ac7b9c1076fb7609c42cb47eb36c0eed4907cd72a204c365df3639e
+2026-12-16T16:11:36.7213167Z Artifact download completed successfully.
+2026-12-16T16:11:36.7213746Z Total of 1 artifact(s) downloaded
+2026-12-16T16:11:36.7215576Z Download artifact has finished successfully
+2026-12-16T16:11:36.7427619Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-16T16:11:36.7427923Z with:
+2026-12-16T16:11:36.7428076Z   name: release-rebuild-sums
+2026-12-16T16:11:36.7428242Z   path: rebuild
+2026-12-16T16:11:36.7428416Z   merge-multiple: false
+2026-12-16T16:11:36.7428602Z   repository: godspeed-you/santa
+2026-12-16T16:11:36.7428772Z   run-id: 49840221841
+2026-12-16T16:11:36.7428922Z env:
+2026-12-16T16:11:36.7429067Z   COSIGN_VERSION: v3.1.6
+2026-12-16T16:11:36.7429301Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T16:11:36.7429551Z ##[endgroup]
+2026-12-16T16:11:36.8340617Z Downloading single artifact
+2026-12-16T16:11:36.8460980Z (node:1962) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T16:11:36.8461507Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T16:11:37.1598385Z Preparing to download the following artifacts:
+2026-12-16T16:11:37.1598939Z - release-rebuild-sums (ID: 17020577621, Size: 862, Expected Digest: sha256:9716e9cd498fc414102544e980fadda4b5e8dccf9ef4957379f328594faef489)
+2026-12-16T16:11:37.3987884Z Redirecting to blob download url: https://productionresultssa2.blob.core.windows.net/actions-results/d062e2fa-526d-8a7a-b8ac-49c322958b4c/workflow-job-run-33c55460-67f5-5a2b-bce4-8841f0c16ccc/artifacts/3359ec26bdbcf8542ef34f1eb88e461248cec94abed189a28564be2409b105db.zip
+2026-12-16T16:11:37.6422254Z (node:1962) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-16T16:11:37.6423077Z Starting download of artifact to: /home/runner/work/santa/santa/rebuild
+2026-12-16T16:11:37.6443171Z SHA256 digest of downloaded artifact is 9716e9cd498fc414102544e980fadda4b5e8dccf9ef4957379f328594faef489
+2026-12-16T16:11:37.6443660Z Artifact download completed successfully.
+2026-12-16T16:11:37.6444029Z Total of 1 artifact(s) downloaded
+2026-12-16T16:11:37.6447209Z Download artifact has finished successfully
+2026-12-16T16:11:37.6578908Z ##[group]Run for p in dist/santa-*-linux-musl dist/santa_*.deb dist/santa-*.rpm dist/build-info-*.json; do
+2026-12-16T16:11:37.6579326Z for p in dist/santa-*-linux-musl dist/santa_*.deb dist/santa-*.rpm dist/build-info-*.json; do
+2026-12-16T16:11:37.6579700Z   f=$(basename "$p"); a=$(sha256sum "$p" | cut -c1-64); b=$(awk -v n="$f" '$2==n {print $1}' rebuild/SHA256SUMS)
+2026-12-16T16:11:37.6579986Z   echo "$f $a $b"; test -n "$b" && test "$a" = "$b"
+2026-12-16T16:11:37.6580163Z done
+2026-12-16T16:11:37.6616821Z shell: /usr/bin/bash -e {0}
+2026-12-16T16:11:37.6616979Z env:
+2026-12-16T16:11:37.6617101Z   COSIGN_VERSION: v3.1.6
+2026-12-16T16:11:37.6617318Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T16:11:37.6617733Z ##[endgroup]
+2026-12-16T16:11:37.6758897Z santa-0.1.1-aarch64-linux-musl 607e2f273b872a670da3e2c23fd406fc1ca84fa9d90d2b93ceb6f601f98348bc 607e2f273b872a670da3e2c23fd406fc1ca84fa9d90d2b93ceb6f601f98348bc
+2026-12-16T16:11:37.6839317Z santa-0.1.1-x86_64-linux-musl 49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7 49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7
+2026-12-16T16:11:37.6894374Z santa_0.1.1_amd64.deb 77ed928d1f8d442e305f577164ef8811c8cea2282f26add28f6dcadd4ab859da 77ed928d1f8d442e305f577164ef8811c8cea2282f26add28f6dcadd4ab859da
+2026-12-16T16:11:37.6949151Z santa_0.1.1_arm64.deb 4796fb3986b15a16d65e73910872293af5b6044a5d6e119750d1a054fade64d8 4796fb3986b15a16d65e73910872293af5b6044a5d6e119750d1a054fade64d8
+2026-12-16T16:11:37.7004492Z santa-0.1.1-1.aarch64.rpm 714e1baa9ba60872b3d2933228be3221f8d912dc315c04de3c8ed71f8b4b6835 714e1baa9ba60872b3d2933228be3221f8d912dc315c04de3c8ed71f8b4b6835
+2026-12-16T16:11:37.7061536Z santa-0.1.1-1.x86_64.rpm c8be78561ca3923cf32af65d9011e56493da1186673738749e6c1f5978a45e58 c8be78561ca3923cf32af65d9011e56493da1186673738749e6c1f5978a45e58
+2026-12-16T16:11:37.7099753Z build-info-aarch64.json 2904d3fb142b32f84d8e6a8a4d2f70805e803341d7209e8d06f6e5ba921a091a 2904d3fb142b32f84d8e6a8a4d2f70805e803341d7209e8d06f6e5ba921a091a
+2026-12-16T16:11:37.7138438Z build-info-packages.json 3b7b3c3a507b374bdfb7cd3a1ead261bada71752bf73752d8be24659b380ea8b 3b7b3c3a507b374bdfb7cd3a1ead261bada71752bf73752d8be24659b380ea8b
+2026-12-16T16:11:37.7176824Z build-info-x86_64.json 9f3bf6c219e417fd5b79c0590b18b75cb8e12468814975a2f814d7c84cbebce2 9f3bf6c219e417fd5b79c0590b18b75cb8e12468814975a2f814d7c84cbebce2
+2026-12-16T16:11:37.7228521Z Cleaning up orphan processes
+2026-12-16T16:11:37.7511871Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

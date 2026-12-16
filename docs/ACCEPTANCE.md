@@ -8,6 +8,43 @@ no KVM); hosted = GitHub Actions runs listed below. Evidence files:
 `docs/evidence/v011/`. Implementation record: `docs/IMPLEMENTATION-V011.md`.
 The v0.1.0 sections below are history, not evidence for v0.1.1.
 
+## v0.1.1-rc.2 — CURRENT CANDIDATE (supersedes rc.1)
+
+Remediation of the independent review of rc.1 (`docs/INDEPENDENT-REVIEW-V011.md`,
+G19 FAIL for `d81b2d1`; dispositions in `STATE.md`). **Candidate:** commit
+`5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a`
+(trailer `Release-Candidate: v0.1.1-rc.2`). Hosted CI run **49840221876**
+(25/25 success); release workflow run **49840221841** (candidate path:
+policy, build, rebuild, compare, sign-candidate, verify-candidate success;
+production jobs skipped). Evidence: `docs/evidence/v011/rc2/`. Not
+published, not tagged, not merged.
+
+| Artifact | SHA-256 | Size (bytes) |
+|---|---|---|
+| `santa-0.1.1-x86_64-linux-musl` | `49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7` | 8,003,344 |
+| `santa-0.1.1-aarch64-linux-musl` | `607e2f273b872a670da3e2c23fd406fc1ca84fa9d90d2b93ceb6f601f98348bc` | 6,933,632 |
+| `santa_0.1.1_amd64.deb` | `77ed928d1f8d442e305f577164ef8811c8cea2282f26add28f6dcadd4ab859da` | 3,019,312 |
+| `santa_0.1.1_arm64.deb` | `4796fb3986b15a16d65e73910872293af5b6044a5d6e119750d1a054fade64d8` | 2,674,892 |
+| `santa-0.1.1-1.x86_64.rpm` | `c8be78561ca3923cf32af65d9011e56493da1186673738749e6c1f5978a45e58` | 3,275,992 |
+| `santa-0.1.1-1.aarch64.rpm` | `714e1baa9ba60872b3d2933228be3221f8d912dc315c04de3c8ed71f8b4b6835` | 3,115,048 |
+
+| Gate | rc.2 status | Evidence (rc.2) |
+|---|---|---|
+| G00–G18 | PASS (hosted, local) | as for rc.1 with the rc.2 runs: `rc2/ci-run-49840221876/`, five local suites 140 passed / 0 failed / 1 ignored each (`rc2/suite5-local.txt`), local gate run 41/41 (`rc2/gates-local/`) |
+| G19 | **BLOCKED** | independent review of rc.1: FAIL (NF-1); rc.2 remediates NF-1 … NF-14; **targeted independent re-verification of the rc.2 delta requested** (`docs/REVIEW-HANDOFF.md`) |
+| G20, K03 | **BLOCKED** | owner authorization, production signing, publication |
+| M01–M05 | PASS | unchanged code paths for M01–M03/M05; M04 adds the moved-directory probe and swap variants V1–V4 (both modes, zero outside content) |
+| P01 | PASS | `rc2/local-verification.log` |
+| P02 | PASS (hosted) | 16 lifecycle jobs incl. conflict cases 6–13 (NF-1/NF-2) and the adoption fixture `/etc/santa` 0711 (NF-3) |
+| P03 | PASS (hosted) | booted systemd on Ubuntu 24.04 x86_64/arm64 and AlmaLinux 9.9 (KVM), 73 checks each, incl. `"containment":"openat2-resolve-beneath"` under the packaged unit (NF-4) |
+| P04 | PASS (hosted, local) | all installables, build-info and SBOMs byte-identical across two clones, an independent hosted runner and the local host (`rc2/reproducibility.txt`) |
+| K01 | **BLOCKED** (partial) | real keyless signature, non-production identity (`rc2/release-run-49840221841-sign-candidate.log`); production path needs O-17/O-18 |
+| K02 | PASS (implementation) | 26/26 real-signature cases incl. the foreign-repository bundle (sigstore/gitsign v0.18.0) and offline verification (`rc2/release-run-49840221841-verify-candidate.log`) |
+
+---
+
+### v0.1.1-rc.1 (superseded; reviewed: G19 FAIL)
+
 **Candidate `v0.1.1-rc.1`:** commit
 `d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293`, tree
 `c0a9f7d39ad186edfb49702cc8652dfb0c08243e92ef78bcd0d31a3d8344dddf`

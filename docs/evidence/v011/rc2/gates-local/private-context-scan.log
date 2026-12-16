@@ -1,0 +1,12 @@
+# gate private-context-scan, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, 2026-12-16T16:20:46Z
+# command: sh -c 
+    n=0; k=0
+    while IFS= read -r p; do
+      [ -z "$p" ] && continue; k=$((k+1))
+      c=$(git -C "$1" grep -I -l -F -e "$p" $(git -C "$1" rev-list --all) 2>/dev/null | wc -l)
+      m=$(git -C "$1" log --all --format=%B | grep -c -F -e "$p")
+      n=$((n+c+m))
+    done < "$2"
+    echo "patterns: $k (kept outside the repository); hits in reachable blobs and commit messages: $n"
+    [ "$n" -eq 0 ] sh ~/git/santa ~/.cache/santa-v011/private-patterns.txt
+patterns: 18 (kept outside the repository); hits in reachable blobs and commit messages: 0

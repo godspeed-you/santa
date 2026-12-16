@@ -1,0 +1,244 @@
+# gate suite-4, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, 2026-12-16T16:19:45Z
+# command: sh -c cd /tmp/santa-gates.Z4bpZO/src && CARGO_TARGET_DIR=/tmp/santa-gates.Z4bpZO/target cargo test --locked --features fault-injection
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/santa-be64b661f06d49fc)
+
+running 49 tests
+test backend::deb::tests::ar_rejects_garbage ... ok
+test backend::apt::tests::settings_validation ... ok
+test backend::deb::tests::control_rejects ... ok
+test backend::rpm::tests::header_bounds ... ok
+test backend::deb::tests::control_roundtrip ... ok
+test backend::deb::tests::versions ... ok
+test backend::rpm::tests::rejects_non_rpm ... ok
+test backend::rpmmd::tests::escaping_and_evr ... ok
+test backend::generic::tests::coordinates ... ok
+test backend::rpmmd::tests::gzip_deterministic ... ok
+test client::tests::endpoints ... ok
+test config::tests::parses_minimal ... ok
+test config::tests::rejects_unknown_and_unsafe ... ok
+test config::tests::serve_config ... ok
+test catalog::tests::unrecognized_database_refused ... ok
+test backend::apt::tests::empty_repository_is_valid ... ok
+test conn::tests::ipv6_peers_are_aggregated_by_64 ... ok
+test conn::tests::per_ip_cap_and_eviction ... ok
+test conn::tests::bounded_independent_waiting ... ok
+test fsutil::tests::rel_paths ... ok
+test fsutil::tests::atomic_write_and_verified_copy ... ok
+test http::tests::query ... ok
+test serve::tests::caching ... ok
+test serve::tests::containment_both_modes ... ok
+test serve::tests::fd_resolution_is_required_in_openat2_mode ... ok
+test serve::tests::immutable_paths_keep_date_validation ... ok
+test serve::tests::last_modified_never_after_date ... ok
+test serve::tests::mutable_entrypoints_validate_by_identity_only ... ok
+test serve::tests::paths ... ok
+test serve::tests::ranges ... ok
+test catalog::tests::foreign_keys_enforced ... ok
+test backend::rpm::tests::overlapping_entries_bounded ... ok
+test catalog::tests::migrates_v1_catalog_to_v2_with_backup ... ok
+test serve::tests::walk_matches_beneath_semantics ... ok
+test serve::tests::retry_exhaustion_is_distinct_and_bounded ... ok
+test serve::tests::walk_refuses_directories_moved_out_of_the_root ... ok
+test util::tests::dates ... ok
+test util::tests::digest_parse ... ok
+test util::tests::hex_roundtrip ... ok
+test util::tests::limited_reader ... ok
+test util::tests::names ... ok
+test catalog::tests::create_migrate_and_refuse_newer ... ok
+test util::tests::safe_component ... ok
+test backend::generic::tests::manifest_sign_verify ... ok
+test openpgp::tests::sign_and_verify_roundtrip ... ok
+test serve::tests::beneath_lookup_survives_concurrent_renames ... ok
+test serve::tests::walk_never_serves_files_placed_while_a_directory_is_outside ... ok
+test serve::tests::walk_fallback_never_escapes_under_concurrent_swaps ... ok
+test serve::tests::walk_never_opens_what_openat2_refuses ... ok
+
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running unittests src/main.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/santa-fec5eff91afafce9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/availability.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/availability-44db5d0e6b147624)
+
+running 11 tests
+test reader_slow_bodies_cannot_lock_out_local_admin ... ok
+test per_ip_connection_cap ... ok
+test stalled_readers_cannot_monopolize_serving ... ok
+test slow_authorized_bodies_are_bounded ... ok
+test waiting_client_receives_freed_slot ... ok
+test concurrent_admission_waits_do_not_accumulate ... ok
+test unauthorized_and_cancelled_uploads_release_resources ... ok
+test write_stall_deadline_closes_stalled_transfer ... ok
+test full_wait_queue_refuses_immediately ... ok
+test legitimate_downloads_survive_adversarial_clients ... ok
+test bounded_fds_and_memory_under_stalled_clients ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.61s
+
+     Running tests/backends.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/backends-4a3670449edbfca7)
+
+running 8 tests
+test deb_rejects_compression_bomb_by_limit ... ok
+test deb_rejects_truncation_and_trailing_garbage ... ok
+test deb_fixtures_parse_all_compressions ... ok
+test rpm_rejects_untrusted_unsigned_and_wrong_trust ... ok
+test rpm_rejects_truncations_without_panicking ... ok
+test rpm_rejects_header_tamper_even_with_recomputed_digest ... ok
+test rpm_rejects_payload_tamper ... ok
+test rpm_trusted_fixtures_verify ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/contract.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/contract-cf4326c2c264e636)
+
+running 1 test
+test openapi_matches_routes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/crash.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/crash-b4adc26d3212787d)
+
+running 3 tests
+test crash_before_pointer_switch_keeps_old_publication ... ok
+test crash_after_pointer_switch_converges_to_new_generation ... ok
+test crash_during_staging_and_import ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.71s
+
+     Running tests/e2e.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/e2e-8fd068c12b62c1ef)
+
+running 6 tests
+test api_rejects_malformed_requests ... ok
+test socket_scope_narrowing ... ok
+test oversized_upload_gets_structured_error ... ok
+test rejected_large_upload_is_deterministic ... ok
+test mtls_identities_and_scopes ... ok
+test cli_api_parity_exit_codes_and_serving ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/maintenance_v011.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/maintenance_v011-388adba00a12b788)
+
+running 6 tests
+test rp01_artifact_show_authorization_unchanged ... ok
+test mb2_retry_exhaustion_is_transient_503 ... ok
+test rp01_artifact_show_accepts_both_digest_forms ... ok
+test rp03_immutable_paths_and_future_mtimes ... ok
+test rp03_publication_never_writes_future_mtimes ... ok
+test rp03_validators_across_rapid_publications ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/manager.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/manager-08539c9c4783c433)
+
+running 17 tests
+test cas_dedup_idempotent_and_rejections ... ok
+test concurrent_identical_imports_yield_one_object ... ok
+test coordinate_collision_and_revision_conflicts ... ok
+test crash_before_switch_discards_on_restart ... ok
+test interrupted_import_recovered_and_lock_exclusive ... ok
+test membership_validation ... ok
+test backup_restore_roundtrip ... ok
+test crash_after_pointer_switch_converges_on_restart ... ok
+test export_excludes_retained_files_of_older_generations ... ok
+test size_limits_and_staging_quota ... ok
+test unsafe_layout_refused ... ok
+test mutable_entrypoints_keep_real_mtimes ... ok
+test publication_faults_keep_old_publication ... ok
+test signing_key_rotation_applies_to_next_publication ... ok
+test export_activate_and_tamper_rejection ... ok
+test gc_plan_apply_respects_references ... ok
+test publish_lifecycle_retains_old_paths_and_rollback_is_fresh ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.84s
+
+     Running tests/properties.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/properties-80a3746a17e9fe76)
+
+running 7 tests
+test time_roundtrip ... ok
+test rel_paths_have_no_dot_segments ... ok
+test debian_versions ... ok
+test inventory_parser_total ... ok
+test served_paths_never_escape ... ok
+test percent_roundtrip ... ok
+test control_stanza_roundtrip ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/remediation_rc2.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/remediation_rc2-3d60511949976f83)
+
+running 12 tests
+test revoked_certificate_is_not_currently_trusted ... ok
+test detached_data_requires_binary_signatures ... ok
+test management_retention_counts_from_supersession ... ok
+test trusted_keys_dir_permissions_are_validated ... ok
+test trust_anchor_removed_from_keys_dir_is_enforced_after_restart ... ok
+test interrupted_activation_recovers ... ok
+test activation_freshness_and_override ... ok
+test consecutive_activations_keep_retained_paths_reachable ... ok
+test trust_withdrawal_cannot_race_publication ... ok
+test receiving_cleanup_respects_supersession_deadline ... ok
+test trust_withdrawal_is_enforced_at_every_boundary ... ok
+test unsupported_signing_keys_cannot_be_loaded_or_selected ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.86s
+
+     Running tests/remediation_rc3.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/remediation_rc3-3e92a4f21f77409e)
+
+running 8 tests
+test reimport_extends_signer_evidence ... ok
+{"code":"untrusted_signer","level":"warn","msg":"stored RPM could not be re-verified; it stays without signer-key evidence and is refused for new use","role":"trust","sha256":"sha256:0bed33f68354848a34515c0b16e7c498129e3bcda4a60c42b5f0e031d9b014f0","ts":"2026-12-16T16:20:01Z"}
+{"code":"untrusted_signer","level":"warn","msg":"stored RPM could not be re-verified; it stays without signer-key evidence and is refused for new use","role":"trust","sha256":"sha256:3ce6dd1ada4c1ca2d9211c521e0ffe62e7744346bcd60288a966efa6a72a92e4","ts":"2026-12-16T16:20:01Z"}
+test primary_revocation_after_import_withdraws_all_its_keys ... ok
+test signer_identity_names_the_actual_signing_key ... ok
+test certificate_copies_are_merged_not_replaced ... ok
+{"code":"revoked_key","level":"warn","msg":"stored RPM could not be re-verified; it stays without signer-key evidence and is refused for new use","role":"trust","sha256":"sha256:0bed33f68354848a34515c0b16e7c498129e3bcda4a60c42b5f0e031d9b014f0","ts":"2026-12-16T16:20:01Z"}
+{"certificate":"E992D6335A3F67856877B546D91D65916B54CCC1","level":"warn","msg":"a loaded certificate lacked a known revocation; the recorded revocation was re-applied","revoked_key":"E6922CC0CB1D99910FF2A2E65C9942B0039CC800","role":"trust","ts":"2026-12-16T16:20:01Z"}
+test incomplete_signer_evidence_is_reverified_or_refused ... ok
+test trust_updates_cannot_race_publication_of_subkey_signed_packages ... ok
+test subkey_revocation_after_import_is_enforced_at_every_boundary ... ok
+test stale_certificate_material_cannot_resurrect_a_revoked_key ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/review_rc2.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/review_rc2-7df3ae0e732183e0)
+
+running 2 tests
+test revoked_signing_subkey_blocks_previously_imported_rpm ... ok
+test subkey_signed_rpm_import_policy ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/review_rc3.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/review_rc3-7f77d197e67aa282)
+
+running 3 tests
+test restore_with_stale_trust_material_reauthorizes_revoked_subkey ... ignored, N3-01: demonstrates an inherent recovery limitation; run with --include-ignored
+test restore_with_current_trust_material_keeps_subkey_revoked ... ok
+test stale_and_revoking_copies_merge_in_both_orders ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/review_v010.rs (/tmp/santa-gates.Z4bpZO/target/debug/deps/review_v010-1e7404bd237775a2)
+
+running 8 tests
+test rsa_1024_signer_is_rejected ... ok
+test revoked_certificate_is_rejected ... ok
+test certify_only_primary_key_cannot_sign ... ok
+test expired_data_signature_is_rejected ... ok
+test withdrawn_package_signing_key_blocks_membership ... ok
+test activation_rejects_older_publication_than_active ... ok
+test activation_retains_superseded_generation_after_switch ... ok
+test successive_activations_succeed ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+   Doc-tests santa
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

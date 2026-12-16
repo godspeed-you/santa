@@ -1,0 +1,15 @@
+# gate diskfull, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, 2026-12-16T16:23:14Z
+# command: ~/git/santa/tests/diskfull.sh
+# binary under test: santa-0.1.1-x86_64-linux-musl sha256 49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7
+PASS: baseline publication
+tmpfs              65536  2432     63104   4% /data
+PASS: import larger than free space refused explicitly (rc=1: santa: 507 (insufficient_storage): insufficient free space (configured disk reserve would be violated) [request req-25a7)
+PASS: staging cleaned after refused import
+tmpfs              65536 64512      1024  99% /data
+PASS: import refused when the disk reserve would be violated (rc=1: santa: 507 (insufficient_storage): insufficient free space (configured disk reserve would be violate)
+PASS: publication refused under disk exhaustion (rc=1: santa: 507 (insufficient_storage): insufficient free space (configured disk reserve would be violate)
+PASS: last valid publication unchanged
+PASS: no partial staging left in the published tree
+PASS: management still healthy
+PASS: publication succeeds after space is freed
+PASS: import succeeds after space is freed

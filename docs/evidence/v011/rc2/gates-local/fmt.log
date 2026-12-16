@@ -1,0 +1,2 @@
+# gate fmt, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, 2026-12-16T16:17:56Z
+# command: sh -c cd /tmp/santa-gates.Z4bpZO/src && CARGO_TARGET_DIR=/tmp/santa-gates.Z4bpZO/target cargo fmt --all --check

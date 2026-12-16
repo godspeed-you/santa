@@ -1,0 +1,8 @@
+# gate serve-ab, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, 2026-12-16T16:33:54Z
+# command: ~/git/santa/tests/perf/serve-ab.sh ~/.cache/santa-v011/baseline/v010-release/santa-0.1.0-x86_64-linux-musl ~/.cache/santa-v011/rc2-ci/dist/santa-0.1.1-x86_64-linux-musl 3
+{"round":1,"binary":"A","name":"santa 0.1.0","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":27.48,"aggregate_MiB_s":1192.2,"p50_s":27.32,"p95_s":27.47,"serve_peak_rss_kb":18080}
+{"round":1,"binary":"B","name":"santa 0.1.1","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":30.62,"aggregate_MiB_s":1070.3,"p50_s":30.53,"p95_s":30.60,"serve_peak_rss_kb":18208}
+{"round":2,"binary":"A","name":"santa 0.1.0","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":24.45,"aggregate_MiB_s":1340.5,"p50_s":24.28,"p95_s":24.43,"serve_peak_rss_kb":17824}
+{"round":2,"binary":"B","name":"santa 0.1.1","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":26.57,"aggregate_MiB_s":1233.2,"p50_s":26.45,"p95_s":26.56,"serve_peak_rss_kb":17676}
+{"round":3,"binary":"A","name":"santa 0.1.0","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":26.57,"aggregate_MiB_s":1233.5,"p50_s":26.36,"p95_s":26.53,"serve_peak_rss_kb":18080}
+{"round":3,"binary":"B","name":"santa 0.1.1","streams":64,"completed":64,"refused_503":0,"errors":0,"all_hashes_correct":true,"bytes":34359738368,"seconds":28.31,"aggregate_MiB_s":1157.5,"p50_s":28.19,"p95_s":28.28,"serve_peak_rss_kb":17824}

@@ -1,0 +1,107 @@
+# gate matrix-server-almalinux9, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a, 2026-12-16T16:22:06Z
+# command: ~/git/santa/tests/clients/matrix.sh almalinux:9 debian:13 almalinux:9 opensuse/leap:16.0
+# host x86_64 (linux/amd64); server platform native; client platform native; images resolved through tests/images.lock; clients on an internal network without Internet
+== server almalinux:9 [native] image almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047, binary santa-0.1.1-x86_64-linux-musl sha256 49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7
+[server] server OS: AlmaLinux 9.9 (Chartreuse Bobcat) (x86_64)
+[server] repository key 43B93DE4EADEE035A50D44AB52E46696DB9C909D
+[server] PASS: import of santa-untrusted-1.0-1.noarch refused
+[server] PASS: import of santa-unsigned-1.0-1.noarch refused
+[server] ready
+== client debian:13 [native] image debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2 kind=apt
+client: Debian GNU/Linux 13 (trixie) amd64
+apt 3.0.4 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+/santa-tests/clients/server-ctl.sh: line 17: cmp: command not found
+PASS: rejected tampered package bytes: Hash Sum mismatch;
+    | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
+    | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+PASS: rejected tampered InRelease: Message has been manipulated;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+PASS: refresh succeeded
+PASS: rejected repository signed by a key other than the Signed-By anchor: Missing key 43B93DE4EADEE035A50D44AB52E46696DB9C909D;
+    | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 43B93DE4EADEE035A50D44AB52E46696DB9C909D, which is needed to verify signature.
+    | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 43B93DE4EADEE035A50D44AB52E46696DB9C909D, which is needed to verify signature.
+PASS: refresh succeeded
+PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+    | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 5s). Updates for this repository will not be applied.
+PASS: refresh succeeded
+PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: removed package version absent from new indexes
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: debian:13 passed
+== client almalinux:9 [native] image almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047 kind=rpm
+client: AlmaLinux 9.9 (Chartreuse Bobcat) x86_64
+dnf-4.14.0-37.el9.alma.1.noarch
+rpm-4.16.1.3-43.el9_9.x86_64
+PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+PASS: scriptlet ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: rpm-6-format signed package installed
+/santa-tests/clients/server-ctl.sh: line 17: cmp: command not found
+PASS: rejected tampered package bytes: checksum doesn't match;
+    | [FAILED] santa-rsa-1.0-1.noarch.rpm: No more mirrors to try - All mirrors were already tried without success
+    | Error: Error downloading packages:
+PASS: rejected tampered repomd.xml: Bad GPG signature;
+    | Error: Failed to download metadata for repo 'santa': repomd.xml GPG signature verification error: Bad GPG signature
+PASS: refresh succeeded
+PASS: rejected repository metadata signed by a key other than the configured anchor: Bad GPG signature;
+    | Error: Failed to download metadata for repo 'santa-wrongkey': repomd.xml GPG signature verification error: Bad GPG signature
+PASS: rejected package signed by an untrusted key: GPG check FAILED;
+    | Check that the correct key URLs are configured for this repository.. Failing package is: santa-rsa-1.0-1.noarch
+    | Error: GPG check FAILED
+PASS: refresh succeeded
+PASS: refresh succeeded
+PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: almalinux:9 passed
+== client opensuse/leap:16.0 [native] image opensuse/leap@sha256:4aabe81160354b70500ec91944ae99f8cbc6686a1846b58691e10995baeda9f8 kind=rpm
+client: openSUSE Leap 16.0 x86_64
+zypper-1.14.102-160000.1.1.x86_64
+rpm-4.20.1-160000.5.1.x86_64
+PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+PASS: scriptlet ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: rpm-6-format signed package installed
+/santa-tests/clients/server-ctl.sh: line 17: cmp: command not found
+PASS: rejected tampered package bytes: Signature verification failed [2-Signature does not verify];
+    |     RSA signature: NOTFOUND
+    |     DSA signature: NOTFOUND
+PASS: rejected tampered repomd.xml: Signature verification failed for file 'repomd;Signature verification failed for repomd;
+    | Signature verification failed for file 'repomd.xml' from repository 'santa'.
+    |     were signed. Accepting data with no, wrong or unknown signature can lead to a corrupted system
+PASS: refresh succeeded
+PASS: rejected repository metadata without its trusted key: Signature verification failed for repomd;signed with an unknown key;
+    |     were signed. Accepting data with no, wrong or unknown signature can lead to a corrupted system
+    | error]
+PASS: rejected package signed by an untrusted key: NOKEY;Signature verification failed [4-Signatures public key is not available];
+    |     Header V4 RSA/SHA256 Signature, key ID f0dbf843451ae02c: NOKEY
+    | warning: /var/cache/zypp/packages/santa/.preload/packages/sha256/d0f7dbf2cb3e30f9614a0617c41d1d26a4f1b45197e8aff622144b976dcd40f3/santa-rsa-1.0-1.noarch.rpm: Header V4 RSA/SHA256 Signature, key ID 451ae02c: NOKEY
+PASS: refresh succeeded
+PASS: refresh succeeded
+PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+PASS: new generation visible after refresh (santa-common 2.0-1)
+PASS: rollback republished earlier content as a fresh signed generation
+RESULT: opensuse/leap:16.0 passed
+== server logs (tail)
+{"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-00e4b3171f86b9ad1d4254bff1e15158","role":"manage","status":200,"ts":"2026-12-16T16:22:29Z"}
+{"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-b2f3bc78ce8b091ea5546020f6ed2f4e","role":"manage","status":200,"ts":"2026-12-16T16:22:30Z"}
+{"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-5c4e73ef71dea8712a4f67c78ea8859a","role":"manage","status":200,"ts":"2026-12-16T16:22:30Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/repomd.xml.asc","role":"serve","status":200,"ts":"2026-12-16T16:22:30Z"}
+{"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-16T16:22:30Z"}
+== serve 404 responses by path: 25
+     11 /rpm/el/stable/media.1/media
+     14 /rpm/el/stable/repodata/repomd.xml.key

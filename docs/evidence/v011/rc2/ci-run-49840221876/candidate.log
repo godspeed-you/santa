@@ -1,0 +1,1823 @@
+﻿2026-12-16T16:00:48.7118712Z Current runner version: '2.338.2'
+2026-12-16T16:00:48.7142228Z ##[group]Runner Image Provisioner
+2026-12-16T16:00:48.7143106Z Hosted Compute Agent
+2026-12-16T16:00:48.7143683Z Version: 20261111.635
+2026-12-16T16:00:48.7144426Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-16T16:00:48.7145186Z Build Date: 2026-11-11T01:49:01Z
+2026-12-16T16:00:48.7145901Z Worker ID: {27d98638-a8dd-4e32-813d-02fdbbd80476}
+2026-12-16T16:00:48.7146769Z Region: us-east-1
+2026-12-16T16:00:48.7147355Z Cloud: AWS
+2026-12-16T16:00:48.7147870Z ##[endgroup]
+2026-12-16T16:00:48.7149483Z ##[group]Operating System
+2026-12-16T16:00:48.7150175Z Ubuntu
+2026-12-16T16:00:48.7150695Z 24.04.5
+2026-12-16T16:00:48.7151199Z LTS
+2026-12-16T16:00:48.7151764Z ##[endgroup]
+2026-12-16T16:00:48.7152313Z ##[group]Runner Image
+2026-12-16T16:00:48.7153220Z Image: ubuntu-24.04
+2026-12-16T16:00:48.7153785Z Version: 20261129.29.1
+2026-12-16T16:00:48.7155040Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-16T16:00:48.7156767Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-16T16:00:48.7157841Z ##[endgroup]
+2026-12-16T16:00:48.7158903Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T16:00:48.7161530Z Contents: read
+2026-12-16T16:00:48.7162110Z Metadata: read
+2026-12-16T16:00:48.7162717Z ##[endgroup]
+2026-12-16T16:00:48.7164974Z Secret source: Actions
+2026-12-16T16:00:48.7165988Z Cache mode: write
+2026-12-16T16:00:48.7167070Z Prepare workflow directory
+2026-12-16T16:00:48.7545503Z Prepare all required actions
+2026-12-16T16:00:48.7620037Z Getting action download info
+2026-12-16T16:00:49.0855079Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-16T16:00:50.9645897Z Complete job name: candidate
+2026-12-16T16:00:51.0230759Z ##[group]Run git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T16:00:51.0231787Z git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T16:00:51.0232605Z git checkout --quiet --detach "$GITHUB_SHA"
+2026-12-16T16:00:51.0233304Z test "$(git rev-parse --show-object-format)" = sha256
+2026-12-16T16:00:51.0233991Z git log -1 --format='tested commit %H tree %T'
+2026-12-16T16:00:51.7020281Z shell: /usr/bin/bash -e {0}
+2026-12-16T16:00:51.7021340Z env:
+2026-12-16T16:00:51.7021972Z   CARGO_TERM_COLOR: always
+2026-12-16T16:00:51.7022779Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T16:00:51.7024088Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T16:00:51.7026067Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T16:00:51.7027749Z ##[endgroup]
+2026-12-16T16:00:52.9011830Z tested commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a tree c253dd40ace06c457fd652dde16c8191a833e51ef8f592cbaa140753b26dba11
+2026-12-16T16:00:52.9090217Z ##[group]Run scripts/release-candidate.sh dist
+2026-12-16T16:00:52.9090599Z scripts/release-candidate.sh dist
+2026-12-16T16:00:52.9120447Z shell: /usr/bin/bash -e {0}
+2026-12-16T16:00:52.9120762Z env:
+2026-12-16T16:00:52.9121037Z   CARGO_TERM_COLOR: always
+2026-12-16T16:00:52.9121314Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T16:00:52.9121677Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T16:00:52.9122188Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T16:00:52.9122554Z ##[endgroup]
+2026-12-16T16:00:53.0943578Z Note: switching to '5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a'.
+2026-12-16T16:00:53.0944308Z 
+2026-12-16T16:00:53.0944595Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-16T16:00:53.0945282Z changes and commit them, and you can discard any commits you make in this
+2026-12-16T16:00:53.0946084Z state without impacting any branches by switching back to a branch.
+2026-12-16T16:00:53.0947138Z 
+2026-12-16T16:00:53.0947444Z If you want to create a new branch to retain commits you create, you may
+2026-12-16T16:00:53.0948054Z do so (now or later) by using -c with the switch command. Example:
+2026-12-16T16:00:53.0948325Z 
+2026-12-16T16:00:53.0948499Z   git switch -c <new-branch-name>
+2026-12-16T16:00:53.0948737Z 
+2026-12-16T16:00:53.0948898Z Or undo this operation with:
+2026-12-16T16:00:53.0949128Z 
+2026-12-16T16:00:53.0949265Z   git switch -
+2026-12-16T16:00:53.0949466Z 
+2026-12-16T16:00:53.0949738Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-16T16:00:53.0950143Z 
+2026-12-16T16:00:53.2687693Z Note: switching to '5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a'.
+2026-12-16T16:00:53.2688313Z 
+2026-12-16T16:00:53.2688579Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-16T16:00:53.2689425Z changes and commit them, and you can discard any commits you make in this
+2026-12-16T16:00:53.2690077Z state without impacting any branches by switching back to a branch.
+2026-12-16T16:00:53.2690378Z 
+2026-12-16T16:00:53.2690713Z If you want to create a new branch to retain commits you create, you may
+2026-12-16T16:00:53.2691289Z do so (now or later) by using -c with the switch command. Example:
+2026-12-16T16:00:53.2691621Z 
+2026-12-16T16:00:53.2691755Z   git switch -c <new-branch-name>
+2026-12-16T16:00:53.2692032Z 
+2026-12-16T16:00:53.2692189Z Or undo this operation with:
+2026-12-16T16:00:53.2692417Z 
+2026-12-16T16:00:53.2692534Z   git switch -
+2026-12-16T16:00:53.2692706Z 
+2026-12-16T16:00:53.2693050Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-16T16:00:53.2693363Z 
+2026-12-16T16:00:53.3533392Z == clone 1: build x86_64 binary
+2026-12-16T16:00:55.1392563Z Unable to find image 'ghcr.io/rust-cross/rust-musl-cross@sha256:3f1010eb48311dfde5d51f011163451940af34bd317355c4a8652ce6b4b61051' locally
+2026-12-16T16:00:55.4486351Z ghcr.io/rust-cross/rust-musl-cross@sha256:3f1010eb48311dfde5d51f011163451940af34bd317355c4a8652ce6b4b61051: Pulling from rust-cross/rust-musl-cross
+2026-12-16T16:00:55.6053735Z 40d16f30db40: Pulling fs layer
+2026-12-16T16:00:55.6054335Z e8be6b50de3a: Pulling fs layer
+2026-12-16T16:00:55.6055040Z b3d5d2cf3f57: Pulling fs layer
+2026-12-16T16:00:55.6055349Z 1e628001a5e8: Pulling fs layer
+2026-12-16T16:00:55.6055610Z 5fc89078148c: Pulling fs layer
+2026-12-16T16:00:55.6055916Z ecd1ad45eb5e: Pulling fs layer
+2026-12-16T16:00:55.6056193Z c986ce6a7276: Pulling fs layer
+2026-12-16T16:00:55.6056735Z 4f4fb700ef54: Pulling fs layer
+2026-12-16T16:00:55.6057073Z c4adab48bc56: Pulling fs layer
+2026-12-16T16:00:55.6057412Z 8fcd7136cdb6: Pulling fs layer
+2026-12-16T16:00:55.6057735Z cce92e82f070: Pulling fs layer
+2026-12-16T16:00:55.6058039Z 53615bf95083: Pulling fs layer
+2026-12-16T16:00:55.6058320Z 235bab311503: Pulling fs layer
+2026-12-16T16:00:55.6058763Z 29f90b31d998: Pulling fs layer
+2026-12-16T16:00:55.6059471Z 8fcd7136cdb6: Waiting
+2026-12-16T16:00:55.6059779Z 1e628001a5e8: Waiting
+2026-12-16T16:00:55.6060030Z 5fc89078148c: Waiting
+2026-12-16T16:00:55.6060348Z ecd1ad45eb5e: Waiting
+2026-12-16T16:00:55.6060639Z cce92e82f070: Waiting
+2026-12-16T16:00:55.6060893Z 53615bf95083: Waiting
+2026-12-16T16:00:55.6061160Z c986ce6a7276: Waiting
+2026-12-16T16:00:55.6061428Z 4f4fb700ef54: Waiting
+2026-12-16T16:00:55.6061684Z 235bab311503: Waiting
+2026-12-16T16:00:55.6062009Z c4adab48bc56: Waiting
+2026-12-16T16:00:55.6062342Z 29f90b31d998: Waiting
+2026-12-16T16:00:55.7120575Z b3d5d2cf3f57: Verifying Checksum
+2026-12-16T16:00:55.7121053Z b3d5d2cf3f57: Download complete
+2026-12-16T16:00:55.8062458Z 1e628001a5e8: Download complete
+2026-12-16T16:00:55.9011607Z 5fc89078148c: Verifying Checksum
+2026-12-16T16:00:55.9012427Z 5fc89078148c: Download complete
+2026-12-16T16:00:56.2612168Z ecd1ad45eb5e: Verifying Checksum
+2026-12-16T16:00:56.2612819Z ecd1ad45eb5e: Download complete
+2026-12-16T16:00:56.3598238Z c986ce6a7276: Verifying Checksum
+2026-12-16T16:00:56.4583393Z c986ce6a7276: Download complete
+2026-12-16T16:00:56.4583824Z 4f4fb700ef54: Verifying Checksum
+2026-12-16T16:00:56.4584446Z 4f4fb700ef54: Download complete
+2026-12-16T16:00:56.7948239Z e8be6b50de3a: Verifying Checksum
+2026-12-16T16:00:56.7948986Z e8be6b50de3a: Download complete
+2026-12-16T16:00:56.8485953Z 40d16f30db40: Verifying Checksum
+2026-12-16T16:00:56.8487203Z 40d16f30db40: Download complete
+2026-12-16T16:00:56.8752370Z c4adab48bc56: Verifying Checksum
+2026-12-16T16:00:56.8752870Z c4adab48bc56: Download complete
+2026-12-16T16:00:56.9369525Z cce92e82f070: Verifying Checksum
+2026-12-16T16:00:56.9370256Z cce92e82f070: Download complete
+2026-12-16T16:00:57.0174053Z 235bab311503: Verifying Checksum
+2026-12-16T16:00:57.0174507Z 235bab311503: Download complete
+2026-12-16T16:00:57.1110980Z 29f90b31d998: Verifying Checksum
+2026-12-16T16:00:57.1111767Z 29f90b31d998: Download complete
+2026-12-16T16:00:57.5613086Z 40d16f30db40: Pull complete
+2026-12-16T16:00:57.8513779Z 8fcd7136cdb6: Verifying Checksum
+2026-12-16T16:00:57.8519584Z 8fcd7136cdb6: Download complete
+2026-12-16T16:00:57.9613274Z 53615bf95083: Verifying Checksum
+2026-12-16T16:00:57.9613929Z 53615bf95083: Download complete
+2026-12-16T16:01:04.1210560Z e8be6b50de3a: Pull complete
+2026-12-16T16:01:04.1260813Z b3d5d2cf3f57: Pull complete
+2026-12-16T16:01:04.1314057Z 1e628001a5e8: Pull complete
+2026-12-16T16:01:04.1358697Z 5fc89078148c: Pull complete
+2026-12-16T16:01:05.2598596Z ecd1ad45eb5e: Pull complete
+2026-12-16T16:01:05.2645332Z c986ce6a7276: Pull complete
+2026-12-16T16:01:05.2689034Z 4f4fb700ef54: Pull complete
+2026-12-16T16:01:05.2766093Z c4adab48bc56: Pull complete
+2026-12-16T16:01:08.2782119Z 8fcd7136cdb6: Pull complete
+2026-12-16T16:01:08.2820744Z cce92e82f070: Pull complete
+2026-12-16T16:01:08.2862555Z 53615bf95083: Pull complete
+2026-12-16T16:01:08.2931248Z 235bab311503: Pull complete
+2026-12-16T16:01:08.2970235Z 29f90b31d998: Pull complete
+2026-12-16T16:01:08.3132364Z Digest: sha256:3f1010eb48311dfde5d51f011163451940af34bd317355c4a8652ce6b4b61051
+2026-12-16T16:01:08.3135480Z Status: Downloaded newer image for ghcr.io/rust-cross/rust-musl-cross@sha256:3f1010eb48311dfde5d51f011163451940af34bd317355c4a8652ce6b4b61051
+2026-12-16T16:01:26.1452538Z     Updating crates.io index
+2026-12-16T16:01:26.5639715Z  Downloading crates ...
+2026-12-16T16:01:26.5926201Z   Downloaded crc v3.4.0
+2026-12-16T16:01:26.5937325Z   Downloaded const-oid v0.9.6
+2026-12-16T16:01:26.5956301Z   Downloaded flate2 v1.1.11
+2026-12-16T16:01:26.5986684Z   Downloaded strsim v0.11.1
+2026-12-16T16:01:26.5997740Z   Downloaded log v0.4.35
+2026-12-16T16:01:26.6017522Z   Downloaded aes-kw v0.2.1
+2026-12-16T16:01:26.6026026Z   Downloaded aes-gcm v0.10.3
+2026-12-16T16:01:26.6050858Z   Downloaded toml_datetime v0.7.5+spec-1.1.0
+2026-12-16T16:01:26.6077547Z   Downloaded aes v0.8.4
+2026-12-16T16:01:26.6087374Z   Downloaded block-padding v0.3.3
+2026-12-16T16:01:26.6092567Z   Downloaded byteorder v1.5.1
+2026-12-16T16:01:26.6109943Z   Downloaded cx448 v0.1.1
+2026-12-16T16:01:26.6134218Z   Downloaded bitflags v2.13.2
+2026-12-16T16:01:26.6164227Z   Downloaded http v1.6.0
+2026-12-16T16:01:26.6191682Z   Downloaded p521 v0.13.3
+2026-12-16T16:01:26.6217036Z   Downloaded ff v0.13.1
+2026-12-16T16:01:26.6228082Z   Downloaded derive_builder_macro v0.20.2
+2026-12-16T16:01:26.6253791Z   Downloaded camellia v0.1.0
+2026-12-16T16:01:26.6266054Z   Downloaded tokio-macros v2.7.2
+2026-12-16T16:01:26.6274121Z   Downloaded rand_core v0.6.4
+2026-12-16T16:01:26.6288911Z   Downloaded try-lock v0.2.5
+2026-12-16T16:01:26.6295613Z   Downloaded ppv-lite86 v0.2.21
+2026-12-16T16:01:26.6303742Z   Downloaded pkcs8 v0.10.2
+2026-12-16T16:01:26.6321206Z   Downloaded thiserror v2.0.21
+2026-12-16T16:01:26.6356956Z   Downloaded tokio-rustls v0.26.6
+2026-12-16T16:01:26.6370556Z   Downloaded rfc6979 v0.4.0
+2026-12-16T16:01:26.6380476Z   Downloaded strum v0.28.0
+2026-12-16T16:01:26.6392912Z   Downloaded zeroize_derive v1.5.0
+2026-12-16T16:01:26.6417479Z   Downloaded universal-hash v0.5.1
+2026-12-16T16:01:26.6433888Z   Downloaded version_check v0.9.5
+2026-12-16T16:01:26.6445104Z   Downloaded httparse v1.10.1
+2026-12-16T16:01:26.6475491Z   Downloaded zmij v1.0.23
+2026-12-16T16:01:26.6494890Z   Downloaded x25519-dalek v2.0.1
+2026-12-16T16:01:26.6514240Z   Downloaded typenum v1.20.1
+2026-12-16T16:01:26.6541914Z   Downloaded unicode-segmentation v1.14.0
+2026-12-16T16:01:26.6565518Z   Downloaded hyper-util v0.1.22
+2026-12-16T16:01:26.6604083Z   Downloaded signal-hook-registry v1.4.9
+2026-12-16T16:01:26.6615743Z   Downloaded p384 v0.13.1
+2026-12-16T16:01:26.6645483Z   Downloaded winnow v1.0.5
+2026-12-16T16:01:26.6696972Z   Downloaded zlib-rs v0.6.9
+2026-12-16T16:01:26.6727669Z   Downloaded winnow v0.7.15
+2026-12-16T16:01:26.6776918Z   Downloaded bitvec v1.1.1
+2026-12-16T16:01:26.6849395Z   Downloaded zerocopy v0.8.66
+2026-12-16T16:01:26.6966641Z   Downloaded curve25519-dalek v4.1.3
+2026-12-16T16:01:26.7021167Z   Downloaded vcpkg v0.2.15
+2026-12-16T16:01:26.7221128Z   Downloaded rusqlite v0.44.0
+2026-12-16T16:01:26.7262505Z   Downloaded syn v3.0.10
+2026-12-16T16:01:26.7319150Z   Downloaded syn v2.0.119
+2026-12-16T16:01:26.7375540Z   Downloaded libm v0.2.16
+2026-12-16T16:01:26.7425361Z   Downloaded cc v1.14.0
+2026-12-16T16:01:26.7454227Z   Downloaded rustls v0.23.49
+2026-12-16T16:01:26.7519248Z   Downloaded nom v8.0.0
+2026-12-16T16:01:26.7549259Z   Downloaded clap_builder v4.6.10
+2026-12-16T16:01:26.7583473Z   Downloaded serde_json v1.0.157
+2026-12-16T16:01:26.7621351Z   Downloaded rustix v1.1.6
+2026-12-16T16:01:26.7737692Z   Downloaded mio v1.2.6
+2026-12-16T16:01:26.7769246Z   Downloaded hyper v1.13.1
+2026-12-16T16:01:26.7808777Z   Downloaded futures-util v0.3.34
+2026-12-16T16:01:26.7866786Z   Downloaded hkdf v0.12.4
+2026-12-16T16:01:26.7881840Z   Downloaded hashbrown v0.17.2
+2026-12-16T16:01:26.7910743Z   Downloaded serde v1.0.230
+2026-12-16T16:01:26.7929415Z   Downloaded ruzstd v0.9.1
+2026-12-16T16:01:26.7956271Z   Downloaded rsa v0.9.10
+2026-12-16T16:01:26.7981212Z   Downloaded rand v0.8.8
+2026-12-16T16:01:26.8000428Z   Downloaded num-bigint-dig v0.8.6
+2026-12-16T16:01:26.8024718Z   Downloaded lazy_static v1.5.1
+2026-12-16T16:01:26.8033758Z   Downloaded k256 v0.13.4
+2026-12-16T16:01:26.8054783Z   Downloaded tar v0.4.46
+2026-12-16T16:01:26.8071441Z   Downloaded sha2 v0.10.9
+2026-12-16T16:01:26.8084454Z   Downloaded serde_derive v1.0.230
+2026-12-16T16:01:26.8101038Z   Downloaded rustls-webpki v0.103.17
+2026-12-16T16:01:26.8121480Z   Downloaded proc-macro2 v1.0.107
+2026-12-16T16:01:26.8137479Z   Downloaded sha1-checked v0.10.0
+2026-12-16T16:01:26.8182166Z   Downloaded num-traits v0.2.19
+2026-12-16T16:01:26.8196284Z   Downloaded ed25519-dalek v2.2.0
+2026-12-16T16:01:26.8214393Z   Downloaded sha3 v0.10.9
+2026-12-16T16:01:26.8242281Z   Downloaded libc v0.2.191
+2026-12-16T16:01:26.8446020Z   Downloaded derive_more-impl v2.1.1
+2026-12-16T16:01:26.8471129Z   Downloaded toml_parser v1.1.7+spec-1.1.0
+2026-12-16T16:01:26.8483548Z   Downloaded socket2 v0.6.7
+2026-12-16T16:01:26.8495644Z   Downloaded snafu v0.9.2
+2026-12-16T16:01:26.8525551Z   Downloaded tokio v1.54.2
+2026-12-16T16:01:26.8742382Z   Downloaded serde_core v1.0.230
+2026-12-16T16:01:26.8757586Z   Downloaded semver v1.0.28
+2026-12-16T16:01:26.8770841Z   Downloaded sec1 v0.7.3
+2026-12-16T16:01:26.8779584Z   Downloaded rustls-pki-types v1.16.0
+2026-12-16T16:01:26.8792763Z   Downloaded ripemd v0.1.3
+2026-12-16T16:01:26.8801150Z   Downloaded pkcs1 v0.7.5
+2026-12-16T16:01:26.8813632Z   Downloaded pin-project-lite v0.2.19
+2026-12-16T16:01:26.8840061Z   Downloaded p256 v0.13.2
+2026-12-16T16:01:26.8857173Z   Downloaded num_enum v0.7.6
+2026-12-16T16:01:26.8880519Z   Downloaded memchr v2.8.4
+2026-12-16T16:01:26.8905626Z   Downloaded crypto-bigint v0.5.5
+2026-12-16T16:01:26.8936379Z   Downloaded clap v4.6.10
+2026-12-16T16:01:26.8976059Z   Downloaded zeroize v1.9.2
+2026-12-16T16:01:26.8986387Z   Downloaded wyz v0.5.1
+2026-12-16T16:01:26.8994301Z   Downloaded twox-hash v2.1.5
+2026-12-16T16:01:26.9006191Z   Downloaded toml_writer v1.2.0+spec-1.1.0
+2026-12-16T16:01:26.9014005Z   Downloaded toml v0.9.12+spec-1.1.0
+2026-12-16T16:01:26.9034696Z   Downloaded strum_macros v0.28.0
+2026-12-16T16:01:26.9046622Z   Downloaded spin v0.9.9
+2026-12-16T16:01:26.9057980Z   Downloaded slab v0.4.12
+2026-12-16T16:01:26.9065382Z   Downloaded polyval v0.6.2
+2026-12-16T16:01:26.9074299Z   Downloaded password-hash v0.5.0
+2026-12-16T16:01:26.9083230Z   Downloaded once_cell v1.21.4
+2026-12-16T16:01:26.9095350Z   Downloaded getrandom v0.2.17
+2026-12-16T16:01:26.9110100Z   Downloaded elliptic-curve v0.13.8
+2026-12-16T16:01:26.9128698Z   Downloaded darling_core v0.20.11
+2026-12-16T16:01:26.9151602Z   Downloaded crc32fast v1.5.6
+2026-12-16T16:01:26.9163777Z   Downloaded ring v0.17.14
+2026-12-16T16:01:26.9392530Z   Downloaded find-msvc-tools v0.1.18
+2026-12-16T16:01:26.9399465Z   Downloaded cast5 v0.11.1
+2026-12-16T16:01:26.9406320Z   Downloaded blowfish v0.9.1
+2026-12-16T16:01:26.9414211Z   Downloaded blake2 v0.10.6
+2026-12-16T16:01:26.9426320Z   Downloaded bitfields-impl v3.2.4
+2026-12-16T16:01:26.9448392Z   Downloaded bitfields v3.2.4
+2026-12-16T16:01:26.9513352Z   Downloaded unicode-ident v1.0.27
+2026-12-16T16:01:26.9527537Z   Downloaded thiserror-impl v2.0.21
+2026-12-16T16:01:26.9535941Z   Downloaded simd-adler32 v0.3.10
+2026-12-16T16:01:26.9545336Z   Downloaded serdect v0.3.0
+2026-12-16T16:01:26.9554336Z   Downloaded quote v1.0.47
+2026-12-16T16:01:26.9566755Z   Downloaded pem-rfc7468 v0.7.0
+2026-12-16T16:01:26.9575875Z   Downloaded indexmap v2.15.0
+2026-12-16T16:01:26.9597905Z   Downloaded hmac v0.12.1
+2026-12-16T16:01:26.9607307Z   Downloaded hashlink v0.12.3
+2026-12-16T16:01:26.9617588Z   Downloaded foldhash v0.2.0
+2026-12-16T16:01:26.9623961Z   Downloaded fallible-iterator v0.3.0
+2026-12-16T16:01:26.9630527Z   Downloaded darling v0.20.11
+2026-12-16T16:01:26.9651135Z   Downloaded cmac v0.7.2
+2026-12-16T16:01:26.9661025Z   Downloaded subtle v2.6.1
+2026-12-16T16:01:26.9668238Z   Downloaded spki v0.7.3
+2026-12-16T16:01:26.9676872Z   Downloaded signature v2.2.0
+2026-12-16T16:01:26.9684792Z   Downloaded sha1 v0.10.7
+2026-12-16T16:01:26.9692580Z   Downloaded rustversion v1.0.23
+2026-12-16T16:01:26.9704820Z   Downloaded rustc_version v0.4.1
+2026-12-16T16:01:26.9711574Z   Downloaded rand_chacha v0.3.1
+2026-12-16T16:01:26.9717051Z   Downloaded primeorder v0.13.6
+2026-12-16T16:01:26.9724041Z   Downloaded http-body v1.1.0
+2026-12-16T16:01:26.9729386Z   Downloaded libsqlite3-sys v0.41.0
+2026-12-16T16:01:26.9995309Z   Downloaded group v0.13.0
+2026-12-16T16:01:27.0001930Z   Downloaded generic-array v0.14.7
+2026-12-16T16:01:27.0008990Z   Downloaded futures-task v0.3.34
+2026-12-16T16:01:27.0014810Z   Downloaded fallible-streaming-iterator v0.1.9
+2026-12-16T16:01:27.0019164Z   Downloaded errno v0.3.15
+2026-12-16T16:01:27.0026453Z   Downloaded ed25519 v2.2.3
+2026-12-16T16:01:27.0034976Z   Downloaded ecdsa v0.16.9
+2026-12-16T16:01:27.0044292Z   Downloaded eax v0.5.0
+2026-12-16T16:01:27.0051729Z   Downloaded darling_macro v0.20.11
+2026-12-16T16:01:27.0054549Z   Downloaded ctr v0.9.2
+2026-12-16T16:01:27.0064200Z   Downloaded want v0.3.2
+2026-12-16T16:01:27.0078901Z   Downloaded untrusted v0.9.0
+2026-12-16T16:01:27.0086386Z   Downloaded unicode-xid v0.2.6
+2026-12-16T16:01:27.0092632Z   Downloaded linux-raw-sys v0.12.1
+2026-12-16T16:01:27.0472005Z   Downloaded twofish v0.7.1
+2026-12-16T16:01:27.0473662Z   Downloaded keccak v0.1.6
+2026-12-16T16:01:27.0479325Z   Downloaded inout v0.1.4
+2026-12-16T16:01:27.0484398Z   Downloaded idea v0.5.1
+2026-12-16T16:01:27.0491154Z   Downloaded equivalent v1.0.3
+2026-12-16T16:01:27.0495859Z   Downloaded digest v0.10.7
+2026-12-16T16:01:27.0503967Z   Downloaded clap_derive v4.6.9
+2026-12-16T16:01:27.0515598Z   Downloaded snafu-derive v0.9.2
+2026-12-16T16:01:27.0525008Z   Downloaded miniz_oxide v0.9.1
+2026-12-16T16:01:27.0539022Z   Downloaded httpdate v1.0.3
+2026-12-16T16:01:27.0544682Z   Downloaded cpufeatures v0.2.17
+2026-12-16T16:01:27.0551410Z   Downloaded tap v1.0.1
+2026-12-16T16:01:27.0558067Z   Downloaded serdect v0.2.0
+2026-12-16T16:01:27.0564615Z   Downloaded pkg-config v0.3.34
+2026-12-16T16:01:27.0572367Z   Downloaded lzma-rs v0.3.0
+2026-12-16T16:01:27.0583682Z   Downloaded futures-core v0.3.34
+2026-12-16T16:01:27.0590489Z   Downloaded shlex v2.0.1
+2026-12-16T16:01:27.0596890Z   Downloaded replace_with v0.1.8
+2026-12-16T16:01:27.0602284Z   Downloaded opaque-debug v0.3.1
+2026-12-16T16:01:27.0606688Z   Downloaded pgp v0.22.1
+2026-12-16T16:01:27.0929582Z   Downloaded ocb3 v0.1.0
+2026-12-16T16:01:27.0934180Z   Downloaded num_enum_derive v0.7.6
+2026-12-16T16:01:27.0939529Z   Downloaded num-iter v0.1.46
+2026-12-16T16:01:27.0944280Z   Downloaded num-integer v0.1.47
+2026-12-16T16:01:27.0951964Z   Downloaded smallvec v1.16.6
+2026-12-16T16:01:27.0959520Z   Downloaded serde_spanned v1.1.3
+2026-12-16T16:01:27.0965574Z   Downloaded md-5 v0.10.6
+2026-12-16T16:01:27.0972756Z   Downloaded ident_case v1.0.1
+2026-12-16T16:01:27.0976379Z   Downloaded bytes v1.12.2
+2026-12-16T16:01:27.0993866Z   Downloaded base16ct v0.2.0
+2026-12-16T16:01:27.1004011Z   Downloaded http-body-util v0.1.5
+2026-12-16T16:01:27.1013195Z   Downloaded hex v0.4.3
+2026-12-16T16:01:27.1020493Z   Downloaded ghash v0.5.1
+2026-12-16T16:01:27.1025972Z   Downloaded filetime v0.2.30
+2026-12-16T16:01:27.1034278Z   Downloaded dsa v0.6.3
+2026-12-16T16:01:27.1044355Z   Downloaded des v0.8.1
+2026-12-16T16:01:27.1052036Z   Downloaded derive_more v2.1.1
+2026-12-16T16:01:27.1102382Z   Downloaded dbl v0.3.2
+2026-12-16T16:01:27.1106140Z   Downloaded crc-catalog v2.5.0
+2026-12-16T16:01:27.1112732Z   Downloaded buffer-redux v2.0.0
+2026-12-16T16:01:27.1119804Z   Downloaded heck v0.5.0
+2026-12-16T16:01:27.1124887Z   Downloaded getset v0.1.8
+2026-12-16T16:01:27.1134269Z   Downloaded funty v2.0.0
+2026-12-16T16:01:27.1138180Z   Downloaded fnv v1.0.7
+2026-12-16T16:01:27.1142137Z   Downloaded derive_builder_core v0.20.2
+2026-12-16T16:01:27.1151272Z   Downloaded der v0.7.10
+2026-12-16T16:01:27.1174674Z   Downloaded curve25519-dalek-derive v0.1.1
+2026-12-16T16:01:27.1180077Z   Downloaded crypto-common v0.1.7
+2026-12-16T16:01:27.1183984Z   Downloaded convert_case v0.10.0
+2026-12-16T16:01:27.1191939Z   Downloaded cfg-if v1.0.5
+2026-12-16T16:01:27.1197386Z   Downloaded cfb-mode v0.8.2
+2026-12-16T16:01:27.1204267Z   Downloaded block-buffer v0.10.4
+2026-12-16T16:01:27.1209069Z   Downloaded base64 v0.22.1
+2026-12-16T16:01:27.1228104Z   Downloaded clap_lex v1.1.2
+2026-12-16T16:01:27.1233754Z   Downloaded cipher v0.4.4
+2026-12-16T16:01:27.1240800Z   Downloaded base64ct v1.8.3
+2026-12-16T16:01:27.1251747Z   Downloaded adler2 v2.0.1
+2026-12-16T16:01:27.1257737Z   Downloaded radium v0.7.0
+2026-12-16T16:01:27.1262009Z   Downloaded itoa v1.0.19
+2026-12-16T16:01:27.1268754Z   Downloaded autocfg v1.5.2
+2026-12-16T16:01:27.1276785Z   Downloaded atomic-waker v1.1.2
+2026-12-16T16:01:27.1282706Z   Downloaded anstyle v1.0.15
+2026-12-16T16:01:27.1290060Z   Downloaded derive_builder v0.20.2
+2026-12-16T16:01:27.1310350Z   Downloaded argon2 v0.5.3
+2026-12-16T16:01:27.1318641Z   Downloaded aead v0.5.2
+2026-12-16T16:01:27.1778229Z    Compiling proc-macro2 v1.0.107
+2026-12-16T16:01:27.1779105Z    Compiling quote v1.0.47
+2026-12-16T16:01:27.1779695Z    Compiling unicode-ident v1.0.27
+2026-12-16T16:01:27.1780015Z    Compiling libc v0.2.191
+2026-12-16T16:01:27.2218190Z    Compiling cfg-if v1.0.5
+2026-12-16T16:01:27.2437915Z    Compiling version_check v0.9.5
+2026-12-16T16:01:27.3005856Z    Compiling typenum v1.20.1
+2026-12-16T16:01:27.4070343Z    Compiling generic-array v0.14.7
+2026-12-16T16:01:27.4709880Z    Compiling subtle v2.6.1
+2026-12-16T16:01:27.5485389Z    Compiling const-oid v0.9.6
+2026-12-16T16:01:27.8082498Z    Compiling syn v2.0.119
+2026-12-16T16:01:27.8114719Z    Compiling syn v3.0.10
+2026-12-16T16:01:27.8179379Z    Compiling serde_core v1.0.230
+2026-12-16T16:01:28.1064488Z    Compiling getrandom v0.2.17
+2026-12-16T16:01:28.2246685Z    Compiling rand_core v0.6.4
+2026-12-16T16:01:28.3575798Z    Compiling base64ct v1.8.3
+2026-12-16T16:01:28.5547662Z    Compiling cpufeatures v0.2.17
+2026-12-16T16:01:28.5769901Z    Compiling serde v1.0.230
+2026-12-16T16:01:28.7201448Z    Compiling pem-rfc7468 v0.7.0
+2026-12-16T16:01:28.9867099Z    Compiling itoa v1.0.19
+2026-12-16T16:01:29.0935410Z    Compiling radium v0.7.0
+2026-12-16T16:01:29.1993193Z    Compiling tap v1.0.1
+2026-12-16T16:01:29.2434399Z    Compiling wyz v0.5.1
+2026-12-16T16:01:29.4724723Z    Compiling bytes v1.12.2
+2026-12-16T16:01:29.6808365Z    Compiling memchr v2.8.4
+2026-12-16T16:01:30.0067590Z    Compiling funty v2.0.0
+2026-12-16T16:01:30.3470100Z    Compiling find-msvc-tools v0.1.18
+2026-12-16T16:01:30.4688641Z    Compiling base16ct v0.2.0
+2026-12-16T16:01:30.5593368Z    Compiling shlex v2.0.1
+2026-12-16T16:01:30.6548517Z    Compiling zmij v1.0.23
+2026-12-16T16:01:30.6583492Z    Compiling cc v1.14.0
+2026-12-16T16:01:30.7718147Z    Compiling bitvec v1.1.1
+2026-12-16T16:01:31.1380322Z    Compiling serde_derive v1.0.230
+2026-12-16T16:01:31.3991986Z    Compiling zeroize_derive v1.5.0
+2026-12-16T16:01:31.7101724Z    Compiling zeroize v1.9.2
+2026-12-16T16:01:32.0077767Z    Compiling der v0.7.10
+2026-12-16T16:01:32.1344456Z    Compiling serde_json v1.0.157
+2026-12-16T16:01:32.2103670Z    Compiling crypto-common v0.1.7
+2026-12-16T16:01:32.2223472Z    Compiling block-buffer v0.10.4
+2026-12-16T16:01:32.2673490Z    Compiling inout v0.1.4
+2026-12-16T16:01:32.2803703Z    Compiling digest v0.10.7
+2026-12-16T16:01:32.3258722Z    Compiling cipher v0.4.4
+2026-12-16T16:01:32.4089809Z    Compiling hmac v0.12.1
+2026-12-16T16:01:32.4470578Z    Compiling signature v2.2.0
+2026-12-16T16:01:32.4863964Z    Compiling ff v0.13.1
+2026-12-16T16:01:32.5495964Z    Compiling group v0.13.0
+2026-12-16T16:01:32.6466741Z    Compiling hkdf v0.12.4
+2026-12-16T16:01:32.7076208Z    Compiling crypto-bigint v0.5.5
+2026-12-16T16:01:33.4488366Z    Compiling spki v0.7.3
+2026-12-16T16:01:33.5778330Z    Compiling pkcs8 v0.10.2
+2026-12-16T16:01:33.6834147Z    Compiling serdect v0.2.0
+2026-12-16T16:01:33.7664275Z    Compiling sec1 v0.7.3
+2026-12-16T16:01:33.8168646Z    Compiling zerocopy v0.8.66
+2026-12-16T16:01:33.8568466Z    Compiling autocfg v1.5.2
+2026-12-16T16:01:33.9402517Z    Compiling libm v0.2.16
+2026-12-16T16:01:33.9831935Z    Compiling elliptic-curve v0.13.8
+2026-12-16T16:01:33.9915439Z    Compiling heck v0.5.0
+2026-12-16T16:01:34.0758685Z    Compiling num-traits v0.2.19
+2026-12-16T16:01:34.1780525Z    Compiling rfc6979 v0.4.0
+2026-12-16T16:01:34.2221873Z    Compiling sha2 v0.10.9
+2026-12-16T16:01:34.4619637Z    Compiling semver v1.0.28
+2026-12-16T16:01:34.6468759Z    Compiling unicode-segmentation v1.14.0
+2026-12-16T16:01:34.7038348Z    Compiling strsim v0.11.1
+2026-12-16T16:01:34.8989991Z    Compiling smallvec v1.16.6
+2026-12-16T16:01:34.9288731Z    Compiling ident_case v1.0.1
+2026-12-16T16:01:34.9719034Z    Compiling fnv v1.0.7
+2026-12-16T16:01:35.0005288Z    Compiling darling_core v0.20.11
+2026-12-16T16:01:35.0353997Z    Compiling convert_case v0.10.0
+2026-12-16T16:01:35.1959961Z    Compiling rustc_version v0.4.1
+2026-12-16T16:01:35.3543565Z    Compiling ring v0.17.14
+2026-12-16T16:01:35.6145820Z    Compiling unicode-xid v0.2.6
+2026-12-16T16:01:35.6441072Z    Compiling rustversion v1.0.23
+2026-12-16T16:01:35.6596317Z    Compiling pin-project-lite v0.2.19
+2026-12-16T16:01:35.6894996Z    Compiling derive_more-impl v2.1.1
+2026-12-16T16:01:36.7978516Z    Compiling num-integer v0.1.47
+2026-12-16T16:01:36.8405539Z    Compiling darling_macro v0.20.11
+2026-12-16T16:01:36.9627031Z    Compiling ppv-lite86 v0.2.21
+2026-12-16T16:01:36.9928268Z    Compiling curve25519-dalek v4.1.3
+2026-12-16T16:01:37.0675749Z    Compiling ecdsa v0.16.9
+2026-12-16T16:01:37.0825686Z    Compiling errno v0.3.15
+2026-12-16T16:01:37.1528442Z    Compiling spin v0.9.9
+2026-12-16T16:01:37.1845539Z    Compiling rand_chacha v0.3.1
+2026-12-16T16:01:37.2054411Z    Compiling num-bigint-dig v0.8.6
+2026-12-16T16:01:37.2654960Z    Compiling thiserror v2.0.21
+2026-12-16T16:01:37.3805042Z    Compiling rand v0.8.8
+2026-12-16T16:01:37.4373484Z    Compiling lazy_static v1.5.1
+2026-12-16T16:01:37.4630083Z    Compiling signal-hook-registry v1.4.9
+2026-12-16T16:01:37.5878030Z    Compiling darling v0.20.11
+2026-12-16T16:01:37.6138760Z    Compiling num-iter v0.1.46
+2026-12-16T16:01:37.6580756Z    Compiling primeorder v0.13.6
+2026-12-16T16:01:37.8175364Z    Compiling ctr v0.9.2
+2026-12-16T16:01:37.8976687Z    Compiling universal-hash v0.5.1
+2026-12-16T16:01:37.9079627Z    Compiling aead v0.5.2
+2026-12-16T16:01:37.9358179Z    Compiling curve25519-dalek-derive v0.1.1
+2026-12-16T16:01:37.9499835Z    Compiling tokio-macros v2.7.2
+2026-12-16T16:01:37.9784687Z    Compiling thiserror-impl v2.0.21
+2026-12-16T16:01:38.2275301Z    Compiling http v1.6.0
+2026-12-16T16:01:38.3185956Z    Compiling socket2 v0.6.7
+2026-12-16T16:01:38.7528328Z    Compiling mio v1.2.6
+2026-12-16T16:01:38.7697258Z    Compiling opaque-debug v0.3.1
+2026-12-16T16:01:38.7910530Z    Compiling httparse v1.10.1
+2026-12-16T16:01:38.9074690Z    Compiling once_cell v1.21.4
+2026-12-16T16:01:38.9245334Z    Compiling byteorder v1.5.1
+2026-12-16T16:01:39.0306223Z    Compiling crc32fast v1.5.6
+2026-12-16T16:01:39.0578252Z    Compiling vcpkg v0.2.15
+2026-12-16T16:01:39.1277410Z    Compiling pkg-config v0.3.34
+2026-12-16T16:01:39.1349168Z    Compiling futures-core v0.3.34
+2026-12-16T16:01:39.1946112Z    Compiling untrusted v0.9.0
+2026-12-16T16:01:39.2510787Z    Compiling tokio v1.54.2
+2026-12-16T16:01:39.4780672Z    Compiling http-body v1.1.0
+2026-12-16T16:01:39.5134717Z    Compiling libsqlite3-sys v0.41.0
+2026-12-16T16:01:39.5515963Z    Compiling polyval v0.6.2
+2026-12-16T16:01:40.8278429Z    Compiling derive_builder_core v0.20.2
+2026-12-16T16:01:41.4819441Z    Compiling derive_more v2.1.1
+2026-12-16T16:01:41.5110711Z    Compiling strum_macros v0.28.0
+2026-12-16T16:01:41.5733667Z    Compiling aes v0.8.4
+2026-12-16T16:01:41.7275792Z    Compiling dbl v0.3.2
+2026-12-16T16:01:41.7705207Z    Compiling rustls-pki-types v1.16.0
+2026-12-16T16:01:42.0431110Z    Compiling getset v0.1.8
+2026-12-16T16:01:42.2258540Z    Compiling simd-adler32 v0.3.10
+2026-12-16T16:01:42.3521687Z    Compiling foldhash v0.2.0
+2026-12-16T16:01:42.3684430Z    Compiling keccak v0.1.6
+2026-12-16T16:01:42.4326712Z    Compiling log v0.4.35
+2026-12-16T16:01:42.4860803Z    Compiling rustls v0.23.49
+2026-12-16T16:01:42.5284808Z    Compiling try-lock v0.2.5
+2026-12-16T16:01:42.5364304Z    Compiling strum v0.28.0
+2026-12-16T16:01:42.5650172Z    Compiling bitfields v3.2.4
+2026-12-16T16:01:42.5740967Z    Compiling crc-catalog v2.5.0
+2026-12-16T16:01:42.6108272Z    Compiling adler2 v2.0.1
+2026-12-16T16:01:42.6714514Z    Compiling filetime v0.2.30
+2026-12-16T16:01:42.6858094Z    Compiling miniz_oxide v0.9.1
+2026-12-16T16:01:42.7859931Z    Compiling crc v3.4.0
+2026-12-16T16:01:42.8937090Z    Compiling want v0.3.2
+2026-12-16T16:01:42.9336949Z    Compiling bitfields-impl v3.2.4
+2026-12-16T16:01:42.9803020Z    Compiling sha3 v0.10.9
+2026-12-16T16:01:43.2088785Z    Compiling hashbrown v0.17.2
+2026-12-16T16:01:43.4252927Z    Compiling rustls-webpki v0.103.17
+2026-12-16T16:01:43.6610310Z    Compiling cmac v0.7.2
+2026-12-16T16:01:43.7116067Z    Compiling derive_builder_macro v0.20.2
+2026-12-16T16:01:44.6816903Z    Compiling ghash v0.5.1
+2026-12-16T16:01:44.9404446Z    Compiling snafu-derive v0.9.2
+2026-12-16T16:01:44.9788250Z    Compiling pkcs1 v0.7.5
+2026-12-16T16:01:45.4278441Z    Compiling serdect v0.3.0
+2026-12-16T16:01:45.5040056Z    Compiling ed25519 v2.2.3
+2026-12-16T16:01:45.6112043Z    Compiling sha1 v0.10.7
+2026-12-16T16:01:45.6853988Z    Compiling blake2 v0.10.6
+2026-12-16T16:01:45.7820138Z    Compiling num_enum_derive v0.7.6
+2026-12-16T16:01:45.9978294Z    Compiling password-hash v0.5.0
+2026-12-16T16:01:46.3253155Z    Compiling bitflags v2.13.2
+2026-12-16T16:01:46.3457856Z    Compiling winnow v1.0.5
+2026-12-16T16:01:46.3523714Z    Compiling rustix v1.1.6
+2026-12-16T16:01:46.5018335Z    Compiling clap_lex v1.1.2
+2026-12-16T16:01:46.5428018Z    Compiling anstyle v1.0.15
+2026-12-16T16:01:46.6429414Z    Compiling atomic-waker v1.1.2
+2026-12-16T16:01:46.6723578Z    Compiling httpdate v1.0.3
+2026-12-16T16:01:46.6848445Z    Compiling zlib-rs v0.6.9
+2026-12-16T16:01:46.8458241Z    Compiling hyper v1.13.1
+2026-12-16T16:01:47.0151133Z    Compiling clap_builder v4.6.10
+2026-12-16T16:01:48.7534767Z    Compiling flate2 v1.1.11
+2026-12-16T16:01:49.0898547Z    Compiling toml_parser v1.1.7+spec-1.1.0
+2026-12-16T16:01:49.5148425Z    Compiling num_enum v0.7.6
+2026-12-16T16:01:49.5488196Z    Compiling snafu v0.9.2
+2026-12-16T16:01:49.8108231Z    Compiling argon2 v0.5.3
+2026-12-16T16:01:49.8545521Z    Compiling sha1-checked v0.10.0
+2026-12-16T16:01:50.1879640Z    Compiling ed25519-dalek v2.2.0
+2026-12-16T16:01:50.2134975Z    Compiling cx448 v0.1.1
+2026-12-16T16:01:50.3948720Z    Compiling rsa v0.9.10
+2026-12-16T16:01:51.1736159Z    Compiling aes-gcm v0.10.3
+2026-12-16T16:01:51.2498318Z    Compiling derive_builder v0.20.2
+2026-12-16T16:01:51.2903097Z    Compiling eax v0.5.0
+2026-12-16T16:01:51.4088296Z    Compiling hashlink v0.12.3
+2026-12-16T16:01:51.7238180Z    Compiling aes-kw v0.2.1
+2026-12-16T16:01:51.8238319Z    Compiling dsa v0.6.3
+2026-12-16T16:01:52.1130851Z    Compiling x25519-dalek v2.0.1
+2026-12-16T16:01:52.1761116Z    Compiling blowfish v0.9.1
+2026-12-16T16:01:52.2111236Z    Compiling camellia v0.1.0
+2026-12-16T16:01:52.2465602Z    Compiling k256 v0.13.4
+2026-12-16T16:01:52.3128315Z    Compiling ocb3 v0.1.0
+2026-12-16T16:01:52.4016928Z    Compiling p384 v0.13.1
+2026-12-16T16:01:53.2280853Z    Compiling p256 v0.13.2
+2026-12-16T16:01:53.2371793Z    Compiling p521 v0.13.3
+2026-12-16T16:01:53.6176702Z    Compiling clap_derive v4.6.9
+2026-12-16T16:01:54.5038996Z    Compiling des v0.8.1
+2026-12-16T16:01:54.6066320Z    Compiling cfb-mode v0.8.2
+2026-12-16T16:01:54.6751774Z    Compiling cast5 v0.11.1
+2026-12-16T16:01:54.8346851Z    Compiling idea v0.5.1
+2026-12-16T16:01:54.9157174Z    Compiling twofish v0.7.1
+2026-12-16T16:01:54.9195348Z    Compiling ripemd v0.1.3
+2026-12-16T16:01:55.0065154Z    Compiling md-5 v0.10.6
+2026-12-16T16:01:55.0746990Z    Compiling block-padding v0.3.3
+2026-12-16T16:01:55.1307085Z    Compiling nom v8.0.0
+2026-12-16T16:01:55.5880114Z    Compiling buffer-redux v2.0.0
+2026-12-16T16:01:55.7396319Z    Compiling serde_spanned v1.1.3
+2026-12-16T16:01:55.8035026Z    Compiling toml_datetime v0.7.5+spec-1.1.0
+2026-12-16T16:01:56.0472125Z    Compiling fallible-streaming-iterator v0.1.9
+2026-12-16T16:01:56.1201463Z    Compiling futures-task v0.3.34
+2026-12-16T16:01:56.2048700Z    Compiling santa v0.1.1 (/build/santa)
+2026-12-16T16:01:56.2871658Z    Compiling hex v0.4.3
+2026-12-16T16:01:56.4443600Z    Compiling linux-raw-sys v0.12.1
+2026-12-16T16:01:57.3984905Z    Compiling base64 v0.22.1
+2026-12-16T16:01:57.4570630Z    Compiling fallible-iterator v0.3.0
+2026-12-16T16:01:57.6518458Z    Compiling replace_with v0.1.8
+2026-12-16T16:01:57.6900228Z    Compiling twox-hash v2.1.5
+2026-12-16T16:01:57.6931642Z    Compiling slab v0.4.12
+2026-12-16T16:01:57.7504114Z    Compiling winnow v0.7.15
+2026-12-16T16:01:57.7889548Z    Compiling futures-util v0.3.34
+2026-12-16T16:01:59.0649827Z    Compiling toml v0.9.12+spec-1.1.0
+2026-12-16T16:01:59.0899348Z    Compiling ruzstd v0.9.1
+2026-12-16T16:01:59.2297740Z    Compiling pgp v0.22.1
+2026-12-16T16:02:00.4943902Z    Compiling clap v4.6.10
+2026-12-16T16:02:00.5228242Z    Compiling tokio-rustls v0.26.6
+2026-12-16T16:02:00.6794652Z    Compiling tar v0.4.46
+2026-12-16T16:02:01.7722147Z    Compiling hyper-util v0.1.22
+2026-12-16T16:02:01.8748020Z    Compiling lzma-rs v0.3.0
+2026-12-16T16:02:02.2028413Z    Compiling http-body-util v0.1.5
+2026-12-16T16:02:15.3597106Z    Compiling rusqlite v0.44.0
+2026-12-16T16:03:15.8920096Z     Finished `release` profile [optimized] target(s) in 1m 49s
+2026-12-16T16:03:16.0659716Z Unable to find image 'busybox@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6' locally
+2026-12-16T16:03:16.1999285Z docker.io/library/busybox@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6: Pulling from library/busybox
+2026-12-16T16:03:16.2616345Z 2013d9003084: Pulling fs layer
+2026-12-16T16:03:16.3093811Z 2013d9003084: Verifying Checksum
+2026-12-16T16:03:16.3094245Z 2013d9003084: Download complete
+2026-12-16T16:03:16.3414989Z 2013d9003084: Pull complete
+2026-12-16T16:03:16.3437590Z Digest: sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6
+2026-12-16T16:03:16.3441890Z Status: Downloaded newer image for busybox@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6
+2026-12-16T16:03:16.5574169Z == clone 1: build aarch64 binary
+2026-12-16T16:03:16.6809453Z Unable to find image 'ghcr.io/rust-cross/rust-musl-cross@sha256:02e790506c5f15a533bc05b3af8719b16a8a2314480f6f0fdc0166432035d9b4' locally
+2026-12-16T16:03:16.9351599Z ghcr.io/rust-cross/rust-musl-cross@sha256:02e790506c5f15a533bc05b3af8719b16a8a2314480f6f0fdc0166432035d9b4: Pulling from rust-cross/rust-musl-cross
+2026-12-16T16:03:17.0426771Z 40d16f30db40: Already exists
+2026-12-16T16:03:17.0435498Z 92db9c9b4398: Pulling fs layer
+2026-12-16T16:03:17.0436096Z e44e3dffc4d0: Pulling fs layer
+2026-12-16T16:03:17.0436367Z 82bca2c74c5e: Pulling fs layer
+2026-12-16T16:03:17.0436951Z 72a94bd1c2ae: Pulling fs layer
+2026-12-16T16:03:17.0437240Z 92e57c9abe9f: Pulling fs layer
+2026-12-16T16:03:17.0437544Z de7a8d3c89e6: Pulling fs layer
+2026-12-16T16:03:17.0437920Z 4f4fb700ef54: Pulling fs layer
+2026-12-16T16:03:17.0438286Z b2067a32f8cc: Pulling fs layer
+2026-12-16T16:03:17.0438564Z 5bb8100c9693: Pulling fs layer
+2026-12-16T16:03:17.0438881Z 3d7a809c0c36: Pulling fs layer
+2026-12-16T16:03:17.0439165Z cb634754835f: Pulling fs layer
+2026-12-16T16:03:17.0439460Z 8f7441a3a034: Pulling fs layer
+2026-12-16T16:03:17.0439698Z 732bb4b159ec: Pulling fs layer
+2026-12-16T16:03:17.0439941Z 72a94bd1c2ae: Waiting
+2026-12-16T16:03:17.0440208Z 92e57c9abe9f: Waiting
+2026-12-16T16:03:17.0440422Z de7a8d3c89e6: Waiting
+2026-12-16T16:03:17.0440675Z 4f4fb700ef54: Waiting
+2026-12-16T16:03:17.0440883Z b2067a32f8cc: Waiting
+2026-12-16T16:03:17.0441092Z 5bb8100c9693: Waiting
+2026-12-16T16:03:17.0441319Z 3d7a809c0c36: Waiting
+2026-12-16T16:03:17.0441524Z cb634754835f: Waiting
+2026-12-16T16:03:17.0441751Z 8f7441a3a034: Waiting
+2026-12-16T16:03:17.0442014Z 732bb4b159ec: Waiting
+2026-12-16T16:03:17.1311127Z e44e3dffc4d0: Verifying Checksum
+2026-12-16T16:03:17.1312156Z e44e3dffc4d0: Download complete
+2026-12-16T16:03:17.1330099Z 82bca2c74c5e: Verifying Checksum
+2026-12-16T16:03:17.1330861Z 82bca2c74c5e: Download complete
+2026-12-16T16:03:17.2325776Z 72a94bd1c2ae: Verifying Checksum
+2026-12-16T16:03:17.2326451Z 72a94bd1c2ae: Download complete
+2026-12-16T16:03:17.3626863Z de7a8d3c89e6: Verifying Checksum
+2026-12-16T16:03:17.3627701Z de7a8d3c89e6: Download complete
+2026-12-16T16:03:17.4448949Z 4f4fb700ef54: Verifying Checksum
+2026-12-16T16:03:17.4449789Z 4f4fb700ef54: Download complete
+2026-12-16T16:03:17.5663343Z 92e57c9abe9f: Verifying Checksum
+2026-12-16T16:03:17.5664072Z 92e57c9abe9f: Download complete
+2026-12-16T16:03:17.5675127Z b2067a32f8cc: Verifying Checksum
+2026-12-16T16:03:17.5675722Z b2067a32f8cc: Download complete
+2026-12-16T16:03:17.6513498Z 3d7a809c0c36: Verifying Checksum
+2026-12-16T16:03:17.6518767Z 3d7a809c0c36: Download complete
+2026-12-16T16:03:17.7533807Z cb634754835f: Verifying Checksum
+2026-12-16T16:03:17.7534565Z cb634754835f: Download complete
+2026-12-16T16:03:17.8281731Z 8f7441a3a034: Verifying Checksum
+2026-12-16T16:03:17.8282469Z 8f7441a3a034: Download complete
+2026-12-16T16:03:17.9076696Z 732bb4b159ec: Verifying Checksum
+2026-12-16T16:03:17.9077215Z 732bb4b159ec: Download complete
+2026-12-16T16:03:18.7143973Z 5bb8100c9693: Verifying Checksum
+2026-12-16T16:03:18.7144415Z 5bb8100c9693: Download complete
+2026-12-16T16:03:18.8622015Z 92db9c9b4398: Verifying Checksum
+2026-12-16T16:03:18.8622583Z 92db9c9b4398: Download complete
+2026-12-16T16:03:25.3697180Z 92db9c9b4398: Pull complete
+2026-12-16T16:03:25.3731231Z e44e3dffc4d0: Pull complete
+2026-12-16T16:03:25.3781628Z 82bca2c74c5e: Pull complete
+2026-12-16T16:03:25.3808588Z 72a94bd1c2ae: Pull complete
+2026-12-16T16:03:26.5474860Z 92e57c9abe9f: Pull complete
+2026-12-16T16:03:26.5509102Z de7a8d3c89e6: Pull complete
+2026-12-16T16:03:26.5540046Z 4f4fb700ef54: Pull complete
+2026-12-16T16:03:26.5590501Z b2067a32f8cc: Pull complete
+2026-12-16T16:03:29.3640035Z 5bb8100c9693: Pull complete
+2026-12-16T16:03:29.3700897Z 3d7a809c0c36: Pull complete
+2026-12-16T16:03:29.3722714Z cb634754835f: Pull complete
+2026-12-16T16:03:29.3754803Z 8f7441a3a034: Pull complete
+2026-12-16T16:03:29.3783257Z 732bb4b159ec: Pull complete
+2026-12-16T16:03:29.3911209Z Digest: sha256:02e790506c5f15a533bc05b3af8719b16a8a2314480f6f0fdc0166432035d9b4
+2026-12-16T16:03:29.3914104Z Status: Downloaded newer image for ghcr.io/rust-cross/rust-musl-cross@sha256:02e790506c5f15a533bc05b3af8719b16a8a2314480f6f0fdc0166432035d9b4
+2026-12-16T16:03:46.9610748Z    Compiling proc-macro2 v1.0.107
+2026-12-16T16:03:46.9611202Z    Compiling unicode-ident v1.0.27
+2026-12-16T16:03:46.9611642Z    Compiling quote v1.0.47
+2026-12-16T16:03:46.9634259Z    Compiling libc v0.2.191
+2026-12-16T16:03:47.0194941Z    Compiling cfg-if v1.0.5
+2026-12-16T16:03:47.0402593Z    Compiling version_check v0.9.5
+2026-12-16T16:03:47.0509472Z    Compiling typenum v1.20.1
+2026-12-16T16:03:47.2005078Z    Compiling generic-array v0.14.7
+2026-12-16T16:03:47.2646220Z    Compiling subtle v2.6.1
+2026-12-16T16:03:47.3466391Z    Compiling const-oid v0.9.6
+2026-12-16T16:03:47.5258923Z    Compiling serde_core v1.0.230
+2026-12-16T16:03:47.5717389Z    Compiling syn v2.0.119
+2026-12-16T16:03:47.6005487Z    Compiling syn v3.0.10
+2026-12-16T16:03:47.9281480Z    Compiling getrandom v0.2.17
+2026-12-16T16:03:48.0455931Z    Compiling rand_core v0.6.4
+2026-12-16T16:03:48.1705470Z    Compiling base64ct v1.8.3
+2026-12-16T16:03:48.3675739Z    Compiling cpufeatures v0.2.17
+2026-12-16T16:03:48.3985853Z    Compiling serde v1.0.230
+2026-12-16T16:03:48.5310240Z    Compiling pem-rfc7468 v0.7.0
+2026-12-16T16:03:48.7939076Z    Compiling itoa v1.0.19
+2026-12-16T16:03:48.8995562Z    Compiling radium v0.7.0
+2026-12-16T16:03:48.9995489Z    Compiling tap v1.0.1
+2026-12-16T16:03:49.0369860Z    Compiling wyz v0.5.1
+2026-12-16T16:03:49.2568102Z    Compiling shlex v2.0.1
+2026-12-16T16:03:49.3466827Z    Compiling memchr v2.8.4
+2026-12-16T16:03:49.3565474Z    Compiling bytes v1.12.2
+2026-12-16T16:03:49.8108878Z    Compiling funty v2.0.0
+2026-12-16T16:03:49.8595948Z    Compiling zmij v1.0.23
+2026-12-16T16:03:49.9623745Z    Compiling find-msvc-tools v0.1.18
+2026-12-16T16:03:50.0853878Z    Compiling base16ct v0.2.0
+2026-12-16T16:03:50.1755791Z    Compiling bitvec v1.1.1
+2026-12-16T16:03:50.4495157Z    Compiling cc v1.14.0
+2026-12-16T16:03:50.9249306Z    Compiling serde_derive v1.0.230
+2026-12-16T16:03:51.2213612Z    Compiling zeroize_derive v1.5.0
+2026-12-16T16:03:51.5087384Z    Compiling zeroize v1.9.2
+2026-12-16T16:03:51.5937118Z    Compiling der v0.7.10
+2026-12-16T16:03:51.8159146Z    Compiling serde_json v1.0.157
+2026-12-16T16:03:51.9596979Z    Compiling crypto-common v0.1.7
+2026-12-16T16:03:52.0110338Z    Compiling block-buffer v0.10.4
+2026-12-16T16:03:52.0454304Z    Compiling inout v0.1.4
+2026-12-16T16:03:52.0664649Z    Compiling digest v0.10.7
+2026-12-16T16:03:52.0989287Z    Compiling cipher v0.4.4
+2026-12-16T16:03:52.1889490Z    Compiling hmac v0.12.1
+2026-12-16T16:03:52.2366041Z    Compiling signature v2.2.0
+2026-12-16T16:03:52.2596326Z    Compiling ff v0.13.1
+2026-12-16T16:03:52.2951047Z    Compiling hkdf v0.12.4
+2026-12-16T16:03:52.3236074Z    Compiling group v0.13.0
+2026-12-16T16:03:52.3587684Z    Compiling spki v0.7.3
+2026-12-16T16:03:52.4838341Z    Compiling pkcs8 v0.10.2
+2026-12-16T16:03:52.7359319Z    Compiling crypto-bigint v0.5.5
+2026-12-16T16:03:53.0631923Z    Compiling autocfg v1.5.2
+2026-12-16T16:03:53.2921451Z    Compiling zerocopy v0.8.66
+2026-12-16T16:03:53.4718569Z    Compiling serdect v0.2.0
+2026-12-16T16:03:53.4988581Z    Compiling libm v0.2.16
+2026-12-16T16:03:53.5528578Z    Compiling sec1 v0.7.3
+2026-12-16T16:03:53.6458719Z    Compiling num-traits v0.2.19
+2026-12-16T16:03:53.6979768Z    Compiling elliptic-curve v0.13.8
+2026-12-16T16:03:53.7102612Z    Compiling heck v0.5.0
+2026-12-16T16:03:53.9602953Z    Compiling rfc6979 v0.4.0
+2026-12-16T16:03:54.0078922Z    Compiling sha2 v0.10.9
+2026-12-16T16:03:54.1866894Z    Compiling fnv v1.0.7
+2026-12-16T16:03:54.2160768Z    Compiling unicode-segmentation v1.14.0
+2026-12-16T16:03:54.2988114Z    Compiling strsim v0.11.1
+2026-12-16T16:03:54.4790374Z    Compiling ident_case v1.0.1
+2026-12-16T16:03:54.4900282Z    Compiling smallvec v1.16.6
+2026-12-16T16:03:54.5219996Z    Compiling semver v1.0.28
+2026-12-16T16:03:54.6264918Z    Compiling darling_core v0.20.11
+2026-12-16T16:03:54.6918540Z    Compiling rustc_version v0.4.1
+2026-12-16T16:03:54.8467974Z    Compiling convert_case v0.10.0
+2026-12-16T16:03:55.0010016Z    Compiling ring v0.17.14
+2026-12-16T16:03:55.2463827Z    Compiling rustversion v1.0.23
+2026-12-16T16:03:55.2741177Z    Compiling pin-project-lite v0.2.19
+2026-12-16T16:03:55.3118421Z    Compiling unicode-xid v0.2.6
+2026-12-16T16:03:55.3524246Z    Compiling derive_more-impl v2.1.1
+2026-12-16T16:03:56.3971065Z    Compiling num-integer v0.1.47
+2026-12-16T16:03:56.4324393Z    Compiling darling_macro v0.20.11
+2026-12-16T16:03:56.5735719Z    Compiling curve25519-dalek v4.1.3
+2026-12-16T16:03:56.6538205Z    Compiling ppv-lite86 v0.2.21
+2026-12-16T16:03:56.6623798Z    Compiling ecdsa v0.16.9
+2026-12-16T16:03:56.7009026Z    Compiling errno v0.3.15
+2026-12-16T16:03:56.7632550Z    Compiling thiserror v2.0.21
+2026-12-16T16:03:56.7964769Z    Compiling rand_chacha v0.3.1
+2026-12-16T16:03:56.8928015Z    Compiling spin v0.9.9
+2026-12-16T16:03:56.9408689Z    Compiling num-bigint-dig v0.8.6
+2026-12-16T16:03:56.9644028Z    Compiling lazy_static v1.5.1
+2026-12-16T16:03:56.9893674Z    Compiling rand v0.8.8
+2026-12-16T16:03:57.0268832Z    Compiling signal-hook-registry v1.4.9
+2026-12-16T16:03:57.2356166Z    Compiling darling v0.20.11
+2026-12-16T16:03:57.2589501Z    Compiling num-iter v0.1.46
+2026-12-16T16:03:57.4825666Z    Compiling primeorder v0.13.6
+2026-12-16T16:03:57.5970103Z    Compiling ctr v0.9.2
+2026-12-16T16:03:57.6072913Z    Compiling aead v0.5.2
+2026-12-16T16:03:57.6428169Z    Compiling universal-hash v0.5.1
+2026-12-16T16:03:57.6702318Z    Compiling tokio-macros v2.7.2
+2026-12-16T16:03:57.6729549Z    Compiling thiserror-impl v2.0.21
+2026-12-16T16:03:57.6843960Z    Compiling http v1.6.0
+2026-12-16T16:03:57.6886919Z    Compiling mio v1.2.6
+2026-12-16T16:03:58.0641440Z    Compiling socket2 v0.6.7
+2026-12-16T16:03:58.0863472Z    Compiling untrusted v0.9.0
+2026-12-16T16:03:58.1318529Z    Compiling vcpkg v0.2.15
+2026-12-16T16:03:58.4838262Z    Compiling once_cell v1.21.4
+2026-12-16T16:03:58.5148722Z    Compiling pkg-config v0.3.34
+2026-12-16T16:03:58.5488767Z    Compiling byteorder v1.5.1
+2026-12-16T16:03:58.6009157Z    Compiling futures-core v0.3.34
+2026-12-16T16:03:58.6598916Z    Compiling crc32fast v1.5.6
+2026-12-16T16:03:58.6810349Z    Compiling opaque-debug v0.3.1
+2026-12-16T16:03:58.6835829Z    Compiling httparse v1.10.1
+2026-12-16T16:03:58.7022187Z    Compiling polyval v0.6.2
+2026-12-16T16:03:58.7876690Z    Compiling tokio v1.54.2
+2026-12-16T16:03:58.7969423Z    Compiling http-body v1.1.0
+2026-12-16T16:03:58.8436827Z    Compiling libsqlite3-sys v0.41.0
+2026-12-16T16:03:58.9975925Z    Compiling derive_builder_core v0.20.2
+2026-12-16T16:04:00.4587977Z    Compiling derive_more v2.1.1
+2026-12-16T16:04:00.4848869Z    Compiling strum_macros v0.28.0
+2026-12-16T16:04:00.9383932Z    Compiling aes v0.8.4
+2026-12-16T16:04:01.0122182Z    Compiling dbl v0.3.2
+2026-12-16T16:04:01.0533893Z    Compiling rustls-pki-types v1.16.0
+2026-12-16T16:04:01.2015939Z    Compiling getset v0.1.8
+2026-12-16T16:04:01.5151142Z    Compiling keccak v0.1.6
+2026-12-16T16:04:01.5170654Z    Compiling bitfields v3.2.4
+2026-12-16T16:04:01.6332669Z    Compiling filetime v0.2.30
+2026-12-16T16:04:01.6369588Z    Compiling adler2 v2.0.1
+2026-12-16T16:04:01.6900780Z    Compiling rustls v0.23.49
+2026-12-16T16:04:01.7289750Z    Compiling try-lock v0.2.5
+2026-12-16T16:04:01.7374355Z    Compiling crc-catalog v2.5.0
+2026-12-16T16:04:01.7608579Z    Compiling strum v0.28.0
+2026-12-16T16:04:01.7721947Z    Compiling simd-adler32 v0.3.10
+2026-12-16T16:04:01.7986715Z    Compiling foldhash v0.2.0
+2026-12-16T16:04:01.8561917Z    Compiling log v0.4.35
+2026-12-16T16:04:01.8763437Z    Compiling bitfields-impl v3.2.4
+2026-12-16T16:04:01.8842532Z    Compiling hashbrown v0.17.2
+2026-12-16T16:04:01.9530209Z    Compiling miniz_oxide v0.9.1
+2026-12-16T16:04:02.3244954Z    Compiling crc v3.4.0
+2026-12-16T16:04:02.4352780Z    Compiling want v0.3.2
+2026-12-16T16:04:02.5294369Z    Compiling sha3 v0.10.9
+2026-12-16T16:04:02.6828725Z    Compiling rustls-webpki v0.103.17
+2026-12-16T16:04:02.7520107Z    Compiling cmac v0.7.2
+2026-12-16T16:04:02.7993330Z    Compiling derive_builder_macro v0.20.2
+2026-12-16T16:04:04.0408157Z    Compiling ghash v0.5.1
+2026-12-16T16:04:04.0875092Z    Compiling snafu-derive v0.9.2
+2026-12-16T16:04:04.3800206Z    Compiling serdect v0.3.0
+2026-12-16T16:04:04.4504089Z    Compiling pkcs1 v0.7.5
+2026-12-16T16:04:04.9058127Z    Compiling ed25519 v2.2.3
+2026-12-16T16:04:05.0098625Z    Compiling sha1 v0.10.7
+2026-12-16T16:04:05.1004527Z    Compiling blake2 v0.10.6
+2026-12-16T16:04:05.1162145Z    Compiling num_enum_derive v0.7.6
+2026-12-16T16:04:05.4072478Z    Compiling password-hash v0.5.0
+2026-12-16T16:04:05.4411568Z    Compiling anstyle v1.0.15
+2026-12-16T16:04:05.6648861Z    Compiling atomic-waker v1.1.2
+2026-12-16T16:04:05.7118631Z    Compiling httpdate v1.0.3
+2026-12-16T16:04:05.7595041Z    Compiling winnow v1.0.5
+2026-12-16T16:04:05.8907449Z    Compiling zlib-rs v0.6.9
+2026-12-16T16:04:05.9094163Z    Compiling clap_lex v1.1.2
+2026-12-16T16:04:06.0240275Z    Compiling rustix v1.1.6
+2026-12-16T16:04:06.0479753Z    Compiling bitflags v2.13.2
+2026-12-16T16:04:06.1998440Z    Compiling clap_builder v4.6.10
+2026-12-16T16:04:06.2508903Z    Compiling toml_parser v1.1.7+spec-1.1.0
+2026-12-16T16:04:07.0098263Z    Compiling hyper v1.13.1
+2026-12-16T16:04:08.3104564Z    Compiling flate2 v1.1.11
+2026-12-16T16:04:08.5891701Z    Compiling num_enum v0.7.6
+2026-12-16T16:04:08.6235970Z    Compiling argon2 v0.5.3
+2026-12-16T16:04:08.8173600Z    Compiling snafu v0.9.2
+2026-12-16T16:04:09.0426758Z    Compiling sha1-checked v0.10.0
+2026-12-16T16:04:09.1088334Z    Compiling ed25519-dalek v2.2.0
+2026-12-16T16:04:09.3125913Z    Compiling rsa v0.9.10
+2026-12-16T16:04:09.3842596Z    Compiling cx448 v0.1.1
+2026-12-16T16:04:10.0938156Z    Compiling aes-gcm v0.10.3
+2026-12-16T16:04:10.6592079Z    Compiling derive_builder v0.20.2
+2026-12-16T16:04:10.7024800Z    Compiling eax v0.5.0
+2026-12-16T16:04:10.9259216Z    Compiling hashlink v0.12.3
+2026-12-16T16:04:11.1434365Z    Compiling aes-kw v0.2.1
+2026-12-16T16:04:11.2386278Z    Compiling x25519-dalek v2.0.1
+2026-12-16T16:04:11.2938204Z    Compiling dsa v0.6.3
+2026-12-16T16:04:11.3246731Z    Compiling blowfish v0.9.1
+2026-12-16T16:04:11.3894360Z    Compiling camellia v0.1.0
+2026-12-16T16:04:11.4941593Z    Compiling k256 v0.13.4
+2026-12-16T16:04:11.6984070Z    Compiling ocb3 v0.1.0
+2026-12-16T16:04:11.7886910Z    Compiling p384 v0.13.1
+2026-12-16T16:04:12.4879780Z    Compiling p256 v0.13.2
+2026-12-16T16:04:12.6237371Z    Compiling p521 v0.13.3
+2026-12-16T16:04:12.8758032Z    Compiling clap_derive v4.6.9
+2026-12-16T16:04:13.9338626Z    Compiling des v0.8.1
+2026-12-16T16:04:14.0311639Z    Compiling idea v0.5.1
+2026-12-16T16:04:14.0612623Z    Compiling twofish v0.7.1
+2026-12-16T16:04:14.1229084Z    Compiling cfb-mode v0.8.2
+2026-12-16T16:04:14.1458288Z    Compiling cast5 v0.11.1
+2026-12-16T16:04:14.1898548Z    Compiling md-5 v0.10.6
+2026-12-16T16:04:14.2538351Z    Compiling ripemd v0.1.3
+2026-12-16T16:04:14.3968307Z    Compiling block-padding v0.3.3
+2026-12-16T16:04:14.4508099Z    Compiling nom v8.0.0
+2026-12-16T16:04:14.9068883Z    Compiling buffer-redux v2.0.0
+2026-12-16T16:04:15.0738443Z    Compiling serde_spanned v1.1.3
+2026-12-16T16:04:15.1388418Z    Compiling toml_datetime v0.7.5+spec-1.1.0
+2026-12-16T16:04:15.3738006Z    Compiling base64 v0.22.1
+2026-12-16T16:04:15.6266185Z    Compiling fallible-streaming-iterator v0.1.9
+2026-12-16T16:04:15.6947979Z    Compiling linux-raw-sys v0.12.1
+2026-12-16T16:04:16.7002230Z    Compiling slab v0.4.12
+2026-12-16T16:04:16.7062401Z    Compiling santa v0.1.1 (/build/santa)
+2026-12-16T16:04:16.7748959Z    Compiling fallible-iterator v0.3.0
+2026-12-16T16:04:16.7898586Z    Compiling futures-task v0.3.34
+2026-12-16T16:04:16.8711060Z    Compiling replace_with v0.1.8
+2026-12-16T16:04:16.9058893Z    Compiling hex v0.4.3
+2026-12-16T16:04:17.0114553Z    Compiling winnow v0.7.15
+2026-12-16T16:04:17.0665864Z    Compiling twox-hash v2.1.5
+2026-12-16T16:04:17.1278254Z    Compiling ruzstd v0.9.1
+2026-12-16T16:04:18.2348490Z    Compiling pgp v0.22.1
+2026-12-16T16:04:18.4198392Z    Compiling toml v0.9.12+spec-1.1.0
+2026-12-16T16:04:18.5507869Z    Compiling futures-util v0.3.34
+2026-12-16T16:04:19.9227960Z    Compiling clap v4.6.10
+2026-12-16T16:04:19.9449244Z    Compiling tokio-rustls v0.26.6
+2026-12-16T16:04:20.1158358Z    Compiling tar v0.4.46
+2026-12-16T16:04:21.2037188Z    Compiling hyper-util v0.1.22
+2026-12-16T16:04:21.3027306Z    Compiling lzma-rs v0.3.0
+2026-12-16T16:04:21.6182537Z    Compiling http-body-util v0.1.5
+2026-12-16T16:04:37.1178448Z    Compiling rusqlite v0.44.0
+2026-12-16T16:05:39.4836821Z     Finished `release` profile [optimized] target(s) in 1m 52s
+2026-12-16T16:05:39.8128611Z == clone 1: build x86_64 packages
+2026-12-16T16:05:39.9087732Z Unable to find image 'debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2' locally
+2026-12-16T16:05:40.0488362Z docker.io/library/debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2: Pulling from library/debian
+2026-12-16T16:05:40.1141218Z 133e21d3e00f: Pulling fs layer
+2026-12-16T16:05:40.6293815Z 133e21d3e00f: Verifying Checksum
+2026-12-16T16:05:40.6294198Z 133e21d3e00f: Download complete
+2026-12-16T16:05:41.4988831Z 133e21d3e00f: Pull complete
+2026-12-16T16:05:41.5011764Z Digest: sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+2026-12-16T16:05:41.5014361Z Status: Downloaded newer image for debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+2026-12-16T16:05:43.8052085Z debconf: unable to initialize frontend: Dialog
+2026-12-16T16:05:43.8052807Z debconf: (TERM is not set, so the dialog frontend is not usable.)
+2026-12-16T16:05:43.8053356Z debconf: falling back to frontend: Readline
+2026-12-16T16:05:43.8053842Z debconf: unable to initialize frontend: Readline
+2026-12-16T16:05:43.8067973Z debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 22.)
+2026-12-16T16:05:43.8070159Z debconf: falling back to frontend: Teletype
+2026-12-16T16:05:43.8084821Z debconf: unable to initialize frontend: Teletype
+2026-12-16T16:05:43.8085313Z debconf: (This frontend requires a controlling tty.)
+2026-12-16T16:05:43.8085742Z debconf: falling back to frontend: Noninteractive
+2026-12-16T16:05:50.2245133Z == clone 1: build aarch64 packages
+2026-12-16T16:05:52.3772362Z debconf: unable to initialize frontend: Dialog
+2026-12-16T16:05:52.3773366Z debconf: (TERM is not set, so the dialog frontend is not usable.)
+2026-12-16T16:05:52.3773972Z debconf: falling back to frontend: Readline
+2026-12-16T16:05:52.3774818Z debconf: unable to initialize frontend: Readline
+2026-12-16T16:05:52.3776805Z debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 22.)
+2026-12-16T16:05:52.3778033Z debconf: falling back to frontend: Teletype
+2026-12-16T16:05:52.3803117Z debconf: unable to initialize frontend: Teletype
+2026-12-16T16:05:52.3803699Z debconf: (This frontend requires a controlling tty.)
+2026-12-16T16:05:52.3804123Z debconf: falling back to frontend: Noninteractive
+2026-12-16T16:05:57.2179415Z == clone 2: build x86_64 binary
+2026-12-16T16:06:09.0309870Z    Compiling proc-macro2 v1.0.107
+2026-12-16T16:06:09.0310552Z    Compiling unicode-ident v1.0.27
+2026-12-16T16:06:09.0311177Z    Compiling quote v1.0.47
+2026-12-16T16:06:09.0311508Z    Compiling libc v0.2.191
+2026-12-16T16:06:09.0784956Z    Compiling cfg-if v1.0.5
+2026-12-16T16:06:09.0978347Z    Compiling version_check v0.9.5
+2026-12-16T16:06:09.1247287Z    Compiling typenum v1.20.1
+2026-12-16T16:06:09.2408606Z    Compiling generic-array v0.14.7
+2026-12-16T16:06:09.3078800Z    Compiling subtle v2.6.1
+2026-12-16T16:06:09.3838151Z    Compiling const-oid v0.9.6
+2026-12-16T16:06:09.5886242Z    Compiling serde_core v1.0.230
+2026-12-16T16:06:09.6344036Z    Compiling syn v2.0.119
+2026-12-16T16:06:09.6384283Z    Compiling syn v3.0.10
+2026-12-16T16:06:09.9535758Z    Compiling getrandom v0.2.17
+2026-12-16T16:06:10.0674038Z    Compiling rand_core v0.6.4
+2026-12-16T16:06:10.1928121Z    Compiling base64ct v1.8.3
+2026-12-16T16:06:10.3858452Z    Compiling cpufeatures v0.2.17
+2026-12-16T16:06:10.4114790Z    Compiling serde v1.0.230
+2026-12-16T16:06:10.5450777Z    Compiling pem-rfc7468 v0.7.0
+2026-12-16T16:06:10.8017775Z    Compiling itoa v1.0.19
+2026-12-16T16:06:10.9048732Z    Compiling radium v0.7.0
+2026-12-16T16:06:11.0080996Z    Compiling tap v1.0.1
+2026-12-16T16:06:11.0484108Z    Compiling wyz v0.5.1
+2026-12-16T16:06:11.2575844Z    Compiling zmij v1.0.23
+2026-12-16T16:06:11.3592914Z    Compiling find-msvc-tools v0.1.18
+2026-12-16T16:06:11.3718214Z    Compiling memchr v2.8.4
+2026-12-16T16:06:11.4837827Z    Compiling funty v2.0.0
+2026-12-16T16:06:12.0027592Z    Compiling bytes v1.12.2
+2026-12-16T16:06:12.1115019Z    Compiling base16ct v0.2.0
+2026-12-16T16:06:12.1987571Z    Compiling shlex v2.0.1
+2026-12-16T16:06:12.2974242Z    Compiling cc v1.14.0
+2026-12-16T16:06:12.5018126Z    Compiling bitvec v1.1.1
+2026-12-16T16:06:12.9171928Z    Compiling serde_derive v1.0.230
+2026-12-16T16:06:13.2069964Z    Compiling zeroize_derive v1.5.0
+2026-12-16T16:06:13.5355756Z    Compiling zeroize v1.9.2
+2026-12-16T16:06:13.6220384Z    Compiling der v0.7.10
+2026-12-16T16:06:13.8819663Z    Compiling serde_json v1.0.157
+2026-12-16T16:06:14.0088410Z    Compiling crypto-common v0.1.7
+2026-12-16T16:06:14.0572635Z    Compiling block-buffer v0.10.4
+2026-12-16T16:06:14.1106893Z    Compiling digest v0.10.7
+2026-12-16T16:06:14.1137837Z    Compiling inout v0.1.4
+2026-12-16T16:06:14.1723726Z    Compiling cipher v0.4.4
+2026-12-16T16:06:14.2234309Z    Compiling hmac v0.12.1
+2026-12-16T16:06:14.2848047Z    Compiling signature v2.2.0
+2026-12-16T16:06:14.2981593Z    Compiling ff v0.13.1
+2026-12-16T16:06:14.3394120Z    Compiling spki v0.7.3
+2026-12-16T16:06:14.3629166Z    Compiling group v0.13.0
+2026-12-16T16:06:14.4444044Z    Compiling pkcs8 v0.10.2
+2026-12-16T16:06:14.4650598Z    Compiling hkdf v0.12.4
+2026-12-16T16:06:14.6858581Z    Compiling crypto-bigint v0.5.5
+2026-12-16T16:06:15.0058445Z    Compiling autocfg v1.5.2
+2026-12-16T16:06:15.2347532Z    Compiling zerocopy v0.8.66
+2026-12-16T16:06:15.4169405Z    Compiling serdect v0.2.0
+2026-12-16T16:06:15.4208226Z    Compiling libm v0.2.16
+2026-12-16T16:06:15.4938610Z    Compiling sec1 v0.7.3
+2026-12-16T16:06:15.5571192Z    Compiling num-traits v0.2.19
+2026-12-16T16:06:15.6278409Z    Compiling heck v0.5.0
+2026-12-16T16:06:15.7109279Z    Compiling elliptic-curve v0.13.8
+2026-12-16T16:06:15.9576075Z    Compiling rfc6979 v0.4.0
+2026-12-16T16:06:16.0058048Z    Compiling sha2 v0.10.9
+2026-12-16T16:06:16.1851686Z    Compiling smallvec v1.16.6
+2026-12-16T16:06:16.3184872Z    Compiling semver v1.0.28
+2026-12-16T16:06:16.4784991Z    Compiling ident_case v1.0.1
+2026-12-16T16:06:16.4957159Z    Compiling fnv v1.0.7
+2026-12-16T16:06:16.5193794Z    Compiling strsim v0.11.1
+2026-12-16T16:06:16.5215607Z    Compiling unicode-segmentation v1.14.0
+2026-12-16T16:06:16.6928746Z    Compiling darling_core v0.20.11
+2026-12-16T16:06:16.7528088Z    Compiling convert_case v0.10.0
+2026-12-16T16:06:16.7844589Z    Compiling rustc_version v0.4.1
+2026-12-16T16:06:16.9385498Z    Compiling ring v0.17.14
+2026-12-16T16:06:17.2023679Z    Compiling pin-project-lite v0.2.19
+2026-12-16T16:06:17.2358236Z    Compiling rustversion v1.0.23
+2026-12-16T16:06:17.3748472Z    Compiling unicode-xid v0.2.6
+2026-12-16T16:06:17.4124862Z    Compiling derive_more-impl v2.1.1
+2026-12-16T16:06:17.4334337Z    Compiling num-integer v0.1.47
+2026-12-16T16:06:18.4916626Z    Compiling ppv-lite86 v0.2.21
+2026-12-16T16:06:18.5107128Z    Compiling curve25519-dalek v4.1.3
+2026-12-16T16:06:18.5212214Z    Compiling darling_macro v0.20.11
+2026-12-16T16:06:18.5913102Z    Compiling ecdsa v0.16.9
+2026-12-16T16:06:18.6605514Z    Compiling errno v0.3.15
+2026-12-16T16:06:18.7254183Z    Compiling rand_chacha v0.3.1
+2026-12-16T16:06:18.7298228Z    Compiling thiserror v2.0.21
+2026-12-16T16:06:18.8602281Z    Compiling num-bigint-dig v0.8.6
+2026-12-16T16:06:18.9009344Z    Compiling spin v0.9.9
+2026-12-16T16:06:18.9399946Z    Compiling rand v0.8.8
+2026-12-16T16:06:18.9453994Z    Compiling lazy_static v1.5.1
+2026-12-16T16:06:18.9613026Z    Compiling signal-hook-registry v1.4.9
+2026-12-16T16:06:19.1095628Z    Compiling darling v0.20.11
+2026-12-16T16:06:19.1418288Z    Compiling num-iter v0.1.46
+2026-12-16T16:06:19.1853142Z    Compiling primeorder v0.13.6
+2026-12-16T16:06:19.3388434Z    Compiling ctr v0.9.2
+2026-12-16T16:06:19.4267092Z    Compiling universal-hash v0.5.1
+2026-12-16T16:06:19.4377034Z    Compiling aead v0.5.2
+2026-12-16T16:06:19.4393801Z    Compiling curve25519-dalek-derive v0.1.1
+2026-12-16T16:06:19.4761050Z    Compiling tokio-macros v2.7.2
+2026-12-16T16:06:19.4999451Z    Compiling thiserror-impl v2.0.21
+2026-12-16T16:06:19.7367031Z    Compiling http v1.6.0
+2026-12-16T16:06:19.8287420Z    Compiling mio v1.2.6
+2026-12-16T16:06:20.2048180Z    Compiling socket2 v0.6.7
+2026-12-16T16:06:20.2720683Z    Compiling untrusted v0.9.0
+2026-12-16T16:06:20.3120845Z    Compiling pkg-config v0.3.34
+2026-12-16T16:06:20.6053777Z    Compiling once_cell v1.21.4
+2026-12-16T16:06:20.6424874Z    Compiling futures-core v0.3.34
+2026-12-16T16:06:20.6808172Z    Compiling httparse v1.10.1
+2026-12-16T16:06:20.6983877Z    Compiling crc32fast v1.5.6
+2026-12-16T16:06:20.7199223Z    Compiling vcpkg v0.2.15
+2026-12-16T16:06:20.7844417Z    Compiling opaque-debug v0.3.1
+2026-12-16T16:06:20.8010139Z    Compiling byteorder v1.5.1
+2026-12-16T16:06:20.8139831Z    Compiling polyval v0.6.2
+2026-12-16T16:06:20.9365191Z    Compiling tokio v1.54.2
+2026-12-16T16:06:20.9400067Z    Compiling http-body v1.1.0
+2026-12-16T16:06:21.1416258Z    Compiling libsqlite3-sys v0.41.0
+2026-12-16T16:06:22.1288390Z    Compiling derive_builder_core v0.20.2
+2026-12-16T16:06:22.7567951Z    Compiling derive_more v2.1.1
+2026-12-16T16:06:22.7808084Z    Compiling strum_macros v0.28.0
+2026-12-16T16:06:23.1332909Z    Compiling aes v0.8.4
+2026-12-16T16:06:23.2338245Z    Compiling dbl v0.3.2
+2026-12-16T16:06:23.2784293Z    Compiling rustls-pki-types v1.16.0
+2026-12-16T16:06:23.6017737Z    Compiling getset v0.1.8
+2026-12-16T16:06:23.7181337Z    Compiling keccak v0.1.6
+2026-12-16T16:06:23.8363289Z    Compiling filetime v0.2.30
+2026-12-16T16:06:23.9045440Z    Compiling simd-adler32 v0.3.10
+2026-12-16T16:06:23.9398390Z    Compiling foldhash v0.2.0
+2026-12-16T16:06:24.0136856Z    Compiling log v0.4.35
+2026-12-16T16:06:24.0351472Z    Compiling crc-catalog v2.5.0
+2026-12-16T16:06:24.0705144Z    Compiling strum v0.28.0
+2026-12-16T16:06:24.1073191Z    Compiling adler2 v2.0.1
+2026-12-16T16:06:24.1111051Z    Compiling try-lock v0.2.5
+2026-12-16T16:06:24.1224597Z    Compiling rustls v0.23.49
+2026-12-16T16:06:24.1409283Z    Compiling bitfields v3.2.4
+2026-12-16T16:06:24.1593654Z    Compiling miniz_oxide v0.9.1
+2026-12-16T16:06:24.1712428Z    Compiling want v0.3.2
+2026-12-16T16:06:24.2358916Z    Compiling bitfields-impl v3.2.4
+2026-12-16T16:06:24.2606428Z    Compiling crc v3.4.0
+2026-12-16T16:06:24.3665857Z    Compiling hashbrown v0.17.2
+2026-12-16T16:06:24.8198882Z    Compiling sha3 v0.10.9
+2026-12-16T16:06:24.8798311Z    Compiling rustls-webpki v0.103.17
+2026-12-16T16:06:25.0388922Z    Compiling cmac v0.7.2
+2026-12-16T16:06:25.0888525Z    Compiling derive_builder_macro v0.20.2
+2026-12-16T16:06:26.0598245Z    Compiling ghash v0.5.1
+2026-12-16T16:06:26.2027672Z    Compiling snafu-derive v0.9.2
+2026-12-16T16:06:26.3490686Z    Compiling serdect v0.3.0
+2026-12-16T16:06:26.4220519Z    Compiling pkcs1 v0.7.5
+2026-12-16T16:06:26.8770619Z    Compiling ed25519 v2.2.3
+2026-12-16T16:06:26.9808779Z    Compiling sha1 v0.10.7
+2026-12-16T16:06:26.9868344Z    Compiling blake2 v0.10.6
+2026-12-16T16:06:27.1419851Z    Compiling num_enum_derive v0.7.6
+2026-12-16T16:06:27.2865350Z    Compiling password-hash v0.5.0
+2026-12-16T16:06:27.5459043Z    Compiling bitflags v2.13.2
+2026-12-16T16:06:27.6445273Z    Compiling clap_lex v1.1.2
+2026-12-16T16:06:27.6804600Z    Compiling anstyle v1.0.15
+2026-12-16T16:06:27.7923360Z    Compiling rustix v1.1.6
+2026-12-16T16:06:27.8007333Z    Compiling atomic-waker v1.1.2
+2026-12-16T16:06:27.8347483Z    Compiling zlib-rs v0.6.9
+2026-12-16T16:06:27.9299145Z    Compiling winnow v1.0.5
+2026-12-16T16:06:28.0855028Z    Compiling httpdate v1.0.3
+2026-12-16T16:06:28.1600164Z    Compiling hyper v1.13.1
+2026-12-16T16:06:28.2533620Z    Compiling toml_parser v1.1.7+spec-1.1.0
+2026-12-16T16:06:29.0596724Z    Compiling clap_builder v4.6.10
+2026-12-16T16:06:29.5672240Z    Compiling flate2 v1.1.11
+2026-12-16T16:06:29.8788138Z    Compiling num_enum v0.7.6
+2026-12-16T16:06:29.9106191Z    Compiling snafu v0.9.2
+2026-12-16T16:06:30.1655312Z    Compiling argon2 v0.5.3
+2026-12-16T16:06:30.2773513Z    Compiling sha1-checked v0.10.0
+2026-12-16T16:06:30.5496962Z    Compiling ed25519-dalek v2.2.0
+2026-12-16T16:06:30.6195346Z    Compiling rsa v0.9.10
+2026-12-16T16:06:30.7530492Z    Compiling cx448 v0.1.1
+2026-12-16T16:06:31.3801331Z    Compiling aes-gcm v0.10.3
+2026-12-16T16:06:32.6501122Z    Compiling derive_builder v0.20.2
+2026-12-16T16:06:32.6937978Z    Compiling eax v0.5.0
+2026-12-16T16:06:32.9228748Z    Compiling hashlink v0.12.3
+2026-12-16T16:06:33.1163706Z    Compiling aes-kw v0.2.1
+2026-12-16T16:06:33.1249949Z    Compiling dsa v0.6.3
+2026-12-16T16:06:33.2131870Z    Compiling x25519-dalek v2.0.1
+2026-12-16T16:06:33.2674490Z    Compiling blowfish v0.9.1
+2026-12-16T16:06:33.3298454Z    Compiling camellia v0.1.0
+2026-12-16T16:06:33.4329462Z    Compiling k256 v0.13.4
+2026-12-16T16:06:33.5097541Z    Compiling ocb3 v0.1.0
+2026-12-16T16:06:33.5956107Z    Compiling p384 v0.13.1
+2026-12-16T16:06:34.3988646Z    Compiling p256 v0.13.2
+2026-12-16T16:06:34.4265331Z    Compiling p521 v0.13.3
+2026-12-16T16:06:34.7808996Z    Compiling clap_derive v4.6.9
+2026-12-16T16:06:35.6821187Z    Compiling cfb-mode v0.8.2
+2026-12-16T16:06:35.7526078Z    Compiling twofish v0.7.1
+2026-12-16T16:06:35.8434825Z    Compiling cast5 v0.11.1
+2026-12-16T16:06:35.9168445Z    Compiling des v0.8.1
+2026-12-16T16:06:36.0068054Z    Compiling idea v0.5.1
+2026-12-16T16:06:36.0788244Z    Compiling md-5 v0.10.6
+2026-12-16T16:06:36.0808090Z    Compiling ripemd v0.1.3
+2026-12-16T16:06:36.1338006Z    Compiling block-padding v0.3.3
+2026-12-16T16:06:36.1808120Z    Compiling buffer-redux v2.0.0
+2026-12-16T16:06:36.3278221Z    Compiling nom v8.0.0
+2026-12-16T16:06:36.7258347Z    Compiling serde_spanned v1.1.3
+2026-12-16T16:06:36.7861579Z    Compiling toml_datetime v0.7.5+spec-1.1.0
+2026-12-16T16:06:37.0188623Z    Compiling slab v0.4.12
+2026-12-16T16:06:37.1110422Z    Compiling twox-hash v2.1.5
+2026-12-16T16:06:37.1710209Z    Compiling linux-raw-sys v0.12.1
+2026-12-16T16:06:38.0955093Z    Compiling futures-task v0.3.34
+2026-12-16T16:06:38.1714826Z    Compiling santa v0.1.1 (/build/santa)
+2026-12-16T16:06:38.2408794Z    Compiling base64 v0.22.1
+2026-12-16T16:06:38.4817030Z    Compiling replace_with v0.1.8
+2026-12-16T16:06:38.5155240Z    Compiling fallible-streaming-iterator v0.1.9
+2026-12-16T16:06:38.5698288Z    Compiling hex v0.4.3
+2026-12-16T16:06:38.5778144Z    Compiling winnow v0.7.15
+2026-12-16T16:06:38.7218552Z    Compiling fallible-iterator v0.3.0
+2026-12-16T16:06:38.9518459Z    Compiling pgp v0.22.1
+2026-12-16T16:06:39.1041066Z    Compiling futures-util v0.3.34
+2026-12-16T16:06:39.8978234Z    Compiling toml v0.9.12+spec-1.1.0
+2026-12-16T16:06:41.1008564Z    Compiling ruzstd v0.9.1
+2026-12-16T16:06:42.4991739Z    Compiling clap v4.6.10
+2026-12-16T16:06:42.5245241Z    Compiling tokio-rustls v0.26.6
+2026-12-16T16:06:42.6837893Z    Compiling tar v0.4.46
+2026-12-16T16:06:43.6758705Z    Compiling hyper-util v0.1.22
+2026-12-16T16:06:43.7279445Z    Compiling lzma-rs v0.3.0
+2026-12-16T16:06:43.7768994Z    Compiling http-body-util v0.1.5
+2026-12-16T16:06:56.2310450Z    Compiling rusqlite v0.44.0
+2026-12-16T16:07:54.0893711Z     Finished `release` profile [optimized] target(s) in 1m 45s
+2026-12-16T16:07:54.4077874Z == clone 2: build aarch64 binary
+2026-12-16T16:08:06.1646081Z    Compiling proc-macro2 v1.0.107
+2026-12-16T16:08:06.1647124Z    Compiling unicode-ident v1.0.27
+2026-12-16T16:08:06.1647932Z    Compiling quote v1.0.47
+2026-12-16T16:08:06.1677354Z    Compiling libc v0.2.191
+2026-12-16T16:08:06.2077806Z    Compiling cfg-if v1.0.5
+2026-12-16T16:08:06.2290226Z    Compiling version_check v0.9.5
+2026-12-16T16:08:06.2687889Z    Compiling typenum v1.20.1
+2026-12-16T16:08:06.3884368Z    Compiling generic-array v0.14.7
+2026-12-16T16:08:06.4597134Z    Compiling subtle v2.6.1
+2026-12-16T16:08:06.5388705Z    Compiling const-oid v0.9.6
+2026-12-16T16:08:06.7454122Z    Compiling syn v2.0.119
+2026-12-16T16:08:06.7501860Z    Compiling syn v3.0.10
+2026-12-16T16:08:06.7718616Z    Compiling serde_core v1.0.230
+2026-12-16T16:08:07.0758181Z    Compiling getrandom v0.2.17
+2026-12-16T16:08:07.1908325Z    Compiling rand_core v0.6.4
+2026-12-16T16:08:07.3166382Z    Compiling base64ct v1.8.3
+2026-12-16T16:08:07.5088804Z    Compiling cpufeatures v0.2.17
+2026-12-16T16:08:07.5363118Z    Compiling serde v1.0.230
+2026-12-16T16:08:07.6571313Z    Compiling pem-rfc7468 v0.7.0
+2026-12-16T16:08:07.9268165Z    Compiling itoa v1.0.19
+2026-12-16T16:08:08.0265306Z    Compiling radium v0.7.0
+2026-12-16T16:08:08.1157576Z    Compiling tap v1.0.1
+2026-12-16T16:08:08.1527662Z    Compiling wyz v0.5.1
+2026-12-16T16:08:08.3697510Z    Compiling base16ct v0.2.0
+2026-12-16T16:08:08.4568261Z    Compiling funty v2.0.0
+2026-12-16T16:08:08.5719010Z    Compiling bytes v1.12.2
+2026-12-16T16:08:09.0698378Z    Compiling find-msvc-tools v0.1.18
+2026-12-16T16:08:09.0903970Z    Compiling memchr v2.8.4
+2026-12-16T16:08:09.2004136Z    Compiling shlex v2.0.1
+2026-12-16T16:08:09.2875689Z    Compiling zmij v1.0.23
+2026-12-16T16:08:09.3964814Z    Compiling cc v1.14.0
+2026-12-16T16:08:09.5441064Z    Compiling bitvec v1.1.1
+2026-12-16T16:08:09.9777994Z    Compiling serde_derive v1.0.230
+2026-12-16T16:08:10.2774925Z    Compiling zeroize_derive v1.5.0
+2026-12-16T16:08:10.5674744Z    Compiling zeroize v1.9.2
+2026-12-16T16:08:10.7037499Z    Compiling der v0.7.10
+2026-12-16T16:08:10.9098887Z    Compiling serde_json v1.0.157
+2026-12-16T16:08:11.0016145Z    Compiling ff v0.13.1
+2026-12-16T16:08:11.0360630Z    Compiling crypto-common v0.1.7
+2026-12-16T16:08:11.0560710Z    Compiling block-buffer v0.10.4
+2026-12-16T16:08:11.0877512Z    Compiling inout v0.1.4
+2026-12-16T16:08:11.1138056Z    Compiling digest v0.10.7
+2026-12-16T16:08:11.1438542Z    Compiling cipher v0.4.4
+2026-12-16T16:08:11.2291690Z    Compiling hmac v0.12.1
+2026-12-16T16:08:11.2638617Z    Compiling signature v2.2.0
+2026-12-16T16:08:11.3158452Z    Compiling hkdf v0.12.4
+2026-12-16T16:08:11.4348585Z    Compiling group v0.13.0
+2026-12-16T16:08:11.5179524Z    Compiling spki v0.7.3
+2026-12-16T16:08:11.6374300Z    Compiling pkcs8 v0.10.2
+2026-12-16T16:08:11.8865951Z    Compiling crypto-bigint v0.5.5
+2026-12-16T16:08:12.1579142Z    Compiling autocfg v1.5.2
+2026-12-16T16:08:12.3878263Z    Compiling zerocopy v0.8.66
+2026-12-16T16:08:12.4504800Z    Compiling serdect v0.2.0
+2026-12-16T16:08:12.5335921Z    Compiling sec1 v0.7.3
+2026-12-16T16:08:12.5484923Z    Compiling libm v0.2.16
+2026-12-16T16:08:12.6723146Z    Compiling num-traits v0.2.19
+2026-12-16T16:08:12.6796068Z    Compiling elliptic-curve v0.13.8
+2026-12-16T16:08:12.7295207Z    Compiling heck v0.5.0
+2026-12-16T16:08:13.1230708Z    Compiling rfc6979 v0.4.0
+2026-12-16T16:08:13.1417876Z    Compiling sha2 v0.10.9
+2026-12-16T16:08:13.1684566Z    Compiling strsim v0.11.1
+2026-12-16T16:08:13.3446114Z    Compiling fnv v1.0.7
+2026-12-16T16:08:13.3739018Z    Compiling smallvec v1.16.6
+2026-12-16T16:08:13.4343955Z    Compiling unicode-segmentation v1.14.0
+2026-12-16T16:08:13.5034657Z    Compiling ident_case v1.0.1
+2026-12-16T16:08:13.5482680Z    Compiling semver v1.0.28
+2026-12-16T16:08:13.7074862Z    Compiling rustc_version v0.4.1
+2026-12-16T16:08:13.7324714Z    Compiling convert_case v0.10.0
+2026-12-16T16:08:13.7683727Z    Compiling darling_core v0.20.11
+2026-12-16T16:08:13.8849574Z    Compiling ring v0.17.14
+2026-12-16T16:08:14.1275903Z    Compiling unicode-xid v0.2.6
+2026-12-16T16:08:14.1650483Z    Compiling rustversion v1.0.23
+2026-12-16T16:08:14.2986319Z    Compiling pin-project-lite v0.2.19
+2026-12-16T16:08:14.3395377Z    Compiling num-integer v0.1.47
+2026-12-16T16:08:14.3412570Z    Compiling derive_more-impl v2.1.1
+2026-12-16T16:08:15.3875543Z    Compiling curve25519-dalek v4.1.3
+2026-12-16T16:08:15.4776024Z    Compiling ecdsa v0.16.9
+2026-12-16T16:08:15.5291076Z    Compiling ppv-lite86 v0.2.21
+2026-12-16T16:08:15.5818808Z    Compiling darling_macro v0.20.11
+2026-12-16T16:08:15.6715650Z    Compiling rand_chacha v0.3.1
+2026-12-16T16:08:15.7176396Z    Compiling errno v0.3.15
+2026-12-16T16:08:15.7793157Z    Compiling thiserror v2.0.21
+2026-12-16T16:08:15.7826063Z    Compiling spin v0.9.9
+2026-12-16T16:08:15.8323686Z    Compiling num-bigint-dig v0.8.6
+2026-12-16T16:08:15.8906134Z    Compiling lazy_static v1.5.1
+2026-12-16T16:08:15.9157796Z    Compiling rand v0.8.8
+2026-12-16T16:08:15.9469604Z    Compiling signal-hook-registry v1.4.9
+2026-12-16T16:08:16.1308330Z    Compiling darling v0.20.11
+2026-12-16T16:08:16.1688727Z    Compiling num-iter v0.1.46
+2026-12-16T16:08:16.3536091Z    Compiling primeorder v0.13.6
+2026-12-16T16:08:16.4811757Z    Compiling ctr v0.9.2
+2026-12-16T16:08:16.5134909Z    Compiling aead v0.5.2
+2026-12-16T16:08:16.5324975Z    Compiling universal-hash v0.5.1
+2026-12-16T16:08:16.5650265Z    Compiling thiserror-impl v2.0.21
+2026-12-16T16:08:16.5747540Z    Compiling tokio-macros v2.7.2
+2026-12-16T16:08:16.5769771Z    Compiling http v1.6.0
+2026-12-16T16:08:16.8417931Z    Compiling socket2 v0.6.7
+2026-12-16T16:08:16.9125910Z    Compiling mio v1.2.6
+2026-12-16T16:08:17.2819276Z    Compiling once_cell v1.21.4
+2026-12-16T16:08:17.2850679Z    Compiling pkg-config v0.3.34
+2026-12-16T16:08:17.3485480Z    Compiling futures-core v0.3.34
+2026-12-16T16:08:17.3992221Z    Compiling untrusted v0.9.0
+2026-12-16T16:08:17.4082793Z    Compiling crc32fast v1.5.6
+2026-12-16T16:08:17.4401267Z    Compiling vcpkg v0.2.15
+2026-12-16T16:08:17.4983370Z    Compiling opaque-debug v0.3.1
+2026-12-16T16:08:17.5151865Z    Compiling httparse v1.10.1
+2026-12-16T16:08:17.5421464Z    Compiling byteorder v1.5.1
+2026-12-16T16:08:17.6244331Z    Compiling polyval v0.6.2
+2026-12-16T16:08:17.7108443Z    Compiling http-body v1.1.0
+2026-12-16T16:08:17.7153679Z    Compiling tokio v1.54.2
+2026-12-16T16:08:17.8456349Z    Compiling libsqlite3-sys v0.41.0
+2026-12-16T16:08:18.8058253Z    Compiling derive_builder_core v0.20.2
+2026-12-16T16:08:19.4738142Z    Compiling derive_more v2.1.1
+2026-12-16T16:08:19.5028471Z    Compiling strum_macros v0.28.0
+2026-12-16T16:08:19.7730530Z    Compiling aes v0.8.4
+2026-12-16T16:08:19.8902507Z    Compiling dbl v0.3.2
+2026-12-16T16:08:19.9334262Z    Compiling rustls-pki-types v1.16.0
+2026-12-16T16:08:20.0414788Z    Compiling getset v0.1.8
+2026-12-16T16:08:20.3581142Z    Compiling keccak v0.1.6
+2026-12-16T16:08:20.3725018Z    Compiling log v0.4.35
+2026-12-16T16:08:20.4651179Z    Compiling try-lock v0.2.5
+2026-12-16T16:08:20.4736693Z    Compiling crc-catalog v2.5.0
+2026-12-16T16:08:20.4958055Z    Compiling simd-adler32 v0.3.10
+2026-12-16T16:08:20.5097939Z    Compiling rustls v0.23.49
+2026-12-16T16:08:20.5613350Z    Compiling strum v0.28.0
+2026-12-16T16:08:20.6022921Z    Compiling bitfields v3.2.4
+2026-12-16T16:08:20.6183813Z    Compiling adler2 v2.0.1
+2026-12-16T16:08:20.6766334Z    Compiling foldhash v0.2.0
+2026-12-16T16:08:20.7208253Z    Compiling filetime v0.2.30
+2026-12-16T16:08:20.7508083Z    Compiling hashbrown v0.17.2
+2026-12-16T16:08:20.8207566Z    Compiling miniz_oxide v0.9.1
+2026-12-16T16:08:20.8228317Z    Compiling bitfields-impl v3.2.4
+2026-12-16T16:08:21.1948309Z    Compiling crc v3.4.0
+2026-12-16T16:08:21.3023543Z    Compiling want v0.3.2
+2026-12-16T16:08:21.3766682Z    Compiling sha3 v0.10.9
+2026-12-16T16:08:21.5567143Z    Compiling rustls-webpki v0.103.17
+2026-12-16T16:08:21.6014287Z    Compiling cmac v0.7.2
+2026-12-16T16:08:21.6486700Z    Compiling derive_builder_macro v0.20.2
+2026-12-16T16:08:22.5221214Z    Compiling ghash v0.5.1
+2026-12-16T16:08:23.0868018Z    Compiling snafu-derive v0.9.2
+2026-12-16T16:08:23.1813300Z    Compiling serdect v0.3.0
+2026-12-16T16:08:23.2588165Z    Compiling pkcs1 v0.7.5
+2026-12-16T16:08:23.7178930Z    Compiling ed25519 v2.2.3
+2026-12-16T16:08:23.7463756Z    Compiling sha1 v0.10.7
+2026-12-16T16:08:23.8168354Z    Compiling blake2 v0.10.6
+2026-12-16T16:08:23.8545009Z    Compiling num_enum_derive v0.7.6
+2026-12-16T16:08:24.1224468Z    Compiling password-hash v0.5.0
+2026-12-16T16:08:24.4046963Z    Compiling rustix v1.1.6
+2026-12-16T16:08:24.4097727Z    Compiling winnow v1.0.5
+2026-12-16T16:08:24.4725342Z    Compiling httpdate v1.0.3
+2026-12-16T16:08:24.5531759Z    Compiling bitflags v2.13.2
+2026-12-16T16:08:24.6638474Z    Compiling atomic-waker v1.1.2
+2026-12-16T16:08:24.7065128Z    Compiling clap_lex v1.1.2
+2026-12-16T16:08:24.7514345Z    Compiling anstyle v1.0.15
+2026-12-16T16:08:24.8485379Z    Compiling zlib-rs v0.6.9
+2026-12-16T16:08:24.8834550Z    Compiling clap_builder v4.6.10
+2026-12-16T16:08:25.0018162Z    Compiling hyper v1.13.1
+2026-12-16T16:08:26.4269714Z    Compiling toml_parser v1.1.7+spec-1.1.0
+2026-12-16T16:08:27.1777483Z    Compiling flate2 v1.1.11
+2026-12-16T16:08:27.3472559Z    Compiling num_enum v0.7.6
+2026-12-16T16:08:27.3785687Z    Compiling snafu v0.9.2
+2026-12-16T16:08:27.5012736Z    Compiling argon2 v0.5.3
+2026-12-16T16:08:27.6387334Z    Compiling sha1-checked v0.10.0
+2026-12-16T16:08:27.8713670Z    Compiling ed25519-dalek v2.2.0
+2026-12-16T16:08:27.9817283Z    Compiling rsa v0.9.10
+2026-12-16T16:08:28.0706309Z    Compiling cx448 v0.1.1
+2026-12-16T16:08:28.7160691Z    Compiling aes-gcm v0.10.3
+2026-12-16T16:08:29.0270255Z    Compiling derive_builder v0.20.2
+2026-12-16T16:08:29.0687785Z    Compiling eax v0.5.0
+2026-12-16T16:08:29.1885834Z    Compiling hashlink v0.12.3
+2026-12-16T16:08:29.4975603Z    Compiling aes-kw v0.2.1
+2026-12-16T16:08:29.5847127Z    Compiling dsa v0.6.3
+2026-12-16T16:08:29.9590390Z    Compiling x25519-dalek v2.0.1
+2026-12-16T16:08:29.9683249Z    Compiling blowfish v0.9.1
+2026-12-16T16:08:30.0198983Z    Compiling camellia v0.1.0
+2026-12-16T16:08:30.0302798Z    Compiling k256 v0.13.4
+2026-12-16T16:08:30.1206368Z    Compiling ocb3 v0.1.0
+2026-12-16T16:08:30.2069262Z    Compiling p384 v0.13.1
+2026-12-16T16:08:31.0298306Z    Compiling p256 v0.13.2
+2026-12-16T16:08:31.0451347Z    Compiling p521 v0.13.3
+2026-12-16T16:08:31.4088385Z    Compiling clap_derive v4.6.9
+2026-12-16T16:08:32.3228753Z    Compiling cast5 v0.11.1
+2026-12-16T16:08:32.5985716Z    Compiling twofish v0.7.1
+2026-12-16T16:08:32.6284509Z    Compiling idea v0.5.1
+2026-12-16T16:08:32.6976238Z    Compiling des v0.8.1
+2026-12-16T16:08:32.7029213Z    Compiling cfb-mode v0.8.2
+2026-12-16T16:08:32.7688650Z    Compiling md-5 v0.10.6
+2026-12-16T16:08:32.7955995Z    Compiling ripemd v0.1.3
+2026-12-16T16:08:32.8326755Z    Compiling block-padding v0.3.3
+2026-12-16T16:08:32.8823769Z    Compiling buffer-redux v2.0.0
+2026-12-16T16:08:33.0568081Z    Compiling nom v8.0.0
+2026-12-16T16:08:33.4728857Z    Compiling serde_spanned v1.1.3
+2026-12-16T16:08:33.5368549Z    Compiling toml_datetime v0.7.5+spec-1.1.0
+2026-12-16T16:08:33.7738665Z    Compiling linux-raw-sys v0.12.1
+2026-12-16T16:08:34.7448359Z    Compiling twox-hash v2.1.5
+2026-12-16T16:08:34.8078299Z    Compiling winnow v0.7.15
+2026-12-16T16:08:35.3169736Z    Compiling fallible-streaming-iterator v0.1.9
+2026-12-16T16:08:35.3843958Z    Compiling santa v0.1.1 (/build/santa)
+2026-12-16T16:08:35.4578713Z    Compiling replace_with v0.1.8
+2026-12-16T16:08:35.4928103Z    Compiling fallible-iterator v0.3.0
+2026-12-16T16:08:35.7238318Z    Compiling slab v0.4.12
+2026-12-16T16:08:35.8137011Z    Compiling hex v0.4.3
+2026-12-16T16:08:35.9715602Z    Compiling futures-task v0.3.34
+2026-12-16T16:08:36.0538025Z    Compiling base64 v0.22.1
+2026-12-16T16:08:36.1698637Z    Compiling futures-util v0.3.34
+2026-12-16T16:08:36.3018769Z    Compiling pgp v0.22.1
+2026-12-16T16:08:36.8104313Z    Compiling toml v0.9.12+spec-1.1.0
+2026-12-16T16:08:37.7548788Z    Compiling ruzstd v0.9.1
+2026-12-16T16:08:39.1598558Z    Compiling clap v4.6.10
+2026-12-16T16:08:39.1878544Z    Compiling tokio-rustls v0.26.6
+2026-12-16T16:08:39.3408625Z    Compiling tar v0.4.46
+2026-12-16T16:08:40.3846365Z    Compiling hyper-util v0.1.22
+2026-12-16T16:08:40.4851020Z    Compiling lzma-rs v0.3.0
+2026-12-16T16:08:40.8188611Z    Compiling http-body-util v0.1.5
+2026-12-16T16:08:55.3927403Z    Compiling rusqlite v0.44.0
+2026-12-16T16:09:57.4001824Z     Finished `release` profile [optimized] target(s) in 1m 51s
+2026-12-16T16:09:57.7212141Z == clone 2: build x86_64 packages
+2026-12-16T16:10:00.8925359Z debconf: unable to initialize frontend: Dialog
+2026-12-16T16:10:00.8925868Z debconf: (TERM is not set, so the dialog frontend is not usable.)
+2026-12-16T16:10:00.8926416Z debconf: falling back to frontend: Readline
+2026-12-16T16:10:00.8926904Z debconf: unable to initialize frontend: Readline
+2026-12-16T16:10:00.8928240Z debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 22.)
+2026-12-16T16:10:00.8929472Z debconf: falling back to frontend: Teletype
+2026-12-16T16:10:00.8956143Z debconf: unable to initialize frontend: Teletype
+2026-12-16T16:10:00.8956751Z debconf: (This frontend requires a controlling tty.)
+2026-12-16T16:10:00.8957052Z debconf: falling back to frontend: Noninteractive
+2026-12-16T16:10:07.2472978Z == clone 2: build aarch64 packages
+2026-12-16T16:10:09.5126033Z debconf: unable to initialize frontend: Dialog
+2026-12-16T16:10:09.5126482Z debconf: (TERM is not set, so the dialog frontend is not usable.)
+2026-12-16T16:10:09.5127046Z debconf: falling back to frontend: Readline
+2026-12-16T16:10:09.5132498Z debconf: unable to initialize frontend: Readline
+2026-12-16T16:10:09.5133994Z debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 22.)
+2026-12-16T16:10:09.5135346Z debconf: falling back to frontend: Teletype
+2026-12-16T16:10:09.5159805Z debconf: unable to initialize frontend: Teletype
+2026-12-16T16:10:09.5160390Z debconf: (This frontend requires a controlling tty.)
+2026-12-16T16:10:09.5160847Z debconf: falling back to frontend: Noninteractive
+2026-12-16T16:10:16.1298545Z info: syncing channel updates for 1.94.0-x86_64-unknown-linux-gnu
+2026-12-16T16:10:16.3448985Z info: latest update on 2026-03-05 for version 1.94.0 (4a4ef493e 2026-03-02)
+2026-12-16T16:10:16.3452860Z info: downloading 7 components
+2026-12-16T16:10:27.2081702Z warn: the missing active toolchain `1.94.0-x86_64-unknown-linux-gnu` has been auto-installed
+2026-12-16T16:10:27.2082451Z warn: this might cause rustup commands to take longer time to finish than expected
+2026-12-16T16:10:27.2083113Z info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+2026-12-16T16:10:27.2534673Z     Updating crates.io index
+2026-12-16T16:10:27.8442173Z  Downloading crates ...
+2026-12-16T16:10:27.8799209Z   Downloaded pkcs1 v0.7.5
+2026-12-16T16:10:27.8813232Z   Downloaded twox-hash v2.1.5
+2026-12-16T16:10:27.8826752Z   Downloaded primeorder v0.13.6
+2026-12-16T16:10:27.8861349Z   Downloaded thiserror v2.0.21
+2026-12-16T16:10:27.8920176Z   Downloaded camellia v0.1.0
+2026-12-16T16:10:27.8952512Z   Downloaded itoa v1.0.19
+2026-12-16T16:10:27.8964371Z   Downloaded adler2 v2.0.1
+2026-12-16T16:10:27.8974397Z   Downloaded block-buffer v0.10.4
+2026-12-16T16:10:27.8982849Z   Downloaded cast5 v0.11.1
+2026-12-16T16:10:27.8993461Z   Downloaded aes v0.8.4
+2026-12-16T16:10:27.9012632Z   Downloaded base64ct v1.8.3
+2026-12-16T16:10:27.9030098Z   Downloaded lzma-rs v0.3.0
+2026-12-16T16:10:27.9047002Z   Downloaded fallible-iterator v0.3.0
+2026-12-16T16:10:27.9054999Z   Downloaded futures-task v0.3.34
+2026-12-16T16:10:27.9063305Z   Downloaded dsa v0.6.3
+2026-12-16T16:10:27.9078288Z   Downloaded opaque-debug v0.3.1
+2026-12-16T16:10:27.9085313Z   Downloaded lazy_static v1.5.1
+2026-12-16T16:10:27.9097195Z   Downloaded num_enum_derive v0.7.6
+2026-12-16T16:10:27.9111482Z   Downloaded httpdate v1.0.3
+2026-12-16T16:10:27.9119230Z   Downloaded ident_case v1.0.1
+2026-12-16T16:10:27.9126454Z   Downloaded keccak v0.1.6
+2026-12-16T16:10:27.9134015Z   Downloaded num-iter v0.1.46
+2026-12-16T16:10:27.9140074Z   Downloaded inout v0.1.4
+2026-12-16T16:10:27.9151406Z   Downloaded strum v0.28.0
+2026-12-16T16:10:27.9158086Z   Downloaded sha1 v0.10.7
+2026-12-16T16:10:27.9166709Z   Downloaded subtle v2.6.1
+2026-12-16T16:10:27.9174071Z   Downloaded ocb3 v0.1.0
+2026-12-16T16:10:27.9184422Z   Downloaded hex v0.4.3
+2026-12-16T16:10:27.9194886Z   Downloaded radium v0.7.0
+2026-12-16T16:10:27.9201901Z   Downloaded fallible-streaming-iterator v0.1.9
+2026-12-16T16:10:27.9207060Z   Downloaded serde_spanned v1.1.3
+2026-12-16T16:10:27.9214665Z   Downloaded group v0.13.0
+2026-12-16T16:10:27.9229210Z   Downloaded ff v0.13.1
+2026-12-16T16:10:27.9238406Z   Downloaded twofish v0.7.1
+2026-12-16T16:10:27.9248844Z   Downloaded strsim v0.11.1
+2026-12-16T16:10:27.9262950Z   Downloaded want v0.3.2
+2026-12-16T16:10:27.9268932Z   Downloaded derive_builder v0.20.2
+2026-12-16T16:10:27.9300545Z   Downloaded version_check v0.9.5
+2026-12-16T16:10:27.9314623Z   Downloaded httparse v1.10.1
+2026-12-16T16:10:27.9330979Z   Downloaded der v0.7.10
+2026-12-16T16:10:27.9363872Z   Downloaded indexmap v2.15.0
+2026-12-16T16:10:27.9388164Z   Downloaded signature v2.2.0
+2026-12-16T16:10:27.9397462Z   Downloaded zmij v1.0.23
+2026-12-16T16:10:27.9408281Z   Downloaded tokio-macros v2.7.2
+2026-12-16T16:10:27.9415804Z   Downloaded wyz v0.5.1
+2026-12-16T16:10:27.9423898Z   Downloaded serdect v0.3.0
+2026-12-16T16:10:27.9433310Z   Downloaded bitvec v1.1.1
+2026-12-16T16:10:27.9500369Z   Downloaded vcpkg v0.2.15
+2026-12-16T16:10:27.9680385Z   Downloaded winnow v1.0.5
+2026-12-16T16:10:27.9724880Z   Downloaded unicode-xid v0.2.6
+2026-12-16T16:10:27.9730433Z   Downloaded x25519-dalek v2.0.1
+2026-12-16T16:10:27.9739923Z   Downloaded serdect v0.2.0
+2026-12-16T16:10:27.9746985Z   Downloaded rustc_version v0.4.1
+2026-12-16T16:10:27.9753791Z   Downloaded untrusted v0.9.0
+2026-12-16T16:10:27.9760857Z   Downloaded zlib-rs v0.6.9
+2026-12-16T16:10:27.9791731Z   Downloaded replace_with v0.1.8
+2026-12-16T16:10:27.9795676Z   Downloaded tap v1.0.1
+2026-12-16T16:10:27.9801204Z   Downloaded winnow v0.7.15
+2026-12-16T16:10:27.9857156Z   Downloaded zeroize_derive v1.5.0
+2026-12-16T16:10:27.9869182Z   Downloaded toml_parser v1.1.7+spec-1.1.0
+2026-12-16T16:10:27.9888106Z   Downloaded toml v0.9.12+spec-1.1.0
+2026-12-16T16:10:27.9912963Z   Downloaded unicode-ident v1.0.27
+2026-12-16T16:10:27.9930073Z   Downloaded serde v1.0.230
+2026-12-16T16:10:27.9952084Z   Downloaded ruzstd v0.9.1
+2026-12-16T16:10:27.9981622Z   Downloaded unicode-segmentation v1.14.0
+2026-12-16T16:10:28.0006278Z   Downloaded serde_json v1.0.157
+2026-12-16T16:10:28.0041132Z   Downloaded p521 v0.13.3
+2026-12-16T16:10:28.0065316Z   Downloaded rusqlite v0.44.0
+2026-12-16T16:10:28.0102011Z   Downloaded p384 v0.13.1
+2026-12-16T16:10:28.0129302Z   Downloaded nom v8.0.0
+2026-12-16T16:10:28.0156811Z   Downloaded zerocopy v0.8.66
+2026-12-16T16:10:28.0270855Z   Downloaded libm v0.2.16
+2026-12-16T16:10:28.0320389Z   Downloaded typenum v1.20.1
+2026-12-16T16:10:28.0340747Z   Downloaded num-bigint-dig v0.8.6
+2026-12-16T16:10:28.0364520Z   Downloaded syn v2.0.119
+2026-12-16T16:10:28.0421110Z   Downloaded syn v3.0.10
+2026-12-16T16:10:28.0474299Z   Downloaded mio v1.2.6
+2026-12-16T16:10:28.0502709Z   Downloaded rustls-webpki v0.103.17
+2026-12-16T16:10:28.0522123Z   Downloaded rustls v0.23.49
+2026-12-16T16:10:28.0583993Z   Downloaded rsa v0.9.10
+2026-12-16T16:10:28.0607299Z   Downloaded rand v0.8.8
+2026-12-16T16:10:28.0623851Z   Downloaded rustix v1.1.6
+2026-12-16T16:10:28.0737232Z   Downloaded memchr v2.8.4
+2026-12-16T16:10:28.0762152Z   Downloaded k256 v0.13.4
+2026-12-16T16:10:28.0783100Z   Downloaded tar v0.4.46
+2026-12-16T16:10:28.0801469Z   Downloaded snafu v0.9.2
+2026-12-16T16:10:28.0830839Z   Downloaded serde_core v1.0.230
+2026-12-16T16:10:28.0847172Z   Downloaded rustls-pki-types v1.16.0
+2026-12-16T16:10:28.0862242Z   Downloaded proc-macro2 v1.0.107
+2026-12-16T16:10:28.0877544Z   Downloaded p256 v0.13.2
+2026-12-16T16:10:28.0893850Z   Downloaded miniz_oxide v0.9.1
+2026-12-16T16:10:28.0908131Z   Downloaded socket2 v0.6.7
+2026-12-16T16:10:28.0919608Z   Downloaded snafu-derive v0.9.2
+2026-12-16T16:10:28.0928973Z   Downloaded smallvec v1.16.6
+2026-12-16T16:10:28.0937426Z   Downloaded serde_derive v1.0.230
+2026-12-16T16:10:28.0952389Z   Downloaded semver v1.0.28
+2026-12-16T16:10:28.0963555Z   Downloaded pin-project-lite v0.2.19
+2026-12-16T16:10:28.0989495Z   Downloaded once_cell v1.21.4
+2026-12-16T16:10:28.1007224Z   Downloaded num-traits v0.2.19
+2026-12-16T16:10:28.1019738Z   Downloaded spin v0.9.9
+2026-12-16T16:10:28.1031866Z   Downloaded ripemd v0.1.3
+2026-12-16T16:10:28.1040034Z   Downloaded rand_core v0.6.4
+2026-12-16T16:10:28.1047195Z   Downloaded sha3 v0.10.9
+2026-12-16T16:10:28.1074252Z   Downloaded sha1-checked v0.10.0
+2026-12-16T16:10:28.1118251Z   Downloaded libc v0.2.191
+2026-12-16T16:10:28.1311069Z   Downloaded pkcs8 v0.10.2
+2026-12-16T16:10:28.1322599Z   Downloaded pem-rfc7468 v0.7.0
+2026-12-16T16:10:28.1338778Z   Downloaded password-hash v0.5.0
+2026-12-16T16:10:28.1347976Z   Downloaded zeroize v1.9.2
+2026-12-16T16:10:28.1357159Z   Downloaded tokio v1.54.2
+2026-12-16T16:10:28.1561044Z   Downloaded toml_writer v1.2.0+spec-1.1.0
+2026-12-16T16:10:28.1569405Z   Downloaded toml_datetime v0.7.5+spec-1.1.0
+2026-12-16T16:10:28.1577049Z   Downloaded tokio-rustls v0.26.6
+2026-12-16T16:10:28.1587255Z   Downloaded thiserror-impl v2.0.21
+2026-12-16T16:10:28.1594756Z   Downloaded strum_macros v0.28.0
+2026-12-16T16:10:28.1604794Z   Downloaded spki v0.7.3
+2026-12-16T16:10:28.1617682Z   Downloaded slab v0.4.12
+2026-12-16T16:10:28.1624850Z   Downloaded simd-adler32 v0.3.10
+2026-12-16T16:10:28.1632980Z   Downloaded signal-hook-registry v1.4.9
+2026-12-16T16:10:28.1639435Z   Downloaded shlex v2.0.1
+2026-12-16T16:10:28.1645700Z   Downloaded sha2 v0.10.9
+2026-12-16T16:10:28.1656797Z   Downloaded sec1 v0.7.3
+2026-12-16T16:10:28.1664697Z   Downloaded rustversion v1.0.23
+2026-12-16T16:10:28.1675949Z   Downloaded rand_chacha v0.3.1
+2026-12-16T16:10:28.1681836Z   Downloaded quote v1.0.47
+2026-12-16T16:10:28.1693367Z   Downloaded ppv-lite86 v0.2.21
+2026-12-16T16:10:28.1701370Z   Downloaded polyval v0.6.2
+2026-12-16T16:10:28.1709443Z   Downloaded pkg-config v0.3.34
+2026-12-16T16:10:28.1716198Z   Downloaded num_enum v0.7.6
+2026-12-16T16:10:28.1736680Z   Downloaded num-integer v0.1.47
+2026-12-16T16:10:28.1744119Z   Downloaded try-lock v0.2.5
+2026-12-16T16:10:28.1748693Z   Downloaded hyper-util v0.1.22
+2026-12-16T16:10:28.1779219Z   Downloaded hyper v1.13.1
+2026-12-16T16:10:28.1812967Z   Downloaded hashbrown v0.17.2
+2026-12-16T16:10:28.1840701Z   Downloaded futures-util v0.3.34
+2026-12-16T16:10:28.1891713Z   Downloaded clap_builder v4.6.10
+2026-12-16T16:10:28.1922808Z   Downloaded cc v1.14.0
+2026-12-16T16:10:28.1946003Z   Downloaded ring v0.17.14
+2026-12-16T16:10:28.2164003Z   Downloaded aes-gcm v0.10.3
+2026-12-16T16:10:28.2183519Z   Downloaded http v1.6.0
+2026-12-16T16:10:28.2202932Z   Downloaded hkdf v0.12.4
+2026-12-16T16:10:28.2216423Z   Downloaded flate2 v1.1.11
+2026-12-16T16:10:28.2239186Z   Downloaded ed25519-dalek v2.2.0
+2026-12-16T16:10:28.2255259Z   Downloaded base64 v0.22.1
+2026-12-16T16:10:28.2273131Z   Downloaded darling_core v0.20.11
+2026-12-16T16:10:28.2293409Z   Downloaded curve25519-dalek v4.1.3
+2026-12-16T16:10:28.2340139Z   Downloaded clap v4.6.10
+2026-12-16T16:10:28.2376166Z   Downloaded bitflags v2.13.2
+2026-12-16T16:10:28.2394649Z   Downloaded bitfields-impl v3.2.4
+2026-12-16T16:10:28.2414847Z   Downloaded bitfields v3.2.4
+2026-12-16T16:10:28.2473356Z   Downloaded hmac v0.12.1
+2026-12-16T16:10:28.2482898Z   Downloaded hashlink v0.12.3
+2026-12-16T16:10:28.2500666Z   Downloaded des v0.8.1
+2026-12-16T16:10:28.2509384Z   Downloaded derive_more v2.1.1
+2026-12-16T16:10:28.2556250Z   Downloaded cx448 v0.1.1
+2026-12-16T16:10:28.2573633Z   Downloaded crc32fast v1.5.6
+2026-12-16T16:10:28.2585430Z   Downloaded const-oid v0.9.6
+2026-12-16T16:10:28.2595630Z   Downloaded bytes v1.12.2
+2026-12-16T16:10:28.2612625Z   Downloaded byteorder v1.5.1
+2026-12-16T16:10:28.2620743Z   Downloaded buffer-redux v2.0.0
+2026-12-16T16:10:28.2628494Z   Downloaded blowfish v0.9.1
+2026-12-16T16:10:28.2634693Z   Downloaded blake2 v0.10.6
+2026-12-16T16:10:28.2646157Z   Downloaded anstyle v1.0.15
+2026-12-16T16:10:28.2654141Z   Downloaded http-body-util v0.1.5
+2026-12-16T16:10:28.2662881Z   Downloaded http-body v1.1.0
+2026-12-16T16:10:28.2668318Z   Downloaded find-msvc-tools v0.1.18
+2026-12-16T16:10:28.2676731Z   Downloaded ed25519 v2.2.3
+2026-12-16T16:10:28.2685003Z   Downloaded ecdsa v0.16.9
+2026-12-16T16:10:28.2693929Z   Downloaded digest v0.10.7
+2026-12-16T16:10:28.2701620Z   Downloaded crc-catalog v2.5.0
+2026-12-16T16:10:28.2708777Z   Downloaded clap_derive v4.6.9
+2026-12-16T16:10:28.2719479Z   Downloaded block-padding v0.3.3
+2026-12-16T16:10:28.2723447Z   Downloaded base16ct v0.2.0
+2026-12-16T16:10:28.2729555Z   Downloaded atomic-waker v1.1.2
+2026-12-16T16:10:28.2735033Z   Downloaded universal-hash v0.5.1
+2026-12-16T16:10:28.2739339Z   Downloaded rfc6979 v0.4.0
+2026-12-16T16:10:28.2743977Z   Downloaded getset v0.1.8
+2026-12-16T16:10:28.2752257Z   Downloaded getrandom v0.2.17
+2026-12-16T16:10:28.2765423Z   Downloaded generic-array v0.14.7
+2026-12-16T16:10:28.2771923Z   Downloaded futures-core v0.3.34
+2026-12-16T16:10:28.2778121Z   Downloaded foldhash v0.2.0
+2026-12-16T16:10:28.2784694Z   Downloaded equivalent v1.0.3
+2026-12-16T16:10:28.2789231Z   Downloaded darling v0.20.11
+2026-12-16T16:10:28.2809797Z   Downloaded curve25519-dalek-derive v0.1.1
+2026-12-16T16:10:28.2819748Z   Downloaded crypto-common v0.1.7
+2026-12-16T16:10:28.2822525Z   Downloaded cpufeatures v0.2.17
+2026-12-16T16:10:28.2828741Z   Downloaded clap_lex v1.1.2
+2026-12-16T16:10:28.2834328Z   Downloaded md-5 v0.10.6
+2026-12-16T16:10:28.2841603Z   Downloaded aes-kw v0.2.1
+2026-12-16T16:10:28.2847408Z   Downloaded crypto-bigint v0.5.5
+2026-12-16T16:10:28.2875438Z   Downloaded pgp v0.22.1
+2026-12-16T16:10:28.3190386Z   Downloaded libsqlite3-sys v0.41.0
+2026-12-16T16:10:28.3445179Z   Downloaded convert_case v0.10.0
+2026-12-16T16:10:28.3452079Z   Downloaded crc v3.4.0
+2026-12-16T16:10:28.3458854Z   Downloaded cipher v0.4.4
+2026-12-16T16:10:28.3465408Z   Downloaded heck v0.5.0
+2026-12-16T16:10:28.3470894Z   Downloaded dbl v0.3.2
+2026-12-16T16:10:28.3474037Z   Downloaded cmac v0.7.2
+2026-12-16T16:10:28.3482780Z   Downloaded filetime v0.2.30
+2026-12-16T16:10:28.3490054Z   Downloaded derive_builder_core v0.20.2
+2026-12-16T16:10:28.3498585Z   Downloaded ctr v0.9.2
+2026-12-16T16:10:28.3507295Z   Downloaded errno v0.3.15
+2026-12-16T16:10:28.3513508Z   Downloaded ghash v0.5.1
+2026-12-16T16:10:28.3518341Z   Downloaded funty v2.0.0
+2026-12-16T16:10:28.3521863Z   Downloaded eax v0.5.0
+2026-12-16T16:10:28.3528052Z   Downloaded argon2 v0.5.3
+2026-12-16T16:10:28.3535783Z   Downloaded fnv v1.0.7
+2026-12-16T16:10:28.3539877Z   Downloaded derive_builder_macro v0.20.2
+2026-12-16T16:10:28.3543298Z   Downloaded derive_more-impl v2.1.1
+2026-12-16T16:10:28.3566358Z   Downloaded darling_macro v0.20.11
+2026-12-16T16:10:28.3569885Z   Downloaded cfg-if v1.0.5
+2026-12-16T16:10:28.3574596Z   Downloaded linux-raw-sys v0.12.1
+2026-12-16T16:10:28.3941706Z   Downloaded cfb-mode v0.8.2
+2026-12-16T16:10:28.3945975Z   Downloaded autocfg v1.5.2
+2026-12-16T16:10:28.3953513Z   Downloaded log v0.4.35
+2026-12-16T16:10:28.3965851Z   Downloaded idea v0.5.1
+2026-12-16T16:10:28.3971991Z   Downloaded elliptic-curve v0.13.8
+2026-12-16T16:10:28.3988481Z   Downloaded aead v0.5.2
+2026-12-16T16:10:28.5279520Z  Downloading crates ...
+2026-12-16T16:10:28.5839536Z   Downloaded bit-vec v0.9.1
+2026-12-16T16:10:28.5876767Z   Downloaded time-macros v0.2.32
+2026-12-16T16:10:28.5904332Z   Downloaded rcgen v0.14.12
+2026-12-16T16:10:28.5920589Z   Downloaded rusticata-macros v4.1.0
+2026-12-16T16:10:28.5927843Z   Downloaded powerfmt v0.2.1
+2026-12-16T16:10:28.5936096Z   Downloaded wasi v0.11.1+wasi-snapshot-preview1
+2026-12-16T16:10:28.5944677Z   Downloaded displaydoc v0.2.7
+2026-12-16T16:10:28.5956856Z   Downloaded windows-link v0.2.1
+2026-12-16T16:10:28.5961357Z   Downloaded unarray v0.1.4
+2026-12-16T16:10:28.5971795Z   Downloaded yasna v0.6.0
+2026-12-16T16:10:28.6001150Z   Downloaded tempfile v3.27.0
+2026-12-16T16:10:28.6014206Z   Downloaded data-encoding v2.11.1
+2026-12-16T16:10:28.6032292Z   Downloaded num-conv v0.2.2
+2026-12-16T16:10:28.6037217Z   Downloaded asn1-rs-impl v0.2.0
+2026-12-16T16:10:28.6040873Z   Downloaded asn1-rs-derive v0.6.0
+2026-12-16T16:10:28.6051569Z   Downloaded windows-targets v0.52.6
+2026-12-16T16:10:28.6056797Z   Downloaded rand_xorshift v0.5.0
+2026-12-16T16:10:28.6073219Z   Downloaded time-core v0.1.9
+2026-12-16T16:10:28.6087227Z   Downloaded cpufeatures v0.3.2
+2026-12-16T16:10:28.6098309Z   Downloaded synstructure v0.13.2
+2026-12-16T16:10:28.6113920Z   Downloaded fastrand v2.5.0
+2026-12-16T16:10:28.6129497Z   Downloaded rsqlite-vfs v0.2.0
+2026-12-16T16:10:28.6144533Z   Downloaded r-efi v7.2.0
+2026-12-16T16:10:28.6179369Z   Downloaded rand v0.10.5
+2026-12-16T16:10:28.6200976Z   Downloaded x509-parser v0.18.1
+2026-12-16T16:10:28.6231970Z   Downloaded num-bigint v0.4.8
+2026-12-16T16:10:28.6260666Z   Downloaded zerocopy-derive v0.8.66
+2026-12-16T16:10:28.6314357Z   Downloaded minimal-lexical v0.2.1
+2026-12-16T16:10:28.6338635Z   Downloaded base64 v0.23.1
+2026-12-16T16:10:28.6359114Z   Downloaded proptest v1.12.0
+2026-12-16T16:10:28.6406022Z   Downloaded asn1-rs v0.7.2
+2026-12-16T16:10:28.6438688Z   Downloaded nom v7.1.3
+2026-12-16T16:10:28.6469276Z   Downloaded der-parser v10.0.0
+2026-12-16T16:10:28.6488979Z   Downloaded getrandom v0.4.4
+2026-12-16T16:10:28.6509539Z   Downloaded chacha20 v0.10.2
+2026-12-16T16:10:28.6525244Z   Downloaded time v0.3.55
+2026-12-16T16:10:28.6592113Z   Downloaded rand_core v0.10.1
+2026-12-16T16:10:28.6601598Z   Downloaded regex-syntax v0.8.12
+2026-12-16T16:10:28.6644975Z   Downloaded pem v4.0.0
+2026-12-16T16:10:28.6653527Z   Downloaded windows_x86_64_gnullvm v0.52.6
+2026-12-16T16:10:28.6709345Z   Downloaded core_detect v1.0.0
+2026-12-16T16:10:28.6716693Z   Downloaded windows_aarch64_gnullvm v0.52.6
+2026-12-16T16:10:28.6770940Z   Downloaded fiat-crypto v0.2.9
+2026-12-16T16:10:28.6829677Z   Downloaded oid-registry v0.8.1
+2026-12-16T16:10:28.6836648Z   Downloaded deranged v0.5.9
+2026-12-16T16:10:28.6845229Z   Downloaded windows_i686_gnullvm v0.52.6
+2026-12-16T16:10:28.6926020Z   Downloaded windows_aarch64_msvc v0.52.6
+2026-12-16T16:10:28.7015015Z   Downloaded windows_x86_64_msvc v0.52.6
+2026-12-16T16:10:28.7100559Z   Downloaded windows_x86_64_gnu v0.52.6
+2026-12-16T16:10:28.7212562Z   Downloaded windows_i686_gnu v0.52.6
+2026-12-16T16:10:28.7331276Z   Downloaded windows_i686_msvc v0.52.6
+2026-12-16T16:10:28.7503499Z   Downloaded windows-sys v0.52.0
+2026-12-16T16:10:28.7851390Z   Downloaded sqlite-wasm-rs v0.7.0
+2026-12-16T16:10:28.8110359Z   Downloaded windows-sys v0.61.2
+2026-12-16T16:10:29.7899236Z ok: exact asset inventory (17 files)
+2026-12-16T16:10:29.7924341Z NOTE: --unsigned: the Sigstore signature is NOT checked; the result is not authenticated
+2026-12-16T16:10:30.8738925Z ok: SHA256SUMS grammar and all 16 digests
+2026-12-16T16:10:30.8740278Z ok: provenance, build-info, SBOMs and package payloads bind commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a
+2026-12-16T16:10:30.8803147Z NOTE: no tag v0.1.1 in /home/runner/work/santa/santa (candidate build): tag resolution not checked
+2026-12-16T16:10:30.9373896Z ok: tree, Cargo.lock and git-archive digests match the clone
+2026-12-16T16:10:30.9400154Z UNAUTHENTICATED: all checks except the signature passed (commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a)
+2026-12-16T16:10:30.9608780Z ##[group]Run # Explicit conditions: a negated pipeline ("! cmd") never fails a
+2026-12-16T16:10:30.9609258Z # Explicit conditions: a negated pipeline ("! cmd") never fails a
+2026-12-16T16:10:30.9609654Z # bash -e step (the v0.1.0 form of this check could not fail).
+2026-12-16T16:10:30.9609983Z for f in dist/santa-*-linux-musl; do
+2026-12-16T16:10:30.9610234Z   file "$f"
+2026-12-16T16:10:30.9610600Z   if readelf -l "$f" | grep -q INTERP; then echo "$f has a program interpreter (dynamic)"; exit 1; fi
+2026-12-16T16:10:30.9611078Z   if readelf -d "$f" | grep -q NEEDED; then echo "$f needs shared libraries"; exit 1; fi
+2026-12-16T16:10:30.9611448Z done
+2026-12-16T16:10:30.9640469Z shell: /usr/bin/bash -e {0}
+2026-12-16T16:10:30.9640717Z env:
+2026-12-16T16:10:30.9640917Z   CARGO_TERM_COLOR: always
+2026-12-16T16:10:30.9641169Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T16:10:30.9641629Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T16:10:30.9642130Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T16:10:30.9642476Z ##[endgroup]
+2026-12-16T16:10:31.2470967Z dist/santa-0.1.1-aarch64-linux-musl: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, stripped
+2026-12-16T16:10:31.2644792Z dist/santa-0.1.1-x86_64-linux-musl: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, stripped
+2026-12-16T16:10:31.2691580Z ##[group]Run mkdir -p scan/assets scan/extracted
+2026-12-16T16:10:31.2691977Z mkdir -p scan/assets scan/extracted
+2026-12-16T16:10:31.2692263Z cp dist/* scan/assets/
+2026-12-16T16:10:31.2692558Z for p in dist/*.deb dist/*.rpm; do
+2026-12-16T16:10:31.2692971Z   python3 -I scripts/santa_release.py inspect "$p" > "scan/extracted/$(basename "$p").json"
+2026-12-16T16:10:31.2693711Z   python3 -I -c 'import json,sys,os; i=json.load(open(sys.argv[1])); [open(os.path.join(sys.argv[2], k), "w").write(v) for k,v in i["scripts"].items()]' "scan/extracted/$(basename "$p").json" "scan/extracted"
+2026-12-16T16:10:31.2694274Z done
+2026-12-16T16:10:31.2694633Z scripts/secret-scan.sh files scan "release assets and extracted package metadata/scripts"
+2026-12-16T16:10:31.2722742Z shell: /usr/bin/bash -e {0}
+2026-12-16T16:10:31.2723030Z env:
+2026-12-16T16:10:31.2723247Z   CARGO_TERM_COLOR: always
+2026-12-16T16:10:31.2723645Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T16:10:31.2724014Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T16:10:31.2724488Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T16:10:31.2724869Z ##[endgroup]
+2026-12-16T16:10:31.8833945Z Unable to find image 'ghcr.io/gitleaks/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854' locally
+2026-12-16T16:10:32.1479539Z ghcr.io/gitleaks/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854: Pulling from gitleaks/gitleaks
+2026-12-16T16:10:32.2656308Z 1747dece9491: Pulling fs layer
+2026-12-16T16:10:32.2657301Z daed8b4062ea: Pulling fs layer
+2026-12-16T16:10:32.2657612Z e590f02e913a: Pulling fs layer
+2026-12-16T16:10:32.2657853Z 91da3791a8e8: Pulling fs layer
+2026-12-16T16:10:32.2658192Z 91da3791a8e8: Waiting
+2026-12-16T16:10:32.3601543Z 1747dece9491: Verifying Checksum
+2026-12-16T16:10:32.3603404Z 1747dece9491: Download complete
+2026-12-16T16:10:32.3754157Z daed8b4062ea: Verifying Checksum
+2026-12-16T16:10:32.3754595Z daed8b4062ea: Download complete
+2026-12-16T16:10:32.4081029Z e590f02e913a: Verifying Checksum
+2026-12-16T16:10:32.4081901Z e590f02e913a: Download complete
+2026-12-16T16:10:32.4319774Z 1747dece9491: Pull complete
+2026-12-16T16:10:32.4332752Z 91da3791a8e8: Verifying Checksum
+2026-12-16T16:10:32.4333149Z 91da3791a8e8: Download complete
+2026-12-16T16:10:32.5607696Z daed8b4062ea: Pull complete
+2026-12-16T16:10:32.6437098Z e590f02e913a: Pull complete
+2026-12-16T16:10:32.6496021Z 91da3791a8e8: Pull complete
+2026-12-16T16:10:32.6516377Z Digest: sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854
+2026-12-16T16:10:32.6519297Z Status: Downloaded newer image for ghcr.io/gitleaks/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854
+2026-12-16T16:10:36.2624877Z scanner: gitleaks v8.28.0 (ghcr.io/gitleaks/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854)
+2026-12-16T16:10:36.2649298Z scope: files under release assets and extracted package metadata/scripts (29 files)
+2026-12-16T16:10:36.5287447Z 4:10PM INF scanned ~658465 bytes (658.47 KB) in 174ms
+2026-12-16T16:10:36.5287826Z 4:10PM INF no leaks found
+2026-12-16T16:10:36.5293276Z result: no leaks found
+2026-12-16T16:10:36.5413796Z ##[group]Run mkdir -p v010 dist-test
+2026-12-16T16:10:36.5414048Z mkdir -p v010 dist-test
+2026-12-16T16:10:36.5414240Z for a in x86_64 aarch64; do
+2026-12-16T16:10:36.5414696Z   curl -fsSL --retry 4 -o "v010/santa-0.1.0-$a-linux-musl" "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.1.0/santa-0.1.0-$a-linux-musl"
+2026-12-16T16:10:36.5415116Z done
+2026-12-16T16:10:36.5415348Z echo "$V010_X86_64_SHA256  v010/santa-0.1.0-x86_64-linux-musl" | sha256sum -c
+2026-12-16T16:10:36.5415710Z echo "$V010_AARCH64_SHA256  v010/santa-0.1.0-aarch64-linux-musl" | sha256sum -c
+2026-12-16T16:10:36.5415986Z for a in x86_64 aarch64; do
+2026-12-16T16:10:36.5416424Z   SANTA_PKG_TEST_VERSION=0.1.1~rc0 SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) packaging/native/build-packages.sh "$a" "v010/santa-0.1.0-$a-linux-musl" dist-test
+2026-12-16T16:10:36.5417148Z done
+2026-12-16T16:10:36.5417411Z rm -f dist-test/packaging-info-*.json; cp v010/* dist-test/
+2026-12-16T16:10:36.5446233Z shell: /usr/bin/bash -e {0}
+2026-12-16T16:10:36.5446431Z env:
+2026-12-16T16:10:36.5446702Z   CARGO_TERM_COLOR: always
+2026-12-16T16:10:36.5446889Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T16:10:36.5447183Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T16:10:36.5447573Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T16:10:36.5447859Z ##[endgroup]
+2026-12-16T16:10:38.0425903Z v010/santa-0.1.0-x86_64-linux-musl: OK
+2026-12-16T16:10:38.0484529Z v010/santa-0.1.0-aarch64-linux-musl: OK
+2026-12-16T16:10:40.3271829Z debconf: unable to initialize frontend: Dialog
+2026-12-16T16:10:40.3272165Z debconf: (TERM is not set, so the dialog frontend is not usable.)
+2026-12-16T16:10:40.3272426Z debconf: falling back to frontend: Readline
+2026-12-16T16:10:40.3272678Z debconf: unable to initialize frontend: Readline
+2026-12-16T16:10:40.3306921Z debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 22.)
+2026-12-16T16:10:40.3308037Z debconf: falling back to frontend: Teletype
+2026-12-16T16:10:40.3308262Z debconf: unable to initialize frontend: Teletype
+2026-12-16T16:10:40.3308499Z debconf: (This frontend requires a controlling tty.)
+2026-12-16T16:10:40.3308739Z debconf: falling back to frontend: Noninteractive
+2026-12-16T16:10:46.1137307Z d6c504c523522fa4a7242796ef08166be25a2c1af2f85857640501368b32cc1b  /home/runner/work/santa/santa/dist-test/santa_0.1.1~rc0_amd64.deb
+2026-12-16T16:10:46.1168463Z a902bcf6d55e3bd77cb2074a257c55c984612c4940919c62792e571120f09014  /home/runner/work/santa/santa/dist-test/santa-0.1.1~rc0-1.x86_64.rpm
+2026-12-16T16:10:46.1168979Z binary: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T16:10:48.2512204Z debconf: unable to initialize frontend: Dialog
+2026-12-16T16:10:48.2512606Z debconf: (TERM is not set, so the dialog frontend is not usable.)
+2026-12-16T16:10:48.2512953Z debconf: falling back to frontend: Readline
+2026-12-16T16:10:48.2513472Z debconf: unable to initialize frontend: Readline
+2026-12-16T16:10:48.2515016Z debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 22.)
+2026-12-16T16:10:48.2516245Z debconf: falling back to frontend: Teletype
+2026-12-16T16:10:48.2543981Z debconf: unable to initialize frontend: Teletype
+2026-12-16T16:10:48.2544344Z debconf: (This frontend requires a controlling tty.)
+2026-12-16T16:10:48.2544610Z debconf: falling back to frontend: Noninteractive
+2026-12-16T16:10:52.8814892Z 7b3c51890ed7e100f60a461f6efc2c0ff54d42e55f478ca5c546af7e73abfc72  /home/runner/work/santa/santa/dist-test/santa_0.1.1~rc0_arm64.deb
+2026-12-16T16:10:52.8845810Z 9bc12c0011e6ad490cd68ce78855a3f3bd47b01e6fea8261e47ef06628fb2b7e  /home/runner/work/santa/santa/dist-test/santa-0.1.1~rc0-1.aarch64.rpm
+2026-12-16T16:10:52.8846333Z binary: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T16:10:52.8989078Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-16T16:10:52.8989389Z with:
+2026-12-16T16:10:52.8989592Z   name: candidate
+2026-12-16T16:10:52.8989741Z   path: dist/
+2026-12-16T16:10:52.8989931Z   if-no-files-found: error
+2026-12-16T16:10:52.8990160Z   compression-level: 6
+2026-12-16T16:10:52.8990321Z   overwrite: false
+2026-12-16T16:10:52.8990484Z   include-hidden-files: false
+2026-12-16T16:10:52.8990651Z env:
+2026-12-16T16:10:52.8990789Z   CARGO_TERM_COLOR: always
+2026-12-16T16:10:52.8990960Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T16:10:52.8991246Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T16:10:52.8991638Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T16:10:52.8991930Z ##[endgroup]
+2026-12-16T16:10:55.9863538Z (node:17970) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T16:10:55.9864394Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T16:10:55.9974625Z With the provided path, there will be 17 files uploaded
+2026-12-16T16:10:55.9978168Z Artifact name is valid!
+2026-12-16T16:10:55.9980423Z Root directory input is valid!
+2026-12-16T16:10:56.2654050Z Beginning upload of artifact content to blob storage
+2026-12-16T16:10:56.6529672Z (node:17970) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-16T16:10:56.8174316Z Uploaded bytes 8388608
+2026-12-16T16:10:57.1581192Z Uploaded bytes 16777216
+2026-12-16T16:10:57.2211396Z Uploaded bytes 19721449
+2026-12-16T16:10:57.2409715Z Finished uploading artifact content to blob storage!
+2026-12-16T16:10:57.2410562Z SHA256 digest of uploaded artifact zip is 60753ab232794582491b68b208718db2d06453e710c32ebddea0cfc45ddc8c80
+2026-12-16T16:10:57.2411061Z Finalizing artifact upload
+2026-12-16T16:10:57.5895701Z Artifact candidate.zip successfully finalized. Artifact ID 17021300738
+2026-12-16T16:10:57.5896688Z Artifact candidate has been successfully uploaded! Final size is 19721449 bytes. Artifact ID is 17021300738
+2026-12-16T16:10:57.5901710Z Artifact download URL: https://github.com/godspeed-you/santa/actions/runs/49840221876/artifacts/17021300738
+2026-12-16T16:10:57.6057557Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-16T16:10:57.6057850Z with:
+2026-12-16T16:10:57.6057998Z   name: test-packages
+2026-12-16T16:10:57.6058162Z   path: dist-test/
+2026-12-16T16:10:57.6058328Z   if-no-files-found: error
+2026-12-16T16:10:57.6058512Z   compression-level: 6
+2026-12-16T16:10:57.6058672Z   overwrite: false
+2026-12-16T16:10:57.6058833Z   include-hidden-files: false
+2026-12-16T16:10:57.6059006Z env:
+2026-12-16T16:10:57.6059154Z   CARGO_TERM_COLOR: always
+2026-12-16T16:10:57.6059337Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T16:10:57.6059631Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T16:10:57.6060036Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T16:10:57.6060366Z ##[endgroup]
+2026-12-16T16:10:57.7293046Z (node:17983) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T16:10:57.7293806Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T16:10:57.7335772Z With the provided path, there will be 6 files uploaded
+2026-12-16T16:10:57.7339828Z Artifact name is valid!
+2026-12-16T16:10:57.7340318Z Root directory input is valid!
+2026-12-16T16:10:57.9221815Z Beginning upload of artifact content to blob storage
+2026-12-16T16:10:58.3096276Z (node:17983) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-16T16:10:58.4656724Z Uploaded bytes 8388608
+2026-12-16T16:10:58.7157647Z Uploaded bytes 16777216
+2026-12-16T16:10:58.7794795Z Uploaded bytes 19637008
+2026-12-16T16:10:58.7997862Z Finished uploading artifact content to blob storage!
+2026-12-16T16:10:58.7998603Z SHA256 digest of uploaded artifact zip is 17930c901db7938cfb66246225e0cad8b840c610051627807d0646bd761397d2
+2026-12-16T16:10:58.7999999Z Finalizing artifact upload
+2026-12-16T16:10:59.1384766Z Artifact test-packages.zip successfully finalized. Artifact ID 17019473592
+2026-12-16T16:10:59.1385539Z Artifact test-packages has been successfully uploaded! Final size is 19637008 bytes. Artifact ID is 17019473592
+2026-12-16T16:10:59.1390758Z Artifact download URL: https://github.com/godspeed-you/santa/actions/runs/49840221876/artifacts/17019473592
+2026-12-16T16:10:59.1557946Z Cleaning up orphan processes
+2026-12-16T16:10:59.1799611Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

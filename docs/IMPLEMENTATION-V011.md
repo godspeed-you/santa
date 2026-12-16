@@ -194,6 +194,9 @@ Migration and custody correction: `docs/RELEASE-SIGNING.md` §6.
 | ci 49781357740 | `4c65263` | VM result channel | **25/25 green** |
 | **ci 49784098892** | **`d81b2d1` (candidate)** | complete CI on the candidate | **25/25 green** |
 | **release 49784098851** | **`d81b2d1` (candidate)** | candidate path: build, independent rebuild + compare, keyless signing (non-production identity `release.yml@refs/heads/implementation-v011`), signed negative fixtures, 23/23 verification cases | **success**; production jobs skipped |
+| ci 49836364734 | `789da99` (rc.2 pre-candidate) | rc.2 fixes | 23/25; the two Leap package jobs failed on a test-setup defect (no `daemon` group in the Leap image), fixed in the candidate commit |
+| **ci 49840221876** | **`5a4f0f6` (rc.2 candidate)** | complete CI | **25/25 green**; booted systemd asserts `openat2` mode |
+| **release 49840221841** | **`5a4f0f6` (rc.2 candidate)** | candidate path, foreign-repository negative | **success** (26/26 verification cases); production jobs skipped |
 
 Job logs of the candidate runs: `docs/evidence/v011/rc1/`. Native arm64:
 GitHub-hosted `ubuntu-24.04-arm` runners (Azure, aarch64). Booted systemd:

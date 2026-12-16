@@ -1,0 +1,200 @@
+{
+ "artifacts": [
+  {
+   "kind": "binary",
+   "name": "santa-0.1.1-x86_64-linux-musl",
+   "sha256": "49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7",
+   "size": 8003344,
+   "target": "x86_64-unknown-linux-musl"
+  },
+  {
+   "architecture": "amd64",
+   "embedded_binary": "/usr/bin/santa",
+   "embedded_binary_sha256": "49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7",
+   "kind": "deb",
+   "name": "santa_0.1.1_amd64.deb",
+   "native_signature": "none",
+   "sha256": "77ed928d1f8d442e305f577164ef8811c8cea2282f26add28f6dcadd4ab859da",
+   "size": 3019312,
+   "target": "x86_64-unknown-linux-musl"
+  },
+  {
+   "architecture": "x86_64",
+   "embedded_binary": "/usr/bin/santa",
+   "embedded_binary_sha256": "49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7",
+   "kind": "rpm",
+   "name": "santa-0.1.1-1.x86_64.rpm",
+   "native_signature": "none",
+   "sha256": "c8be78561ca3923cf32af65d9011e56493da1186673738749e6c1f5978a45e58",
+   "size": 3275992,
+   "target": "x86_64-unknown-linux-musl"
+  },
+  {
+   "kind": "binary",
+   "name": "santa-0.1.1-aarch64-linux-musl",
+   "sha256": "607e2f273b872a670da3e2c23fd406fc1ca84fa9d90d2b93ceb6f601f98348bc",
+   "size": 6933632,
+   "target": "aarch64-unknown-linux-musl"
+  },
+  {
+   "architecture": "arm64",
+   "embedded_binary": "/usr/bin/santa",
+   "embedded_binary_sha256": "607e2f273b872a670da3e2c23fd406fc1ca84fa9d90d2b93ceb6f601f98348bc",
+   "kind": "deb",
+   "name": "santa_0.1.1_arm64.deb",
+   "native_signature": "none",
+   "sha256": "4796fb3986b15a16d65e73910872293af5b6044a5d6e119750d1a054fade64d8",
+   "size": 2674892,
+   "target": "aarch64-unknown-linux-musl"
+  },
+  {
+   "architecture": "aarch64",
+   "embedded_binary": "/usr/bin/santa",
+   "embedded_binary_sha256": "607e2f273b872a670da3e2c23fd406fc1ca84fa9d90d2b93ceb6f601f98348bc",
+   "kind": "rpm",
+   "name": "santa-0.1.1-1.aarch64.rpm",
+   "native_signature": "none",
+   "sha256": "714e1baa9ba60872b3d2933228be3221f8d912dc315c04de3c8ed71f8b4b6835",
+   "size": 3115048,
+   "target": "aarch64-unknown-linux-musl"
+  }
+ ],
+ "builders": {
+  "aarch64": {
+   "cargo_V": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+   "image": "ghcr.io/rust-cross/rust-musl-cross@sha256:02e790506c5f15a533bc05b3af8719b16a8a2314480f6f0fdc0166432035d9b4",
+   "rust_toolchain": "1.94.0",
+   "rustc_vV": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8"
+  },
+  "x86_64": {
+   "cargo_V": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+   "image": "ghcr.io/rust-cross/rust-musl-cross@sha256:3f1010eb48311dfde5d51f011163451940af34bd317355c4a8652ce6b4b61051",
+   "rust_toolchain": "1.94.0",
+   "rustc_vV": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8"
+  }
+ },
+ "builds": {
+  "aarch64": {
+   "cargo_incremental": 0,
+   "command": "cargo build --release --locked --target aarch64-unknown-linux-musl --bin santa",
+   "profile": "release",
+   "rustflags": "-C target-feature=+crt-static --remap-path-prefix=/build/santa=/santa --remap-path-prefix=/root/.cargo=/cargo --remap-path-prefix=/root/.rustup=/rustup",
+   "source_date_epoch": 1797436840,
+   "target": "aarch64-unknown-linux-musl"
+  },
+  "x86_64": {
+   "cargo_incremental": 0,
+   "command": "cargo build --release --locked --target x86_64-unknown-linux-musl --bin santa",
+   "profile": "release",
+   "rustflags": "-C target-feature=+crt-static --remap-path-prefix=/build/santa=/santa --remap-path-prefix=/root/.cargo=/cargo --remap-path-prefix=/root/.rustup=/rustup",
+   "source_date_epoch": 1797436840,
+   "target": "x86_64-unknown-linux-musl"
+  }
+ },
+ "ci": {
+  "github_event_name": "push",
+  "github_ref": "refs/heads/implementation-v011",
+  "github_repository": "godspeed-you/santa",
+  "github_run_attempt": "1",
+  "github_run_id": "49840221841",
+  "github_sha": "5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a",
+  "github_workflow_ref": "godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011",
+  "runner_arch": "X64",
+  "runner_os": "Linux",
+  "server_url": "https://github.com"
+ },
+ "packaging": {
+  "aarch64": {
+   "options": {
+    "deb": "dpkg-deb --root-owner-group --threads-max=1 -Zxz -z6 --build",
+    "normalization": "files 0644, directories 0755, /usr/bin/santa 0755, owner root:root, mtimes = SOURCE_DATE_EPOCH, umask 022",
+    "rpm": "rpmbuild -bb --target <arch> _buildhost=reproducible _vendor=unknown use_source_date_epoch_as_buildtime=1 build_mtime_policy=clamp_to_source_date_epoch _binary_payload=w19.zstdio _binary_filedigest_algorithm=8 _build_id_links=none debug_package=%{nil} __os_install_post=%{nil}"
+   },
+   "source_date_epoch": 1797436840,
+   "toolchain": {
+    "debian_snapshot": "20261215T000000Z",
+    "dpkg": "1.22.22",
+    "image": "debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2",
+    "lock": "packaging/native/toolchain.lock",
+    "rpm": "4.20.1+dfsg-3"
+   }
+  },
+  "x86_64": {
+   "options": {
+    "deb": "dpkg-deb --root-owner-group --threads-max=1 -Zxz -z6 --build",
+    "normalization": "files 0644, directories 0755, /usr/bin/santa 0755, owner root:root, mtimes = SOURCE_DATE_EPOCH, umask 022",
+    "rpm": "rpmbuild -bb --target <arch> _buildhost=reproducible _vendor=unknown use_source_date_epoch_as_buildtime=1 build_mtime_policy=clamp_to_source_date_epoch _binary_payload=w19.zstdio _binary_filedigest_algorithm=8 _build_id_links=none debug_package=%{nil} __os_install_post=%{nil}"
+   },
+   "source_date_epoch": 1797436840,
+   "toolchain": {
+    "debian_snapshot": "20261215T000000Z",
+    "dpkg": "1.22.22",
+    "image": "debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2",
+    "lock": "packaging/native/toolchain.lock",
+    "rpm": "4.20.1+dfsg-3"
+   }
+  }
+ },
+ "release": {
+  "tag": "v0.1.1",
+  "version": "0.1.1"
+ },
+ "reproducibility": {
+  "method": "two independent fresh git clones of the commit; binaries from git-archive extractions with fresh target volumes; packages from each clone's binaries and sources with the pinned toolchain",
+  "results": [
+   {
+    "artifact": "santa-0.1.1-x86_64-linux-musl",
+    "build_1_sha256": "49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7",
+    "build_2_sha256": "49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7",
+    "identical": true
+   },
+   {
+    "artifact": "santa_0.1.1_amd64.deb",
+    "build_1_sha256": "77ed928d1f8d442e305f577164ef8811c8cea2282f26add28f6dcadd4ab859da",
+    "build_2_sha256": "77ed928d1f8d442e305f577164ef8811c8cea2282f26add28f6dcadd4ab859da",
+    "identical": true
+   },
+   {
+    "artifact": "santa-0.1.1-1.x86_64.rpm",
+    "build_1_sha256": "c8be78561ca3923cf32af65d9011e56493da1186673738749e6c1f5978a45e58",
+    "build_2_sha256": "c8be78561ca3923cf32af65d9011e56493da1186673738749e6c1f5978a45e58",
+    "identical": true
+   },
+   {
+    "artifact": "santa-0.1.1-aarch64-linux-musl",
+    "build_1_sha256": "607e2f273b872a670da3e2c23fd406fc1ca84fa9d90d2b93ceb6f601f98348bc",
+    "build_2_sha256": "607e2f273b872a670da3e2c23fd406fc1ca84fa9d90d2b93ceb6f601f98348bc",
+    "identical": true
+   },
+   {
+    "artifact": "santa_0.1.1_arm64.deb",
+    "build_1_sha256": "4796fb3986b15a16d65e73910872293af5b6044a5d6e119750d1a054fade64d8",
+    "build_2_sha256": "4796fb3986b15a16d65e73910872293af5b6044a5d6e119750d1a054fade64d8",
+    "identical": true
+   },
+   {
+    "artifact": "santa-0.1.1-1.aarch64.rpm",
+    "build_1_sha256": "714e1baa9ba60872b3d2933228be3221f8d912dc315c04de3c8ed71f8b4b6835",
+    "build_2_sha256": "714e1baa9ba60872b3d2933228be3221f8d912dc315c04de3c8ed71f8b4b6835",
+    "identical": true
+   }
+  ]
+ },
+ "schema": "santa-provenance/2",
+ "signing": {
+  "bundle": "SHA256SUMS.sigstore.json",
+  "certificate_identity": "https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011",
+  "certificate_oidc_issuer": "https://token.actions.githubusercontent.com",
+  "mode": "sigstore-keyless",
+  "production": false,
+  "signed_file": "SHA256SUMS"
+ },
+ "source": {
+  "cargo_lock_sha256": "ddd4bfa7bb1644ee1126de94ce8a38cacec84405a619a432c04b1b7745e9efdb",
+  "commit": "5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a",
+  "git_archive_sha256": "452bdcbf7e248b5891462e761524461fd202b6ce253be53736eebb1dfc5c7ffa",
+  "object_format": "sha256",
+  "tree": "c253dd40ace06c457fd652dde16c8191a833e51ef8f592cbaa140753b26dba11"
+ },
+ "version": "0.1.1"
+}
