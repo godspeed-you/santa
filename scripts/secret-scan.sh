@@ -66,11 +66,11 @@ tree)
   t=$(mktemp -d /tmp/santa-scan-tree.XXXXXX); trap 'rm -rf "$t"' EXIT
   git -C "$r" archive --format=tar "$id" | tar -C "$t" -xf -
   echo "scope: tracked files of $id ($(find "$t" -type f | wc -l) files, git archive)"
-  scan -v "$t:/scan:ro" "$GITLEAKS_IMAGE" detect --no-git --source /scan --no-banner --redact ;;
+  scan -v "$t:/scan:ro" -w /scan "$GITLEAKS_IMAGE" detect --no-git --source . --no-banner --redact ;;
 files)
   d=$(cd "${2:?dir}" && pwd); label=${3:-$2}
   echo "scope: files under $label ($(find "$d" -type f | wc -l) files)"
-  scan -v "$d:/scan:ro" "$GITLEAKS_IMAGE" detect --no-git --source /scan --no-banner --redact ;;
+  scan -v "$d:/scan:ro" -w /scan "$GITLEAKS_IMAGE" detect --no-git --source . --no-banner --redact ;;
 all-refs)
   r=$(cd "${2:-.}" && pwd)
   echo "scope: AUDIT (not a release gate): all refs of $(git -C "$r" rev-parse --show-toplevel) ($(git -C "$r" rev-list --all --count) commits) with the suppressions of HEAD $(git -C "$r" rev-parse HEAD)"
