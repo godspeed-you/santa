@@ -1,4 +1,19 @@
-# Santa v0.1.0 — acceptance evidence
+# Santa — acceptance evidence (v0.1.1 current, v0.1.0 historical)
+
+## v0.1.1 (SANTA-SPEC-01 §18.9) — CURRENT
+
+Status values: `PASS`, `FAIL`, `BLOCKED`, `NOT RUN`, `PENDING` (running or
+not yet executed). Local = development host (x86_64, Ubuntu 26.04, 8 vCPU,
+no KVM); hosted = GitHub Actions runs listed below. Evidence files:
+`docs/evidence/v011/`. Implementation record: `docs/IMPLEMENTATION-V011.md`.
+The v0.1.0 sections below are history, not evidence for v0.1.1.
+
+<!-- V011-GATES -->
+
+
+---
+
+# v0.1.0 — acceptance evidence (historical, unchanged)
 
 Traceability from SANTA-SPEC-01 gates and requirements to evidence. This is
 not a specification. Status values: `PASS`, `FAIL`, `BLOCKED`, `NOT RUN`.

@@ -1,0 +1,19 @@
+# Local fuzz smoke, 9 targets x 60 s, seed 1, nightly-2026-12-01, commit 398b881 (+F-2 fix in the working tree), host x86_64 8 vCPU; no crash, no artifacts. An earlier run of http_validators found F-2 (fixed; input kept as fuzz/seeds/http_validators/regression-nonascii-date).
+== deb_parse
+Done 1453615 runs in 61 second(s)
+== rpm_parse
+Done 1507866 runs in 61 second(s)
+== rpm_extract
+Done 228900 runs in 61 second(s)
+== control_parse
+Done 3973061 runs in 61 second(s)
+== serve_path
+Done 4160893 runs in 61 second(s)
+== manifest_inventory
+Done 468679 runs in 61 second(s)
+== trust_material
+Done 267567 runs in 61 second(s)
+== http_validators
+Done 2423025 runs in 61 second(s)
+== digest_parse
+Done 10594921 runs in 61 second(s)

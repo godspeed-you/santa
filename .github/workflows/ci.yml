@@ -53,7 +53,10 @@ jobs:
       - name: Unsafe inventory
         run: python3 -I scripts/unsafe-inventory.py x86_64-unknown-linux-musl
       - name: Shell syntax of release, packaging and test scripts
-        run: for f in scripts/*.sh tests/*.sh tests/*/*.sh packaging/native/*.sh; do sh -n "$f"; done
+        run: |
+          for f in scripts/*.sh tests/*.sh tests/*/*.sh packaging/native/*.sh; do
+            case $(head -1 "$f") in *bash*) bash -n "$f" ;; *) sh -n "$f" ;; esac
+          done
 
   secret-audit-all-refs:
     # Separate audit scope (not the release gate): every ref of a fresh
