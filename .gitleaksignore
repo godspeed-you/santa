@@ -35,3 +35,62 @@ docs/evidence/release/gates/suite-4.log:generic-api-key:181
 docs/evidence/release/gates/suite-5.log:generic-api-key:181
 # Public fingerprint of the Santa release signing key in the signature verification log; not a secret.
 docs/evidence/release/production-signature-verification.log:generic-api-key:4
+# v0.1.1 hosted CI evidence (run 49784098892, docs/evidence/v011/rc1/ci-run-49784098892): false positives of
+# generic-api-key on public values only - SHA-256 digests of test state in lines "state and keys unchanged = <digest>"
+# (tests/packages/in-container.sh) and public rc3 fixture certificate fingerprints in "repo trusted_keys = ..."
+# (tests/recovery-trust.sh); one per finding (file:rule:line), no pattern ignores.
+docs/evidence/v011/rc1/ci-run-49784098892/arm64-native.log:generic-api-key:478
+docs/evidence/v011/rc1/ci-run-49784098892/arm64-native.log:generic-api-key:485
+docs/evidence/v011/rc1/ci-run-49784098892/checks.log:generic-api-key:980
+docs/evidence/v011/rc1/ci-run-49784098892/native-clients.log:generic-api-key:518
+docs/evidence/v011/rc1/ci-run-49784098892/native-clients.log:generic-api-key:525
+docs/evidence/v011/rc1/ci-run-49784098892/native-clients.log:generic-api-key:564
+docs/evidence/v011/rc1/ci-run-49784098892/native-clients.log:generic-api-key:571
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_almalinux_10.log:generic-api-key:160
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_almalinux_10.log:generic-api-key:177
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_almalinux_10.log:generic-api-key:185
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_almalinux_9.log:generic-api-key:160
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_almalinux_9.log:generic-api-key:177
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_almalinux_9.log:generic-api-key:185
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_debian_12.log:generic-api-key:160
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_debian_12.log:generic-api-key:178
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_debian_12.log:generic-api-key:187
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_debian_13.log:generic-api-key:159
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_debian_13.log:generic-api-key:177
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_debian_13.log:generic-api-key:186
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_fedora_43.log:generic-api-key:161
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_fedora_43.log:generic-api-key:178
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_fedora_43.log:generic-api-key:186
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_opensuse_leap_16.0.log:generic-api-key:161
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_opensuse_leap_16.0.log:generic-api-key:178
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_opensuse_leap_16.0.log:generic-api-key:186
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_ubuntu_22.04.log:generic-api-key:160
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_ubuntu_22.04.log:generic-api-key:178
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_ubuntu_22.04.log:generic-api-key:187
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_ubuntu_24.04.log:generic-api-key:161
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_ubuntu_24.04.log:generic-api-key:179
+docs/evidence/v011/rc1/ci-run-49784098892/packages-arm64_ubuntu_24.04.log:generic-api-key:188
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_almalinux_10.log:generic-api-key:158
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_almalinux_10.log:generic-api-key:175
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_almalinux_10.log:generic-api-key:183
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_almalinux_9.log:generic-api-key:157
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_almalinux_9.log:generic-api-key:174
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_almalinux_9.log:generic-api-key:182
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_debian_12.log:generic-api-key:158
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_debian_12.log:generic-api-key:176
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_debian_12.log:generic-api-key:185
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_debian_13.log:generic-api-key:158
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_debian_13.log:generic-api-key:176
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_debian_13.log:generic-api-key:185
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_fedora_43.log:generic-api-key:158
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_fedora_43.log:generic-api-key:175
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_fedora_43.log:generic-api-key:183
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_opensuse_leap_16.0.log:generic-api-key:158
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_opensuse_leap_16.0.log:generic-api-key:175
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_opensuse_leap_16.0.log:generic-api-key:183
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_ubuntu_22.04.log:generic-api-key:158
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_ubuntu_22.04.log:generic-api-key:176
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_ubuntu_22.04.log:generic-api-key:185
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_ubuntu_24.04.log:generic-api-key:159
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_ubuntu_24.04.log:generic-api-key:177
+docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_ubuntu_24.04.log:generic-api-key:186

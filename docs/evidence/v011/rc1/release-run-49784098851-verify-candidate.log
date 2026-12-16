@@ -1,0 +1,135 @@
+﻿2026-12-16T11:28:35.9756990Z Current runner version: '2.338.2'
+2026-12-16T11:28:35.9777875Z ##[group]Runner Image Provisioner
+2026-12-16T11:28:35.9778634Z Hosted Compute Agent
+2026-12-16T11:28:35.9779584Z Version: 20261111.635
+2026-12-16T11:28:35.9780248Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-16T11:28:35.9781032Z Build Date: 2026-11-11T01:49:01Z
+2026-12-16T11:28:35.9781713Z Worker ID: {07a45719-c747-41dd-af28-4d3f2fd4ed1b}
+2026-12-16T11:28:35.9782436Z Region: us-west-2
+2026-12-16T11:28:35.9783114Z Cloud: AWS
+2026-12-16T11:28:35.9783802Z ##[endgroup]
+2026-12-16T11:28:35.9786046Z ##[group]Operating System
+2026-12-16T11:28:35.9786761Z Ubuntu
+2026-12-16T11:28:35.9787338Z 24.04.5
+2026-12-16T11:28:35.9787966Z LTS
+2026-12-16T11:28:35.9788582Z ##[endgroup]
+2026-12-16T11:28:35.9789756Z ##[group]Runner Image
+2026-12-16T11:28:35.9790407Z Image: ubuntu-24.04
+2026-12-16T11:28:35.9790938Z Version: 20261129.29.1
+2026-12-16T11:28:35.9792242Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-16T11:28:35.9793663Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-16T11:28:35.9794500Z ##[endgroup]
+2026-12-16T11:28:35.9795502Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T11:28:35.9798110Z Contents: read
+2026-12-16T11:28:35.9798660Z Metadata: read
+2026-12-16T11:28:35.9799440Z ##[endgroup]
+2026-12-16T11:28:35.9801777Z Secret source: Actions
+2026-12-16T11:28:35.9802846Z Cache mode: write
+2026-12-16T11:28:35.9803617Z Prepare workflow directory
+2026-12-16T11:28:36.0104215Z Prepare all required actions
+2026-12-16T11:28:36.0160545Z Getting action download info
+2026-12-16T11:28:36.5177282Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-16T11:28:38.3807599Z Complete job name: verify-candidate
+2026-12-16T11:28:38.4484822Z ##[group]Run git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T11:28:38.4486757Z git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T11:28:38.4488312Z git checkout --quiet --detach "$GITHUB_SHA"
+2026-12-16T11:28:38.4489981Z test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+2026-12-16T11:28:39.1515030Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:39.1516237Z env:
+2026-12-16T11:28:39.1517052Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:39.1518294Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:39.1519820Z ##[endgroup]
+2026-12-16T11:28:40.4502824Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-16T11:28:40.4503396Z with:
+2026-12-16T11:28:40.4503715Z   name: release-candidate-signed
+2026-12-16T11:28:40.4504049Z   path: dist
+2026-12-16T11:28:40.4504353Z   merge-multiple: false
+2026-12-16T11:28:40.4504661Z   repository: godspeed-you/santa
+2026-12-16T11:28:40.4505057Z   run-id: 49784098851
+2026-12-16T11:28:40.4505328Z env:
+2026-12-16T11:28:40.4505602Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:40.4506017Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:40.4506442Z ##[endgroup]
+2026-12-16T11:28:43.8179483Z Downloading single artifact
+2026-12-16T11:28:43.8398438Z (node:1972) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T11:28:43.8399265Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T11:28:44.1536894Z Preparing to download the following artifacts:
+2026-12-16T11:28:44.1538145Z - release-candidate-signed (ID: 16993660421, Size: 19705418, Expected Digest: sha256:0b7cb899af1651dfee53caa90eca5c05a2ccab3747e20f7293cd1b7097084122)
+2026-12-16T11:28:44.5018615Z Redirecting to blob download url: https://productionresultssa14.blob.core.windows.net/actions-results/a345f66a-22ee-8ba7-93cb-8500aa4ad6e2/workflow-job-run-c181299b-f84e-535f-9031-74be443f502d/artifacts/236c78c6bbc31dde062035e750c729fd48d696923da4b1fd3d798bb9531e1ca1.zip
+2026-12-16T11:28:44.5020059Z Starting download of artifact to: /home/runner/work/santa/santa/dist
+2026-12-16T11:28:44.8763136Z (node:1972) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-16T11:28:48.8471277Z SHA256 digest of downloaded artifact is 0b7cb899af1651dfee53caa90eca5c05a2ccab3747e20f7293cd1b7097084122
+2026-12-16T11:28:48.8471999Z Artifact download completed successfully.
+2026-12-16T11:28:48.8472399Z Total of 1 artifact(s) downloaded
+2026-12-16T11:28:48.8474927Z Download artifact has finished successfully
+2026-12-16T11:28:48.8609673Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-16T11:28:48.8610110Z with:
+2026-12-16T11:28:48.8610384Z   name: release-negative-fixtures
+2026-12-16T11:28:48.8610662Z   path: negatives
+2026-12-16T11:28:48.8610894Z   merge-multiple: false
+2026-12-16T11:28:48.8611141Z   repository: godspeed-you/santa
+2026-12-16T11:28:48.8611455Z   run-id: 49784098851
+2026-12-16T11:28:48.8611676Z env:
+2026-12-16T11:28:48.8611896Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:48.8612228Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:48.8612596Z ##[endgroup]
+2026-12-16T11:28:48.9715052Z Downloading single artifact
+2026-12-16T11:28:48.9826413Z (node:1989) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T11:28:48.9827307Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T11:28:49.3141298Z Preparing to download the following artifacts:
+2026-12-16T11:28:49.3142159Z - release-negative-fixtures (ID: 16991784779, Size: 78823820, Expected Digest: sha256:ee1ec83e7c3abafbab8b2745e777583675c9ab12cbca91b8d63fed4d031d091b)
+2026-12-16T11:28:49.6219365Z Redirecting to blob download url: https://productionresultssa14.blob.core.windows.net/actions-results/a345f66a-22ee-8ba7-93cb-8500aa4ad6e2/workflow-job-run-c181299b-f84e-535f-9031-74be443f502d/artifacts/5abd2160700fdc80126a50b0cdada21e7c7b6ed53b573d04199ee48be616e39f.zip
+2026-12-16T11:28:49.6220506Z Starting download of artifact to: /home/runner/work/santa/santa/negatives
+2026-12-16T11:28:50.0370434Z (node:1989) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-16T11:28:54.8184539Z SHA256 digest of downloaded artifact is ee1ec83e7c3abafbab8b2745e777583675c9ab12cbca91b8d63fed4d031d091b
+2026-12-16T11:28:54.8185576Z Artifact download completed successfully.
+2026-12-16T11:28:54.8186015Z Total of 1 artifact(s) downloaded
+2026-12-16T11:28:54.8193693Z Download artifact has finished successfully
+2026-12-16T11:28:54.8289610Z ##[group]Run mkdir -p "$RUNNER_TEMP/bin"
+2026-12-16T11:28:54.8290026Z mkdir -p "$RUNNER_TEMP/bin"
+2026-12-16T11:28:54.8290649Z curl -fsSL --retry 4 -o "$RUNNER_TEMP/bin/cosign" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
+2026-12-16T11:28:54.8291465Z echo "$COSIGN_SHA256  $RUNNER_TEMP/bin/cosign" | sha256sum -c
+2026-12-16T11:28:54.8291928Z chmod +x "$RUNNER_TEMP/bin/cosign"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+2026-12-16T11:28:54.8292656Z curl -fsSL --retry 4 -o "$RUNNER_TEMP/cosign-linux-amd64.sigstore.json" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64.sigstore.json"
+2026-12-16T11:28:54.8321628Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:54.8321937Z env:
+2026-12-16T11:28:54.8322206Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:54.8322595Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:54.8323044Z ##[endgroup]
+2026-12-16T11:28:55.4181206Z /home/runner/work/_temp/bin/cosign: OK
+2026-12-16T11:28:55.5075740Z ##[group]Run tests/release/verify-negative.sh dist negatives "$GITHUB_SHA" "$GITHUB_REF" "0.1.1"
+2026-12-16T11:28:55.5076438Z tests/release/verify-negative.sh dist negatives "$GITHUB_SHA" "$GITHUB_REF" "0.1.1"
+2026-12-16T11:28:55.5107135Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:55.5107478Z env:
+2026-12-16T11:28:55.5107707Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:55.5108246Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:55.5108652Z   SANTA_OTHER_ISSUER_BLOB: /home/runner/work/_temp/bin/cosign
+2026-12-16T11:28:55.5109110Z   SANTA_OTHER_ISSUER_BUNDLE: /home/runner/work/_temp/cosign-linux-amd64.sigstore.json
+2026-12-16T11:28:55.5109495Z ##[endgroup]
+2026-12-16T11:28:55.5450196Z # cosign v3.1.6; candidate identity release.yml@refs/heads/implementation-v011; commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293
+2026-12-16T11:28:56.9593751Z PASS: candidate set verifies online with the candidate identity (labelled NON-PRODUCTION)
+2026-12-16T11:28:58.5618600Z PASS: offline verification in a network namespace without interfaces, independently obtained trusted root (TUF)
+2026-12-16T11:28:58.8341167Z PASS: modified standalone binary -> rejected (digest mismatch: santa-0.1.1-x86_64-linux-musl)
+2026-12-16T11:28:59.0939402Z PASS: modified DEB package -> rejected (digest mismatch: santa_0.1.1_amd64.deb)
+2026-12-16T11:28:59.3339983Z PASS: modified RPM package -> rejected (digest mismatch: santa-0.1.1-1.aarch64.rpm)
+2026-12-16T11:28:59.5226944Z PASS: modified SHA256SUMS -> rejected (Sigstore verification)
+2026-12-16T11:28:59.7407536Z PASS: modified provenance (commit re-pointed) -> rejected (digest mismatch: provenance.json)
+2026-12-16T11:28:59.7734430Z PASS: missing signature bundle -> rejected (missing asset SHA256SUMS.sigstore.json)
+2026-12-16T11:28:59.8052066Z PASS: missing payload asset -> rejected (missing asset santa_0.1.1_arm64.deb.spdx.json)
+2026-12-16T11:28:59.8369461Z PASS: extra unsigned payload -> rejected (unexpected file santa-0.1.1-extra-payload)
+2026-12-16T11:29:00.0413383Z PASS: duplicate manifest entry (signed) -> rejected (duplicate entry)
+2026-12-16T11:29:00.2553008Z PASS: unsafe manifest name (signed) -> rejected (unsafe file name)
+2026-12-16T11:29:00.4603404Z PASS: manifest omits an asset (signed) -> rejected (covers ['provenance.json'] differently)
+2026-12-16T11:29:00.6783532Z PASS: manifest lists an absent asset (signed) -> rejected (covers ['santa-unlisted-extra'] differently)
+2026-12-16T11:29:00.8670071Z PASS: valid signature of another identity (candidate ref) under the production policy -> rejected (Sigstore verification)
+2026-12-16T11:29:01.0590175Z PASS: wrong ref (another branch) -> rejected (Sigstore verification)
+2026-12-16T11:29:01.5250432Z PASS: control: the other-issuer bundle is itself a valid Sigstore signature
+2026-12-16T11:29:01.9331082Z PASS: valid signature from another repository and OIDC issuer -> rejected (Sigstore verification)
+2026-12-16T11:29:02.0144695Z PASS: untrusted root (trusted root without the issuing Fulcio CA) -> rejected (Sigstore verification)
+2026-12-16T11:29:02.2291115Z PASS: invalid transparency evidence (inclusion proof altered) -> rejected (Sigstore verification)
+2026-12-16T11:29:02.4087605Z PASS: wrong source commit -> rejected (Sigstore verification)
+2026-12-16T11:29:02.4306481Z PASS: replay as a newer release (same signed set claimed as 0.1.1.9) -> rejected (missing asset)
+2026-12-16T11:29:02.6755345Z PASS: replay with renamed assets (claimed as 0.9.9) -> rejected (covers ['santa-0.1.1-1.aarch64.rpm', 'santa-0.1.1-1.aarch64.rpm.spdx.json', 'santa-0.1.1-1.x86_64.rpm', 'santa-0.1.1-1.x86_64.rpm.spdx.json', 'santa-0.1.1-aarch64-linux-musl', 'santa-0.1.1-aarch64-linux-musl.spdx.json', 'santa-0.1.1-x86_64-linux-musl', 'santa-0.1.1-x86_64-linux-musl.spdx.json', 'santa-0.9.9-1.aarch64.rpm', 'santa-0.9.9-1.aarch64.rpm.spdx.json', 'santa-0.9.9-1.x86_64.rpm', 'santa-0.9.9-1.x86_64.rpm.spdx.json', 'santa-0.9.9-aarch64-linux-musl', 'santa-0.9.9-aarch64-linux-musl.spdx.json', 'santa-0.9.9-x86_64-linux-musl', 'santa-0.9.9-x86_64-linux-musl.spdx.json', 'santa_0.1.1_amd64.deb', 'santa_0.1.1_amd64.deb.spdx.json', 'santa_0.1.1_arm64.deb', 'santa_0.1.1_arm64.deb.spdx.json', 'santa_0.9.9_amd64.deb', 'santa_0.9.9_amd64.deb.spdx.json', 'santa_0.9.9_arm64.deb', 'santa_0.9.9_arm64.deb.spdx.json'] differently)
+2026-12-16T11:29:02.6757577Z release verification: 23 passed, 0 failed
+2026-12-16T11:29:02.6844271Z Cleaning up orphan processes
+2026-12-16T11:29:02.7086567Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

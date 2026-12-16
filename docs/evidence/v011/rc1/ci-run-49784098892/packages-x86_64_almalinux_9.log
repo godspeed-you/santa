@@ -1,0 +1,279 @@
+﻿2026-12-16T11:28:15.9446725Z Current runner version: '2.338.2'
+2026-12-16T11:28:15.9465170Z ##[group]Runner Image Provisioner
+2026-12-16T11:28:15.9465870Z Hosted Compute Agent
+2026-12-16T11:28:15.9466290Z Version: 20261111.635
+2026-12-16T11:28:15.9466766Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-16T11:28:15.9467304Z Build Date: 2026-11-11T01:49:01Z
+2026-12-16T11:28:15.9467783Z Worker ID: {0cd3037d-c0a6-4729-bb51-f4be74743fc8}
+2026-12-16T11:28:15.9468329Z Region: us-west-2
+2026-12-16T11:28:15.9468778Z Cloud: AWS
+2026-12-16T11:28:15.9469161Z ##[endgroup]
+2026-12-16T11:28:15.9470298Z ##[group]Operating System
+2026-12-16T11:28:15.9470732Z Ubuntu
+2026-12-16T11:28:15.9471102Z 24.04.5
+2026-12-16T11:28:15.9471466Z LTS
+2026-12-16T11:28:15.9471835Z ##[endgroup]
+2026-12-16T11:28:15.9472222Z ##[group]Runner Image
+2026-12-16T11:28:15.9472621Z Image: ubuntu-24.04
+2026-12-16T11:28:15.9473226Z Version: 20261129.29.1
+2026-12-16T11:28:15.9474174Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-16T11:28:15.9475243Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-16T11:28:15.9475911Z ##[endgroup]
+2026-12-16T11:28:15.9476702Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T11:28:15.9478303Z Contents: read
+2026-12-16T11:28:15.9478787Z Metadata: read
+2026-12-16T11:28:15.9479169Z ##[endgroup]
+2026-12-16T11:28:15.9481042Z Secret source: Actions
+2026-12-16T11:28:15.9481700Z Cache mode: write
+2026-12-16T11:28:15.9482226Z Prepare workflow directory
+2026-12-16T11:28:15.9752560Z Prepare all required actions
+2026-12-16T11:28:15.9803146Z Getting action download info
+2026-12-16T11:28:16.4457610Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-16T11:28:18.1044697Z Complete job name: packages-x86_64 (almalinux:9)
+2026-12-16T11:28:18.1646930Z ##[group]Run git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T11:28:18.1648706Z git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T11:28:18.1650360Z git checkout --quiet --detach "$GITHUB_SHA"
+2026-12-16T11:28:18.5638220Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:18.5639745Z env:
+2026-12-16T11:28:18.5640830Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:18.5641743Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:18.5643102Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:18.5644946Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:18.5646388Z ##[endgroup]
+2026-12-16T11:28:19.6314404Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-16T11:28:19.6314883Z with:
+2026-12-16T11:28:19.6315143Z   name: candidate
+2026-12-16T11:28:19.6315436Z   path: pkgs
+2026-12-16T11:28:19.6315716Z   merge-multiple: false
+2026-12-16T11:28:19.6316012Z   repository: godspeed-you/santa
+2026-12-16T11:28:19.6316324Z   run-id: 49784098892
+2026-12-16T11:28:19.6316576Z env:
+2026-12-16T11:28:19.6316821Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:19.6317098Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:19.6317503Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:19.6318028Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:19.6318472Z ##[endgroup]
+2026-12-16T11:28:22.2644562Z Downloading single artifact
+2026-12-16T11:28:22.2800641Z (node:1971) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T11:28:22.2801667Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T11:28:22.6210797Z Preparing to download the following artifacts:
+2026-12-16T11:28:22.6211628Z - candidate (ID: 16993555599, Size: 19698432, Expected Digest: sha256:9f86d6cdceb523be5e2a82cf53708c572e6395eb69d28c0e03f787379b1b70a6)
+2026-12-16T11:28:23.0097779Z Redirecting to blob download url: https://productionresultssa13.blob.core.windows.net/actions-results/69bce1a1-5d27-8acd-9742-474313ebf8ad/workflow-job-run-aebea9b2-6c46-5923-9677-2a67bfb66c73/artifacts/dda18a0e21ae47c53b4309434cbc02ae8bf764fa83a6defbb719431242722aa7.zip
+2026-12-16T11:28:23.0098809Z Starting download of artifact to: /home/runner/work/santa/santa/pkgs
+2026-12-16T11:28:23.3498949Z (node:1971) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-16T11:28:25.3394812Z SHA256 digest of downloaded artifact is 9f86d6cdceb523be5e2a82cf53708c572e6395eb69d28c0e03f787379b1b70a6
+2026-12-16T11:28:25.3395938Z Artifact download completed successfully.
+2026-12-16T11:28:25.3396323Z Total of 1 artifact(s) downloaded
+2026-12-16T11:28:25.3398774Z Download artifact has finished successfully
+2026-12-16T11:28:25.3534490Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-16T11:28:25.3534926Z with:
+2026-12-16T11:28:25.3535180Z   name: test-packages
+2026-12-16T11:28:25.3535527Z   path: pkgs
+2026-12-16T11:28:25.3535755Z   merge-multiple: false
+2026-12-16T11:28:25.3536020Z   repository: godspeed-you/santa
+2026-12-16T11:28:25.3536285Z   run-id: 49784098892
+2026-12-16T11:28:25.3536569Z env:
+2026-12-16T11:28:25.3536775Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:25.3537065Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:25.3537445Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:25.3537910Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:25.3538278Z ##[endgroup]
+2026-12-16T11:28:25.4639196Z Downloading single artifact
+2026-12-16T11:28:25.4750120Z (node:1987) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T11:28:25.4750881Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T11:28:25.8141672Z Preparing to download the following artifacts:
+2026-12-16T11:28:25.8142841Z - test-packages (ID: 16991449872, Size: 19624622, Expected Digest: sha256:8673e18500e5e7e4a09e6ce1bebc86eabf2d4241c89ec244694d074255736844)
+2026-12-16T11:28:26.1143966Z Redirecting to blob download url: https://productionresultssa13.blob.core.windows.net/actions-results/69bce1a1-5d27-8acd-9742-474313ebf8ad/workflow-job-run-aebea9b2-6c46-5923-9677-2a67bfb66c73/artifacts/e63bf07537b81d20643543ce3aaea1241a85ca6b2a853590e5f47ceeb7eccc6c.zip
+2026-12-16T11:28:26.1145309Z Starting download of artifact to: /home/runner/work/santa/santa/pkgs
+2026-12-16T11:28:26.4728642Z (node:1987) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-16T11:28:27.9871352Z SHA256 digest of downloaded artifact is 8673e18500e5e7e4a09e6ce1bebc86eabf2d4241c89ec244694d074255736844
+2026-12-16T11:28:27.9872136Z Artifact download completed successfully.
+2026-12-16T11:28:27.9872503Z Total of 1 artifact(s) downloaded
+2026-12-16T11:28:27.9874458Z Download artifact has finished successfully
+2026-12-16T11:28:28.0004278Z ##[group]Run tests/packages/lifecycle.sh pkgs "almalinux:9" all x86_64
+2026-12-16T11:28:28.0004761Z tests/packages/lifecycle.sh pkgs "almalinux:9" all x86_64
+2026-12-16T11:28:28.0032768Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:28.0033045Z env:
+2026-12-16T11:28:28.0033336Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:28.0033589Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:28.0033968Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:28.0034478Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:28.0034830Z   SANTA_V010_DIR: pkgs
+2026-12-16T11:28:28.0035121Z ##[endgroup]
+2026-12-16T11:28:29.4063379Z Unable to find image 'almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047' locally
+2026-12-16T11:28:30.0327129Z docker.io/library/almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047: Pulling from library/almalinux
+2026-12-16T11:28:30.3339425Z ef535f2a6c41: Pulling fs layer
+2026-12-16T11:28:30.7879381Z ef535f2a6c41: Download complete
+2026-12-16T11:28:32.2282743Z ef535f2a6c41: Pull complete
+2026-12-16T11:28:32.2621075Z Digest: sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+2026-12-16T11:28:32.2626679Z Status: Downloaded newer image for almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+2026-12-16T11:28:38.4489698Z ### almalinux:9 (almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047) arch x86_64, native, scenario lifecycle, 2026-12-16T11:28:38Z
+2026-12-16T11:28:38.5353742Z # AlmaLinux 9.9 (Chartreuse Bobcat) (x86_64); format rpm; package santa-0.1.1-1.x86_64.rpm sha256 6ac7f23872f4f61e8c9bcd87e20901c078b64902f6af43ef5bddd12be3e9be0d
+2026-12-16T11:28:38.6515414Z # rpm 4.16.1.3, 4.14.0
+2026-12-16T11:28:38.6531941Z # offline: only the loopback interface exists
+2026-12-16T11:28:38.6541635Z == 1. fresh offline install (santa-0.1.1-1.x86_64.rpm)
+2026-12-16T11:28:39.0350741Z     | santa: installed; no service was enabled or started
+2026-12-16T11:28:39.0351178Z     | santa: and no listener was opened. Bootstrap:
+2026-12-16T11:28:39.0351595Z     | santa: /usr/share/doc/santa/OPERATIONS.md section 2a
+2026-12-16T11:28:39.0398679Z   ok: package installed
+2026-12-16T11:28:39.0448279Z   ok: package version = 0.1.1
+2026-12-16T11:28:39.0917705Z   ok: /usr/bin/santa digest = standalone release binary = dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+2026-12-16T11:28:39.0942420Z   ok: /usr/bin/santa owner/mode = root:root 755
+2026-12-16T11:28:39.0953070Z   ok: offline executable smoke: santa --version
+2026-12-16T11:28:39.0977900Z   ok: santa-manage has no interactive shell (/usr/sbin/nologin)
+2026-12-16T11:28:39.0978391Z   ok: santa-manage is a system account (uid 998)
+2026-12-16T11:28:39.1001363Z   ok: santa-serve has no interactive shell (/usr/sbin/nologin)
+2026-12-16T11:28:39.1001935Z   ok: santa-serve is a system account (uid 997)
+2026-12-16T11:28:39.1032604Z   ok: distinct identities
+2026-12-16T11:28:39.1052061Z   ok: santa-manage is a member of santa-admin
+2026-12-16T11:28:39.1082185Z   ok: santa-serve is not a member of santa-admin
+2026-12-16T11:28:39.1091681Z   ok: /etc/santa = root:root 755
+2026-12-16T11:28:39.1102109Z   ok: /etc/santa/keys = santa-manage:santa-manage 700
+2026-12-16T11:28:39.1112122Z   ok: /etc/santa/trusted = root:root 755
+2026-12-16T11:28:39.1122230Z   ok: /var/lib/santa = root:root 755
+2026-12-16T11:28:39.1131977Z   ok: /var/lib/santa/private = santa-manage:santa-manage 700
+2026-12-16T11:28:39.1144052Z   ok: /var/lib/santa/published = santa-manage:santa-manage 755
+2026-12-16T11:28:39.1160167Z   ok: no signing key generated = 0
+2026-12-16T11:28:39.1170993Z   ok: no catalog or repository created = 0
+2026-12-16T11:28:39.1199516Z   ok: no santa process started = 0
+2026-12-16T11:28:39.1200561Z   ok: santa-manage.service installed (not started: no service manager here)
+2026-12-16T11:28:39.1201353Z   ok: santa-serve.service installed (not started: no service manager here)
+2026-12-16T11:28:39.1225037Z   ok: units run /usr/bin/santa with explicit configuration paths
+2026-12-16T11:28:39.1231309Z   ok: tmpfiles entry for /run/santa
+2026-12-16T11:28:39.1261453Z   ok: license and documentation in /usr/share/doc/santa
+2026-12-16T11:28:39.1268880Z   ok: serve template listens on loopback only
+2026-12-16T11:28:39.1291976Z   ok: no listener opened by installation = 0
+2026-12-16T11:28:39.1292468Z == 2. standalone operation without systemd (documented bootstrap)
+2026-12-16T11:28:39.4818961Z   ok: published manifest served (HTTP 200)
+2026-12-16T11:28:39.4854236Z   ok: santa-serve cannot list /var/lib/santa/private
+2026-12-16T11:28:39.4890752Z   ok: santa-serve cannot list /etc/santa/keys
+2026-12-16T11:28:39.4924701Z   ok: santa-serve cannot list /run/santa
+2026-12-16T11:28:39.4959090Z   ok: santa-serve cannot write the published root
+2026-12-16T11:28:39.4997035Z   ok: santa-serve cannot use the management socket
+2026-12-16T11:28:39.5035404Z   ok: no santa process left running = 0
+2026-12-16T11:28:39.5035795Z == 3. modified configuration, repeated installation
+2026-12-16T11:28:39.8803660Z   ok: reinstall of the same version
+2026-12-16T11:28:39.8819377Z   ok: modified serve.toml preserved = 653f63b0b861838894d1675c9cd8199626a1aef06fb74de3b013ed175458b273
+2026-12-16T11:28:39.8850877Z   ok: state and keys unchanged = 23a2414cf703f6b5a7cd4c91048eddc02544609bca5cba852a4f40d73ee20033
+2026-12-16T11:28:39.8892253Z   ok: ownership and modes unchanged = d4dbf07a61e54540
+2026-12-16T11:28:39.8892676Z == 4. ordinary removal
+2026-12-16T11:28:40.0912042Z   ok: removal
+2026-12-16T11:28:40.0961944Z   ok: package no longer installed
+2026-12-16T11:28:40.0962576Z   ok: /usr/bin/santa removed
+2026-12-16T11:28:40.0963231Z   ok: units removed
+2026-12-16T11:28:40.0996317Z   ok: repository data, keys and trust material preserved = 23a2414cf703f6b5a7cd4c91048eddc02544609bca5cba852a4f40d73ee20033
+2026-12-16T11:28:40.1021323Z   ok: accounts preserved = 998 997
+2026-12-16T11:28:40.1027603Z   ok: removal notice names the preserved data
+2026-12-16T11:28:40.1028611Z   ok: modified config saved as .rpmsave on erase
+2026-12-16T11:28:40.1029041Z == 5. reinstallation recovers the preserved state
+2026-12-16T11:28:40.4675644Z   ok: reinstallation
+2026-12-16T11:28:40.6833093Z   ok: catalog readable: repository tools listed
+2026-12-16T11:28:40.6860907Z   ok: publication served after reinstallation
+2026-12-16T11:28:40.6901088Z == 6. erase
+2026-12-16T11:28:40.8910811Z   ok: erase
+2026-12-16T11:28:40.8942903Z   ok: erase keeps repository content, keys and trust material = 23a2414cf703f6b5a7cd4c91048eddc02544609bca5cba852a4f40d73ee20033
+2026-12-16T11:28:40.8943746Z == 7. upgrade 0.1.1~rc0 (test-only package) -> 0.1.1 with a modified configuration
+2026-12-16T11:28:41.2559570Z   ok: install test package 0.1.1~rc0
+2026-12-16T11:28:41.2613230Z   ok: installed version = 0.1.1~rc0
+2026-12-16T11:28:41.6328123Z   ok: upgrade
+2026-12-16T11:28:41.6379474Z   ok: upgraded version = 0.1.1
+2026-12-16T11:28:41.6395359Z   ok: operator-modified manage.toml kept (new template not forced) = 404006ddc23664a89907f42ad042cd3a51c7621a0ee112f6935556e05558cd30
+2026-12-16T11:28:41.6396147Z   ok: new template offered as manage.toml.rpmnew
+2026-12-16T11:28:41.6427363Z   ok: upgrade keeps state, keys and trust material = 23a2414cf703f6b5a7cd4c91048eddc02544609bca5cba852a4f40d73ee20033
+2026-12-16T11:28:41.6450181Z   ok: upgrade keeps the accounts = 998 997
+2026-12-16T11:28:41.6920583Z   ok: /usr/bin/santa after upgrade = standalone release binary = dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+2026-12-16T11:28:41.6921363Z RESULT: PASS (61 checks)
+2026-12-16T11:28:41.7209009Z ### almalinux:9 (almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047) arch x86_64, native, scenario adoption, 2026-12-16T11:28:41Z
+2026-12-16T11:28:41.8029241Z # AlmaLinux 9.9 (Chartreuse Bobcat) (x86_64); format rpm; package santa-0.1.1-1.x86_64.rpm sha256 6ac7f23872f4f61e8c9bcd87e20901c078b64902f6af43ef5bddd12be3e9be0d
+2026-12-16T11:28:41.9180866Z # rpm 4.16.1.3, 4.14.0
+2026-12-16T11:28:41.9190936Z # offline: only the loopback interface exists
+2026-12-16T11:28:41.9197405Z == 1. existing v0.1.0 standalone deployment (OPERATIONS.md section 2 of v0.1.0)
+2026-12-16T11:28:41.9602918Z   ok: running the v0.1.0 binary = 0.1.0
+2026-12-16T11:28:42.2051802Z   ok: v0.1.0 publication served
+2026-12-16T11:28:42.2205239Z == 2. install the native package over it
+2026-12-16T11:28:42.6040544Z   ok: package installed over the standalone deployment
+2026-12-16T11:28:42.6050716Z     | santa: WARNING: /etc/systemd/system/santa-manage.service
+2026-12-16T11:28:42.6051170Z     | santa: WARNING:   overrides the packaged unit (and may run
+2026-12-16T11:28:42.6051805Z     | santa: WARNING:   /usr/local/bin/santa); adopt it: OPERATIONS.md 2b
+2026-12-16T11:28:42.6052647Z     | santa: WARNING: /etc/systemd/system/santa-serve.service
+2026-12-16T11:28:42.6053170Z     | santa: WARNING:   overrides the packaged unit (and may run
+2026-12-16T11:28:42.6053636Z     | santa: WARNING:   /usr/local/bin/santa); adopt it: OPERATIONS.md 2b
+2026-12-16T11:28:42.6054156Z     | santa: WARNING: /usr/local/bin/santa exists and precedes
+2026-12-16T11:28:42.6054535Z     | santa: WARNING:   /usr/bin/santa in PATH; remove it when adopting
+2026-12-16T11:28:42.6054907Z     | santa: WARNING:   the package (OPERATIONS.md 2b)
+2026-12-16T11:28:42.6055260Z     | santa: installed; no service was enabled or started
+2026-12-16T11:28:42.6055603Z     | santa: and no listener was opened. Bootstrap:
+2026-12-16T11:28:42.6055956Z     | santa: /usr/share/doc/santa/OPERATIONS.md section 2a
+2026-12-16T11:28:42.6104912Z   ok: existing accounts reused unchanged = 998:998 997:997 santa-admin:x:996:santa-manage
+2026-12-16T11:28:42.6119034Z   ok: existing manage.toml unchanged = c74523fede4a619f3672d99b2d73a154433d19aa47ccaf424eda940931d34d47
+2026-12-16T11:28:42.6132693Z   ok: existing serve.toml unchanged = 4cccd0b54fa3d887b185a9f891d2051023d66465b224351ab49ffda0048d4be6
+2026-12-16T11:28:42.6164521Z   ok: state, keys and trust material unchanged = 6c0acb23761e9902b0bad282f868a1d52367ca5588a8993f2e677082cc5555f5
+2026-12-16T11:28:42.6203376Z   ok: ownership and modes unchanged (no widening) = d319bc41dc95305b
+2026-12-16T11:28:42.6212149Z   ok: warning: local unit overrides the packaged unit
+2026-12-16T11:28:42.6219078Z   ok: warning: /usr/local/bin/santa precedes /usr/bin/santa
+2026-12-16T11:28:42.6220992Z   ok: /etc/systemd/system copies left untouched
+2026-12-16T11:28:42.6221468Z == 3. documented adoption (OPERATIONS.md section 2b) and operation with the packaged binary
+2026-12-16T11:28:42.6261108Z   ok: santa in PATH is the packaged 0.1.1 = /usr/bin/santa 0.1.1
+2026-12-16T11:28:42.8402800Z   ok: v0.1.0 catalog used by 0.1.1: repository listed
+2026-12-16T11:28:42.8430922Z   ok: published manifest identical after adoption = 96ff0d354c95b2adb6cd00800dbae37f1461970e2ce3cb28569f6d98640e72c4
+2026-12-16T11:28:42.8484837Z   ok: new publication with the adopted state
+2026-12-16T11:28:42.8496432Z RESULT: PASS (15 checks)
+2026-12-16T11:28:42.8790215Z ### almalinux:9 (almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047) arch x86_64, native, scenario conflicts, 2026-12-16T11:28:42Z
+2026-12-16T11:28:42.9586051Z # AlmaLinux 9.9 (Chartreuse Bobcat) (x86_64); format rpm; package santa-0.1.1-1.x86_64.rpm sha256 6ac7f23872f4f61e8c9bcd87e20901c078b64902f6af43ef5bddd12be3e9be0d
+2026-12-16T11:28:43.0764270Z # rpm 4.16.1.3, 4.14.0
+2026-12-16T11:28:43.0773553Z # offline: only the loopback interface exists
+2026-12-16T11:28:43.0780394Z == 1. existing santa-serve account with an interactive shell
+2026-12-16T11:28:43.3314278Z   ok: install refused
+2026-12-16T11:28:43.3323821Z   ok: reason names the interactive shell
+2026-12-16T11:28:43.3370380Z   ok: package not installed
+2026-12-16T11:28:43.3390420Z   ok: no santa-manage account created
+2026-12-16T11:28:43.3403958Z   ok: conflicting account unchanged = /bin/bash
+2026-12-16T11:28:43.3488694Z == 2. santa-serve member of the management socket group
+2026-12-16T11:28:43.6052069Z   ok: install refused
+2026-12-16T11:28:43.6060441Z   ok: reason names the socket group
+2026-12-16T11:28:43.6108764Z   ok: package not installed
+2026-12-16T11:28:43.6262303Z == 3. state directory is a symbolic link (custom layout)
+2026-12-16T11:28:43.8651569Z   ok: install refused
+2026-12-16T11:28:43.8661037Z   ok: reason names the symbolic link
+2026-12-16T11:28:43.8676240Z   ok: nothing created through the link = 0
+2026-12-16T11:28:43.8723784Z   ok: package not installed
+2026-12-16T11:28:43.8734177Z == 4. uid-0 alias account
+2026-12-16T11:28:43.8768406Z useradd warning: santa-manage's uid 0 outside of the UID_MIN 1000 and UID_MAX 60000 range.
+2026-12-16T11:28:44.1130108Z   ok: install refused
+2026-12-16T11:28:44.1137730Z   ok: reason names uid 0
+2026-12-16T11:28:44.1187787Z   ok: package not installed
+2026-12-16T11:28:44.1254070Z == 5. failure during account creation, then completion
+2026-12-16T11:28:44.3846570Z   ok: install failed visibly
+2026-12-16T11:28:44.3864892Z   ok: no partial account
+2026-12-16T11:28:44.3920565Z   ok: RPM transaction aborted: package not installed
+2026-12-16T11:28:44.7459051Z   ok: installation succeeds after the cause is fixed
+2026-12-16T11:28:44.7508762Z   ok: package installed
+2026-12-16T11:28:44.7560877Z   ok: package version = 0.1.1
+2026-12-16T11:28:44.8037100Z   ok: /usr/bin/santa digest = standalone release binary = dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+2026-12-16T11:28:44.8048105Z   ok: /usr/bin/santa owner/mode = root:root 755
+2026-12-16T11:28:44.8070644Z   ok: offline executable smoke: santa --version
+2026-12-16T11:28:44.8094454Z   ok: santa-manage has no interactive shell (/usr/sbin/nologin)
+2026-12-16T11:28:44.8094979Z   ok: santa-manage is a system account (uid 998)
+2026-12-16T11:28:44.8116970Z   ok: santa-serve has no interactive shell (/usr/sbin/nologin)
+2026-12-16T11:28:44.8117342Z   ok: santa-serve is a system account (uid 997)
+2026-12-16T11:28:44.8137470Z   ok: distinct identities
+2026-12-16T11:28:44.8169614Z   ok: santa-manage is a member of santa-admin
+2026-12-16T11:28:44.8200644Z   ok: santa-serve is not a member of santa-admin
+2026-12-16T11:28:44.8221155Z   ok: /etc/santa = root:root 755
+2026-12-16T11:28:44.8223546Z   ok: /etc/santa/keys = santa-manage:santa-manage 700
+2026-12-16T11:28:44.8237622Z   ok: /etc/santa/trusted = root:root 755
+2026-12-16T11:28:44.8245506Z   ok: /var/lib/santa = root:root 755
+2026-12-16T11:28:44.8255393Z   ok: /var/lib/santa/private = santa-manage:santa-manage 700
+2026-12-16T11:28:44.8267045Z   ok: /var/lib/santa/published = santa-manage:santa-manage 755
+2026-12-16T11:28:44.8280083Z   ok: no signing key generated = 0
+2026-12-16T11:28:44.8292869Z   ok: no catalog or repository created = 0
+2026-12-16T11:28:44.8322293Z   ok: no santa process started = 0
+2026-12-16T11:28:44.8323004Z   ok: santa-manage.service installed (not started: no service manager here)
+2026-12-16T11:28:44.8323659Z   ok: santa-serve.service installed (not started: no service manager here)
+2026-12-16T11:28:44.8345211Z   ok: units run /usr/bin/santa with explicit configuration paths
+2026-12-16T11:28:44.8351726Z   ok: tmpfiles entry for /run/santa
+2026-12-16T11:28:44.8381498Z   ok: license and documentation in /usr/share/doc/santa
+2026-12-16T11:28:44.8388755Z   ok: serve template listens on loopback only
+2026-12-16T11:28:44.8390336Z RESULT: PASS (46 checks)
+2026-12-16T11:28:44.8917127Z Cleaning up orphan processes
+2026-12-16T11:28:44.9193307Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

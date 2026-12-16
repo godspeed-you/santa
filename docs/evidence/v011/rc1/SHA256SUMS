@@ -1,0 +1,16 @@
+67f4082901ed0f6f5ea8a695c908d5cfa6b8eda1e3cf509da01d6b793d9f9f89  build-info-aarch64.json
+b1420f34b4b2e285e2f7ecb0071b9e6f185b2f78710d43d0f5178b96a1c76d08  build-info-packages.json
+db2274ce0a6bba9714381af6fac1305a67128aa6341734ff4fb00d4fcca34670  build-info-x86_64.json
+a3980c527fa80e38d3ee861c4e9fa26e208f017baf9ade36ff8ef6a985724a4e  provenance.json
+45ae26e35a2546e678ccdcade7ceb3d1274dbe9ed36177441e1cb86222a0589d  santa-0.1.1-1.aarch64.rpm
+cec3cbd67fda44a6b9e2a13e24171852afd08ab1d41efe39c567b76b7a72f2de  santa-0.1.1-1.aarch64.rpm.spdx.json
+6ac7f23872f4f61e8c9bcd87e20901c078b64902f6af43ef5bddd12be3e9be0d  santa-0.1.1-1.x86_64.rpm
+36ff135d0c54f6915e1c8787f69643a622d435c56ebd1e116ac5e19b3569955a  santa-0.1.1-1.x86_64.rpm.spdx.json
+73b6d7e7f7c7b493be894b4066e8faa4e20ba15c716dd58fb726b4a0d391404b  santa-0.1.1-aarch64-linux-musl
+0524a09efb21d374f0e64960a8c4d74106cb03040c8b4ee8b8bbd4b6181dbfcb  santa-0.1.1-aarch64-linux-musl.spdx.json
+dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf  santa-0.1.1-x86_64-linux-musl
+5ef127a90390e77398ea97a62ebeef706573a45e725b07508fd4a3f6c40d200a  santa-0.1.1-x86_64-linux-musl.spdx.json
+0837143e2f4d67d2a542d0ef4df775304d916dd91a80996ff99b9b833a1658dc  santa_0.1.1_amd64.deb
+25cb07d66deccd61ec796e8e35c63299f99beb17c6a5cd413b7ac97a9336c18c  santa_0.1.1_amd64.deb.spdx.json
+a02dcc50413ab5a5a556d91d1418f0e76c756d4bc1cda9dcc9f765f9fc7c5975  santa_0.1.1_arm64.deb
+a1da536e339a8b0c82d0012b98dbe761a2902cdbe6a072c1cc3bc8afffcf66e6  santa_0.1.1_arm64.deb.spdx.json

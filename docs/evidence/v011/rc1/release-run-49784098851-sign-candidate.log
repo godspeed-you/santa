@@ -1,0 +1,191 @@
+﻿2026-12-16T11:28:04.0495960Z Current runner version: '2.338.2'
+2026-12-16T11:28:04.0514066Z ##[group]Runner Image Provisioner
+2026-12-16T11:28:04.0514690Z Hosted Compute Agent
+2026-12-16T11:28:04.0515087Z Version: 20261111.635
+2026-12-16T11:28:04.0515564Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-16T11:28:04.0516077Z Build Date: 2026-11-11T01:49:01Z
+2026-12-16T11:28:04.0516790Z Worker ID: {e1579a96-b921-4208-8305-90ac088fbb0f}
+2026-12-16T11:28:04.0517342Z Region: us-west-2
+2026-12-16T11:28:04.0517732Z Cloud: AWS
+2026-12-16T11:28:04.0518136Z ##[endgroup]
+2026-12-16T11:28:04.0519123Z ##[group]Operating System
+2026-12-16T11:28:04.0519576Z Ubuntu
+2026-12-16T11:28:04.0519950Z 24.04.5
+2026-12-16T11:28:04.0520312Z LTS
+2026-12-16T11:28:04.0520845Z ##[endgroup]
+2026-12-16T11:28:04.0521243Z ##[group]Runner Image
+2026-12-16T11:28:04.0521682Z Image: ubuntu-24.04
+2026-12-16T11:28:04.0522108Z Version: 20261129.29.1
+2026-12-16T11:28:04.0523251Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-16T11:28:04.0524376Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-16T11:28:04.0525058Z ##[endgroup]
+2026-12-16T11:28:04.0525876Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T11:28:04.0527611Z Contents: read
+2026-12-16T11:28:04.0528071Z Metadata: read
+2026-12-16T11:28:04.0528478Z ##[endgroup]
+2026-12-16T11:28:04.0529989Z Secret source: Actions
+2026-12-16T11:28:04.0530605Z Cache mode: write
+2026-12-16T11:28:04.0531083Z Prepare workflow directory
+2026-12-16T11:28:04.0798096Z Prepare all required actions
+2026-12-16T11:28:04.0850057Z Getting action download info
+2026-12-16T11:28:04.6233139Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-16T11:28:06.1990255Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-16T11:28:06.5308417Z Complete job name: sign-candidate
+2026-12-16T11:28:06.5899445Z ##[group]Run git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T11:28:06.5901197Z git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T11:28:06.5902876Z git checkout --quiet --detach "$GITHUB_SHA"
+2026-12-16T11:28:06.5904133Z test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+2026-12-16T11:28:06.9931656Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:06.9932799Z env:
+2026-12-16T11:28:06.9933113Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:06.9933541Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:06.9933957Z ##[endgroup]
+2026-12-16T11:28:08.0020093Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-16T11:28:08.0020642Z with:
+2026-12-16T11:28:08.0021026Z   name: release-unsigned
+2026-12-16T11:28:08.0021345Z   path: dist
+2026-12-16T11:28:08.0021627Z   merge-multiple: false
+2026-12-16T11:28:08.0021969Z   repository: godspeed-you/santa
+2026-12-16T11:28:08.0022603Z   run-id: 49784098851
+2026-12-16T11:28:08.0022892Z env:
+2026-12-16T11:28:08.0023160Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:08.0023540Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:08.0023932Z ##[endgroup]
+2026-12-16T11:28:10.2977948Z Downloading single artifact
+2026-12-16T11:28:10.3137525Z (node:1985) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T11:28:10.3138368Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T11:28:10.6097364Z Preparing to download the following artifacts:
+2026-12-16T11:28:10.6097997Z - release-unsigned (ID: 16992059106, Size: 19698521, Expected Digest: sha256:87bb8dfe9d85593bce4fc28d8a6e88e352af2b92709e4459e0ed295e28a4aab0)
+2026-12-16T11:28:11.0061556Z Redirecting to blob download url: https://productionresultssa14.blob.core.windows.net/actions-results/a345f66a-22ee-8ba7-93cb-8500aa4ad6e2/workflow-job-run-9e73de57-cc07-545f-ab01-0c682d142e90/artifacts/e52b2d896ec982f473c796fe91cf7696ba1729221b5b19c9f6d469edee53d74a.zip
+2026-12-16T11:28:11.0063270Z Starting download of artifact to: /home/runner/work/santa/santa/dist
+2026-12-16T11:28:11.3764363Z (node:1985) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-16T11:28:13.3890006Z SHA256 digest of downloaded artifact is 87bb8dfe9d85593bce4fc28d8a6e88e352af2b92709e4459e0ed295e28a4aab0
+2026-12-16T11:28:13.3903774Z Artifact download completed successfully.
+2026-12-16T11:28:13.3908375Z Total of 1 artifact(s) downloaded
+2026-12-16T11:28:13.3909035Z Download artifact has finished successfully
+2026-12-16T11:28:13.4041195Z ##[group]Run test "$(sha256sum dist/SHA256SUMS | cut -c1-64)" = "a7e2dc856c6337eb0173d7e2c17a727d35a1d90c4bfed469d0f0d966cb5a64d0"
+2026-12-16T11:28:13.4041947Z test "$(sha256sum dist/SHA256SUMS | cut -c1-64)" = "a7e2dc856c6337eb0173d7e2c17a727d35a1d90c4bfed469d0f0d966cb5a64d0"
+2026-12-16T11:28:13.4042781Z scripts/verify-release.sh --unsigned --commit "$GITHUB_SHA" dist "0.1.1"
+2026-12-16T11:28:13.4071459Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:13.4071800Z env:
+2026-12-16T11:28:13.4072032Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:13.4072595Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:13.4073081Z ##[endgroup]
+2026-12-16T11:28:13.4309307Z ok: exact asset inventory (17 files)
+2026-12-16T11:28:13.4334964Z NOTE: --unsigned: the Sigstore signature is NOT checked; the result is not authenticated
+2026-12-16T11:28:14.4969578Z ok: SHA256SUMS grammar and all 16 digests
+2026-12-16T11:28:14.4970558Z ok: provenance, build-info, SBOMs and package payloads bind commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293
+2026-12-16T11:28:14.5023313Z UNAUTHENTICATED: all checks except the signature passed (commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293)
+2026-12-16T11:28:14.5059108Z ##[group]Run mkdir -p "$RUNNER_TEMP/bin"
+2026-12-16T11:28:14.5059465Z mkdir -p "$RUNNER_TEMP/bin"
+2026-12-16T11:28:14.5060028Z curl -fsSL --retry 4 -o "$RUNNER_TEMP/bin/cosign" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
+2026-12-16T11:28:14.5060616Z echo "$COSIGN_SHA256  $RUNNER_TEMP/bin/cosign" | sha256sum -c
+2026-12-16T11:28:14.5061015Z chmod +x "$RUNNER_TEMP/bin/cosign"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+2026-12-16T11:28:14.5088516Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:14.5088800Z env:
+2026-12-16T11:28:14.5089085Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:14.5089427Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:14.5089795Z ##[endgroup]
+2026-12-16T11:28:15.4752160Z /home/runner/work/_temp/bin/cosign: OK
+2026-12-16T11:28:15.4796619Z ##[group]Run cosign sign-blob --yes --bundle dist/SHA256SUMS.sigstore.json dist/SHA256SUMS
+2026-12-16T11:28:15.4797217Z cosign sign-blob --yes --bundle dist/SHA256SUMS.sigstore.json dist/SHA256SUMS
+2026-12-16T11:28:15.4797708Z scripts/verify-release.sh --identity-ref "$GITHUB_REF" --commit "$GITHUB_SHA" dist "0.1.1"
+2026-12-16T11:28:15.4828159Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:15.4828523Z env:
+2026-12-16T11:28:15.4828746Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:15.4829087Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:15.4829501Z ##[endgroup]
+2026-12-16T11:28:15.8283332Z 
+2026-12-16T11:28:15.8284621Z 	The sigstore service, hosted by sigstore a Series of LF Projects, LLC, is provided pursuant to the Hosted Project Tools Terms of Use, available at https://lfprojects.org/policies/hosted-project-tools-terms-of-use/.
+2026-12-16T11:28:15.8286092Z 	Note that if your submission includes personal data associated with this signed artifact, it will be part of an immutable record.
+2026-12-16T11:28:15.8289758Z 	This may include the email address associated with the account with which you authenticate your contractual Agreement.
+2026-12-16T11:28:15.8290876Z 	This information will be used for signing this artifact and will be stored in public transparency logs and cannot be removed later, and is subject to the Immutable Record notice at https://lfprojects.org/policies/hosted-project-tools-immutable-records/.
+2026-12-16T11:28:15.8291604Z 
+2026-12-16T11:28:15.8292041Z By typing 'y', you attest that (1) you are not submitting the personal data of any other person; and (2) you understand and agree to the statement and the Agreement terms at the URLs listed above.
+2026-12-16T11:28:15.8292981Z Generating ephemeral keys...
+2026-12-16T11:28:16.1168331Z Using payload from: dist/SHA256SUMS
+2026-12-16T11:28:16.1171025Z Signing artifact...
+2026-12-16T11:28:16.6700958Z Wrote bundle to file dist/SHA256SUMS.sigstore.json
+2026-12-16T11:28:16.6897646Z ok: exact asset inventory (18 files)
+2026-12-16T11:28:16.8513967Z ok: SHA256SUMS signed by https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011 (issuer https://token.actions.githubusercontent.com, trigger push or workflow_dispatch)
+2026-12-16T11:28:17.9277347Z ok: SHA256SUMS grammar and all 16 digests
+2026-12-16T11:28:17.9278652Z ok: provenance, build-info, SBOMs and package payloads bind commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293
+2026-12-16T11:28:17.9337133Z VERIFIED-NON-PRODUCTION: candidate identity https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011, commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293 (not a release authentication)
+2026-12-16T11:28:17.9375850Z ##[group]Run tests/release/make-signed-negatives.sh dist negatives
+2026-12-16T11:28:17.9376291Z tests/release/make-signed-negatives.sh dist negatives
+2026-12-16T11:28:17.9405646Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:17.9405954Z env:
+2026-12-16T11:28:17.9406235Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:17.9406643Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:17.9407007Z ##[endgroup]
+2026-12-16T11:28:19.0478412Z signed malformed manifest: duplicate-entry
+2026-12-16T11:28:20.0534062Z signed malformed manifest: unsafe-name
+2026-12-16T11:28:21.1442826Z signed malformed manifest: missing-entry
+2026-12-16T11:28:22.1568330Z signed malformed manifest: extra-entry
+2026-12-16T11:28:22.1623024Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-16T11:28:22.1623627Z with:
+2026-12-16T11:28:22.1623883Z   name: release-candidate-signed
+2026-12-16T11:28:22.1624163Z   path: dist/
+2026-12-16T11:28:22.1624460Z   if-no-files-found: error
+2026-12-16T11:28:22.1624735Z   retention-days: 30
+2026-12-16T11:28:22.1624978Z   compression-level: 6
+2026-12-16T11:28:22.1625213Z   overwrite: false
+2026-12-16T11:28:22.1625493Z   include-hidden-files: false
+2026-12-16T11:28:22.1625760Z env:
+2026-12-16T11:28:22.1625994Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:22.1626342Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:22.1626712Z ##[endgroup]
+2026-12-16T11:28:22.2859660Z (node:2150) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T11:28:22.2860524Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T11:28:22.2958929Z With the provided path, there will be 18 files uploaded
+2026-12-16T11:28:22.2959501Z Artifact name is valid!
+2026-12-16T11:28:22.2959749Z Root directory input is valid!
+2026-12-16T11:28:22.7391064Z Beginning upload of artifact content to blob storage
+2026-12-16T11:28:23.0082853Z (node:2150) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-16T11:28:24.1127611Z Uploaded bytes 8388608
+2026-12-16T11:28:24.4693932Z Uploaded bytes 16777216
+2026-12-16T11:28:24.6412752Z Uploaded bytes 19705418
+2026-12-16T11:28:24.7318268Z Finished uploading artifact content to blob storage!
+2026-12-16T11:28:24.7318899Z SHA256 digest of uploaded artifact zip is 0b7cb899af1651dfee53caa90eca5c05a2ccab3747e20f7293cd1b7097084122
+2026-12-16T11:28:24.7319905Z Finalizing artifact upload
+2026-12-16T11:28:25.1358026Z Artifact release-candidate-signed.zip successfully finalized. Artifact ID 16993660421
+2026-12-16T11:28:25.1358716Z Artifact release-candidate-signed has been successfully uploaded! Final size is 19705418 bytes. Artifact ID is 16993660421
+2026-12-16T11:28:25.1363548Z Artifact download URL: https://github.com/godspeed-you/santa/actions/runs/49784098851/artifacts/16993660421
+2026-12-16T11:28:25.1490263Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-16T11:28:25.1490604Z with:
+2026-12-16T11:28:25.1490848Z   name: release-negative-fixtures
+2026-12-16T11:28:25.1491145Z   path: negatives/
+2026-12-16T11:28:25.1491403Z   if-no-files-found: error
+2026-12-16T11:28:25.1491664Z   retention-days: 30
+2026-12-16T11:28:25.1491900Z   compression-level: 6
+2026-12-16T11:28:25.1492131Z   overwrite: false
+2026-12-16T11:28:25.1492633Z   include-hidden-files: false
+2026-12-16T11:28:25.1492991Z env:
+2026-12-16T11:28:25.1493275Z   COSIGN_VERSION: v3.1.6
+2026-12-16T11:28:25.1493621Z   COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+2026-12-16T11:28:25.1493962Z ##[endgroup]
+2026-12-16T11:28:25.2731100Z (node:2162) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T11:28:25.2731975Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T11:28:25.2889594Z With the provided path, there will be 72 files uploaded
+2026-12-16T11:28:25.2890763Z Artifact name is valid!
+2026-12-16T11:28:25.2891399Z Root directory input is valid!
+2026-12-16T11:28:25.6478803Z Beginning upload of artifact content to blob storage
+2026-12-16T11:28:25.9190470Z (node:2162) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-16T11:28:27.0212023Z Uploaded bytes 8388608
+2026-12-16T11:28:27.4343522Z Uploaded bytes 16777216
+2026-12-16T11:28:27.5598363Z Uploaded bytes 25165824
+2026-12-16T11:28:27.8498708Z Uploaded bytes 33554432
+2026-12-16T11:28:28.0398216Z Uploaded bytes 41943040
+2026-12-16T11:28:28.1809763Z Uploaded bytes 50331648
+2026-12-16T11:28:28.2099616Z Uploaded bytes 58720256
+2026-12-16T11:28:28.5200181Z Uploaded bytes 67108864
+2026-12-16T11:28:28.8622752Z Uploaded bytes 75497472
+2026-12-16T11:28:29.5535731Z Uploaded bytes 78823820
+2026-12-16T11:28:29.6444996Z Finished uploading artifact content to blob storage!
+2026-12-16T11:28:29.6446274Z SHA256 digest of uploaded artifact zip is ee1ec83e7c3abafbab8b2745e777583675c9ab12cbca91b8d63fed4d031d091b
+2026-12-16T11:28:29.6447293Z Finalizing artifact upload
+2026-12-16T11:28:30.0329315Z Artifact release-negative-fixtures.zip successfully finalized. Artifact ID 16991784779
+2026-12-16T11:28:30.0330001Z Artifact release-negative-fixtures has been successfully uploaded! Final size is 78823820 bytes. Artifact ID is 16991784779
+2026-12-16T11:28:30.0335582Z Artifact download URL: https://github.com/godspeed-you/santa/actions/runs/49784098851/artifacts/16991784779
+2026-12-16T11:28:30.0506558Z Cleaning up orphan processes
+2026-12-16T11:28:30.0756295Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

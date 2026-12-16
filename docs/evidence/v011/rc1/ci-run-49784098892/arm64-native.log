@@ -1,0 +1,495 @@
+﻿2026-12-16T11:28:36.9102661Z Current runner version: '2.338.2'
+2026-12-16T11:28:36.9117755Z ##[group]Runner Image Provisioner
+2026-12-16T11:28:36.9118352Z Hosted Compute Agent
+2026-12-16T11:28:36.9118756Z Version: 20261207.648
+2026-12-16T11:28:36.9119217Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-16T11:28:36.9119725Z Build Date: 2026-12-07T12:11:09Z
+2026-12-16T11:28:36.9120222Z Worker ID: {b54c0d7b-1429-4ade-b9de-38ecc19f2ec6}
+2026-12-16T11:28:36.9120748Z Region: westus3
+2026-12-16T11:28:36.9121135Z Cloud: Azure
+2026-12-16T11:28:36.9121545Z ##[endgroup]
+2026-12-16T11:28:36.9122467Z ##[group]Operating System
+2026-12-16T11:28:36.9122893Z Ubuntu
+2026-12-16T11:28:36.9123285Z 24.04.5
+2026-12-16T11:28:36.9123641Z LTS
+2026-12-16T11:28:36.9124046Z ##[endgroup]
+2026-12-16T11:28:36.9124430Z ##[group]Runner Image
+2026-12-16T11:28:36.9124868Z Image: ubuntu-24.04-arm
+2026-12-16T11:28:36.9125292Z Version: 20261207.207.1
+2026-12-16T11:28:36.9126164Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24-arm64/20261207.207/images/ubuntu/Ubuntu2404-Arm64-Readme.md
+2026-12-16T11:28:36.9127435Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24-arm64%2F20261207.207
+2026-12-16T11:28:36.9128121Z ##[endgroup]
+2026-12-16T11:28:36.9128887Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T11:28:36.9130103Z Contents: read
+2026-12-16T11:28:36.9130506Z Metadata: read
+2026-12-16T11:28:36.9130897Z ##[endgroup]
+2026-12-16T11:28:36.9132321Z Secret source: Actions
+2026-12-16T11:28:36.9132974Z Cache mode: write
+2026-12-16T11:28:36.9133514Z Prepare workflow directory
+2026-12-16T11:28:36.9369977Z Prepare all required actions
+2026-12-16T11:28:36.9415710Z Getting action download info
+2026-12-16T11:28:37.3637074Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-16T11:28:38.1008710Z Complete job name: arm64-native
+2026-12-16T11:28:38.1449730Z ##[group]Run git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T11:28:38.1450704Z git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T11:28:38.1451396Z git checkout --quiet --detach "$GITHUB_SHA"
+2026-12-16T11:28:38.1452316Z test "$(git rev-parse --show-object-format)" = sha256
+2026-12-16T11:28:38.1453040Z echo "runner: $(uname -m), $(nproc) CPUs (native)"
+2026-12-16T11:28:38.1490793Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:38.1491460Z env:
+2026-12-16T11:28:38.1492019Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:38.1492481Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:38.1493215Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:38.1494112Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:38.1494839Z ##[endgroup]
+2026-12-16T11:28:38.9829102Z runner: aarch64, 4 CPUs (native)
+2026-12-16T11:28:39.0007643Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-16T11:28:39.0008873Z with:
+2026-12-16T11:28:39.0009517Z   name: candidate
+2026-12-16T11:28:39.0010172Z   path: dist
+2026-12-16T11:28:39.0010808Z   merge-multiple: false
+2026-12-16T11:28:39.0011542Z   repository: godspeed-you/santa
+2026-12-16T11:28:39.0012358Z   run-id: 49784098892
+2026-12-16T11:28:39.0013017Z env:
+2026-12-16T11:28:39.0013622Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:39.0014429Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:39.0015585Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:39.0017188Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:39.0018414Z ##[endgroup]
+2026-12-16T11:28:39.0997869Z Downloading single artifact
+2026-12-16T11:28:39.1086201Z (node:1908) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T11:28:39.1088381Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T11:28:39.3515932Z Preparing to download the following artifacts:
+2026-12-16T11:28:39.3517669Z - candidate (ID: 16993555599, Size: 19698432, Expected Digest: sha256:9f86d6cdceb523be5e2a82cf53708c572e6395eb69d28c0e03f787379b1b70a6)
+2026-12-16T11:28:39.5780121Z Redirecting to blob download url: https://productionresultssa13.blob.core.windows.net/actions-results/69bce1a1-5d27-8acd-9742-474313ebf8ad/workflow-job-run-aebea9b2-6c46-5923-9677-2a67bfb66c73/artifacts/dda18a0e21ae47c53b4309434cbc02ae8bf764fa83a6defbb719431242722aa7.zip
+2026-12-16T11:28:39.5783013Z Starting download of artifact to: /home/runner/work/santa/santa/dist
+2026-12-16T11:28:39.8459144Z (node:1908) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-16T11:28:40.7418043Z SHA256 digest of downloaded artifact is 9f86d6cdceb523be5e2a82cf53708c572e6395eb69d28c0e03f787379b1b70a6
+2026-12-16T11:28:40.7420118Z Artifact download completed successfully.
+2026-12-16T11:28:40.7420546Z Total of 1 artifact(s) downloaded
+2026-12-16T11:28:40.7420796Z Download artifact has finished successfully
+2026-12-16T11:28:40.7525574Z ##[group]Run chmod +x dist/santa-*-linux-musl
+2026-12-16T11:28:40.7525885Z chmod +x dist/santa-*-linux-musl
+2026-12-16T11:28:40.7549654Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:40.7549929Z env:
+2026-12-16T11:28:40.7550127Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:40.7550365Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:40.7550749Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:40.7551250Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:40.7551631Z ##[endgroup]
+2026-12-16T11:28:40.7619251Z ##[group]Run SANTA_BIN="$(ls "$PWD"/dist/santa-*-aarch64-linux-musl)" tests/clients/matrix.sh debian:12 debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 almalinux:9 almalinux:10 fedora:43 opensuse/leap:16.0
+2026-12-16T11:28:40.7620363Z SANTA_BIN="$(ls "$PWD"/dist/santa-*-aarch64-linux-musl)" tests/clients/matrix.sh debian:12 debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 almalinux:9 almalinux:10 fedora:43 opensuse/leap:16.0
+2026-12-16T11:28:40.7642086Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:40.7642671Z env:
+2026-12-16T11:28:40.7642895Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:40.7643138Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:40.7643511Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:40.7644003Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:40.7644393Z ##[endgroup]
+2026-12-16T11:28:40.8340150Z # host aarch64 (linux/arm64); server platform native; client platform native; images resolved through tests/images.lock; clients on an internal network without Internet
+2026-12-16T11:28:40.8414650Z == server debian:12 [native] image debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75, binary santa-0.1.1-aarch64-linux-musl sha256 73b6d7e7f7c7b493be894b4066e8faa4e20ba15c716dd58fb726b4a0d391404b
+2026-12-16T11:28:40.8500841Z Unable to find image 'debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75' locally
+2026-12-16T11:28:41.3891618Z docker.io/library/debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75: Pulling from library/debian
+2026-12-16T11:28:41.6230605Z 5253071eb434: Pulling fs layer
+2026-12-16T11:28:41.9109510Z 5253071eb434: Download complete
+2026-12-16T11:28:42.8815580Z 5253071eb434: Pull complete
+2026-12-16T11:28:42.9309044Z Digest: sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
+2026-12-16T11:28:42.9403311Z Status: Downloaded newer image for debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
+2026-12-16T11:28:46.0876725Z [server] server OS: Debian GNU/Linux 12 (bookworm) (aarch64)
+2026-12-16T11:28:46.1634735Z [server] repository key B0A04EFC800176C453241FF1FE768A6E62E7A70F
+2026-12-16T11:28:46.5926262Z [server] PASS: import of santa-untrusted-1.0-1.noarch refused
+2026-12-16T11:28:46.5949750Z [server] PASS: import of santa-unsigned-1.0-1.noarch refused
+2026-12-16T11:28:46.6169880Z [server] ready
+2026-12-16T11:28:46.7649856Z == client debian:12 [native] image debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75 kind=apt
+2026-12-16T11:28:46.8790609Z client: Debian GNU/Linux 12 (bookworm) arm64
+2026-12-16T11:28:46.8812756Z apt 2.6.2 (arm64)
+2026-12-16T11:28:47.0456954Z PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+2026-12-16T11:28:47.0457527Z PASS: maintainer script ran on the client (never on the server)
+2026-12-16T11:28:47.1318618Z PASS: explicitly selected older version 1.0-1
+2026-12-16T11:28:47.2183612Z PASS: upgraded to 1.1-1
+2026-12-16T11:28:47.3015123Z PASS: Pre-Depends (compression-variant fixtures are amd64-only)
+2026-12-16T11:28:47.3957375Z PASS: epoch ordering 1:0.9-1 > 2.0-1
+2026-12-16T11:28:47.4034889Z PASS: relationship fields preserved (Breaks/Replaces/Provides)
+2026-12-16T11:28:47.4046529Z PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+2026-12-16T11:28:47.5856562Z PASS: rejected tampered package bytes: Hash Sum mismatch;
+2026-12-16T11:28:47.5864662Z     | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
+2026-12-16T11:28:47.5865520Z     | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+2026-12-16T11:28:47.7260628Z PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
+2026-12-16T11:28:47.7266989Z     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG FE768A6E62E7A70F Santa matrix test repository key
+2026-12-16T11:28:47.7268296Z     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG FE768A6E62E7A70F Santa matrix test repository key
+2026-12-16T11:28:47.8255474Z PASS: refresh succeeded
+2026-12-16T11:28:47.8963132Z PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY FE768A6E62E7A70F;
+2026-12-16T11:28:47.8968416Z     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY FE768A6E62E7A70F
+2026-12-16T11:28:47.8969834Z     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY FE768A6E62E7A70F
+2026-12-16T11:28:47.9702707Z PASS: refresh succeeded
+2026-12-16T11:28:50.0483723Z PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+2026-12-16T11:28:50.0485108Z     | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 3s). Updates for this repository will not be applied.
+2026-12-16T11:28:50.1199556Z PASS: refresh succeeded
+2026-12-16T11:28:50.2684085Z PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
+2026-12-16T11:28:50.4296456Z PASS: new generation visible after refresh (santa-common 2.0-1)
+2026-12-16T11:28:50.4374014Z PASS: removed package version absent from new indexes
+2026-12-16T11:28:50.5556074Z PASS: rollback republished earlier content as a fresh signed generation
+2026-12-16T11:28:50.5925396Z RESULT: debian:12 passed
+2026-12-16T11:28:53.3941739Z == client debian:13 [native] image debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2 kind=apt
+2026-12-16T11:28:53.4933662Z client: Debian GNU/Linux 13 (trixie) arm64
+2026-12-16T11:28:53.4962377Z apt 3.0.4 (arm64)
+2026-12-16T11:28:53.6519685Z PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+2026-12-16T11:28:53.6520299Z PASS: maintainer script ran on the client (never on the server)
+2026-12-16T11:28:53.7627732Z PASS: explicitly selected older version 1.0-1
+2026-12-16T11:28:53.8729627Z PASS: upgraded to 1.1-1
+2026-12-16T11:28:53.9792145Z PASS: Pre-Depends (compression-variant fixtures are amd64-only)
+2026-12-16T11:28:54.0864030Z PASS: epoch ordering 1:0.9-1 > 2.0-1
+2026-12-16T11:28:54.0946134Z PASS: relationship fields preserved (Breaks/Replaces/Provides)
+2026-12-16T11:28:54.0958578Z PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+2026-12-16T11:28:54.2752740Z PASS: rejected tampered package bytes: Hash Sum mismatch;
+2026-12-16T11:28:54.2763370Z     | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
+2026-12-16T11:28:54.2764370Z     | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+2026-12-16T11:28:54.4076292Z PASS: rejected tampered InRelease: Message has been manipulated;
+2026-12-16T11:28:54.4082691Z     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+2026-12-16T11:28:54.4084529Z     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+2026-12-16T11:28:54.4847046Z PASS: refresh succeeded
+2026-12-16T11:28:54.5405415Z PASS: rejected repository signed by a key other than the Signed-By anchor: Missing key B0A04EFC800176C453241FF1FE768A6E62E7A70F;
+2026-12-16T11:28:54.5410190Z     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key B0A04EFC800176C453241FF1FE768A6E62E7A70F, which is needed to verify signature.
+2026-12-16T11:28:54.5411966Z     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key B0A04EFC800176C453241FF1FE768A6E62E7A70F, which is needed to verify signature.
+2026-12-16T11:28:54.5935627Z PASS: refresh succeeded
+2026-12-16T11:28:56.6481087Z PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+2026-12-16T11:28:56.6486019Z     | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 5s). Updates for this repository will not be applied.
+2026-12-16T11:28:56.7007295Z PASS: refresh succeeded
+2026-12-16T11:28:56.8787172Z PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
+2026-12-16T11:28:57.0481515Z PASS: new generation visible after refresh (santa-common 2.0-1)
+2026-12-16T11:28:57.0567030Z PASS: removed package version absent from new indexes
+2026-12-16T11:28:57.1586113Z PASS: rollback republished earlier content as a fresh signed generation
+2026-12-16T11:28:57.1975662Z RESULT: debian:13 passed
+2026-12-16T11:28:59.2657201Z == client ubuntu:22.04 [native] image ubuntu@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb kind=apt
+2026-12-16T11:28:59.3662499Z client: Ubuntu 22.04.5 LTS arm64
+2026-12-16T11:28:59.3682831Z apt 2.4.15 (arm64)
+2026-12-16T11:28:59.5182572Z PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+2026-12-16T11:28:59.5183144Z PASS: maintainer script ran on the client (never on the server)
+2026-12-16T11:28:59.6040872Z PASS: explicitly selected older version 1.0-1
+2026-12-16T11:28:59.6923123Z PASS: upgraded to 1.1-1
+2026-12-16T11:28:59.7837304Z PASS: Pre-Depends (compression-variant fixtures are amd64-only)
+2026-12-16T11:28:59.8658856Z PASS: epoch ordering 1:0.9-1 > 2.0-1
+2026-12-16T11:28:59.8743554Z PASS: relationship fields preserved (Breaks/Replaces/Provides)
+2026-12-16T11:28:59.8754480Z PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+2026-12-16T11:29:00.0520431Z PASS: rejected tampered package bytes: Hash Sum mismatch;
+2026-12-16T11:29:00.0527252Z     | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
+2026-12-16T11:29:00.0528173Z     | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+2026-12-16T11:29:00.1971340Z PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
+2026-12-16T11:29:00.1977606Z     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG FE768A6E62E7A70F Santa matrix test repository key
+2026-12-16T11:29:00.1978801Z     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG FE768A6E62E7A70F Santa matrix test repository key
+2026-12-16T11:29:00.3000005Z PASS: refresh succeeded
+2026-12-16T11:29:00.3740930Z PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY FE768A6E62E7A70F;
+2026-12-16T11:29:00.3747052Z     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY FE768A6E62E7A70F
+2026-12-16T11:29:00.3748596Z     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY FE768A6E62E7A70F
+2026-12-16T11:29:00.4486010Z PASS: refresh succeeded
+2026-12-16T11:29:02.5235175Z PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+2026-12-16T11:29:02.5239387Z     | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 4s). Updates for this repository will not be applied.
+2026-12-16T11:29:02.5949698Z PASS: refresh succeeded
+2026-12-16T11:29:02.7433308Z PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
+2026-12-16T11:29:02.9045344Z PASS: new generation visible after refresh (santa-common 2.0-1)
+2026-12-16T11:29:02.9130620Z PASS: removed package version absent from new indexes
+2026-12-16T11:29:03.0340624Z PASS: rollback republished earlier content as a fresh signed generation
+2026-12-16T11:29:03.0730868Z RESULT: ubuntu:22.04 passed
+2026-12-16T11:29:05.3070172Z == client ubuntu:24.04 [native] image ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 kind=apt
+2026-12-16T11:29:05.4073873Z client: Ubuntu 24.04.5 LTS arm64
+2026-12-16T11:29:05.4074571Z apt 2.8.4 (arm64)
+2026-12-16T11:29:05.5608285Z PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+2026-12-16T11:29:05.5608792Z PASS: maintainer script ran on the client (never on the server)
+2026-12-16T11:29:05.6921260Z PASS: explicitly selected older version 1.0-1
+2026-12-16T11:29:05.8173950Z PASS: upgraded to 1.1-1
+2026-12-16T11:29:05.9274499Z PASS: Pre-Depends (compression-variant fixtures are amd64-only)
+2026-12-16T11:29:06.0590019Z PASS: epoch ordering 1:0.9-1 > 2.0-1
+2026-12-16T11:29:06.0698002Z PASS: relationship fields preserved (Breaks/Replaces/Provides)
+2026-12-16T11:29:06.0713781Z PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+2026-12-16T11:29:06.2807268Z PASS: rejected tampered package bytes: Hash Sum mismatch;
+2026-12-16T11:29:06.2813733Z     | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
+2026-12-16T11:29:06.2814927Z     | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+2026-12-16T11:29:06.4342697Z PASS: rejected tampered InRelease: BADSIG;signatures were invalid;
+2026-12-16T11:29:06.4351047Z     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures were invalid: BADSIG FE768A6E62E7A70F Santa matrix test repository key
+2026-12-16T11:29:06.4352419Z     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures were invalid: BADSIG FE768A6E62E7A70F Santa matrix test repository key
+2026-12-16T11:29:06.5462740Z PASS: refresh succeeded
+2026-12-16T11:29:06.6346708Z PASS: rejected repository signed by a key other than the Signed-By anchor: NO_PUBKEY FE768A6E62E7A70F;
+2026-12-16T11:29:06.6355220Z     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: http://repo:8080/apt/deb/stable stable InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY FE768A6E62E7A70F
+2026-12-16T11:29:06.6356615Z     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  The following signatures couldn't be verified because the public key is not available: NO_PUBKEY FE768A6E62E7A70F
+2026-12-16T11:29:06.7143458Z PASS: refresh succeeded
+2026-12-16T11:29:08.7898761Z PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+2026-12-16T11:29:08.7907471Z     | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 4s). Updates for this repository will not be applied.
+2026-12-16T11:29:08.8642060Z PASS: refresh succeeded
+2026-12-16T11:29:09.0151231Z PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
+2026-12-16T11:29:09.1743319Z PASS: new generation visible after refresh (santa-common 2.0-1)
+2026-12-16T11:29:09.1822933Z PASS: removed package version absent from new indexes
+2026-12-16T11:29:09.3030371Z PASS: rollback republished earlier content as a fresh signed generation
+2026-12-16T11:29:09.3426370Z RESULT: ubuntu:24.04 passed
+2026-12-16T11:29:12.8700653Z == client almalinux:9 [native] image almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047 kind=rpm
+2026-12-16T11:29:12.9710249Z client: AlmaLinux 9.9 (Chartreuse Bobcat) aarch64
+2026-12-16T11:29:12.9759595Z dnf-4.14.0-37.el9.alma.1.noarch
+2026-12-16T11:29:12.9763008Z rpm-4.16.1.3-43.el9_9.aarch64
+2026-12-16T11:29:13.6477359Z PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+2026-12-16T11:29:13.6478031Z PASS: scriptlet ran on the client (never on the server)
+2026-12-16T11:29:13.8681753Z PASS: explicitly selected older version 1.0-1
+2026-12-16T11:29:14.0714370Z PASS: upgraded to 1.1-1
+2026-12-16T11:29:14.2707795Z PASS: epoch ordering 1:0.9-1 > 2.0-1
+2026-12-16T11:29:14.4608106Z PASS: rpm-6-format signed package installed
+2026-12-16T11:29:14.8259543Z PASS: rejected tampered package bytes: checksum doesn't match;
+2026-12-16T11:29:14.8266881Z     | [FAILED] santa-rsa-1.0-1.noarch.rpm: No more mirrors to try - All mirrors were already tried without success
+2026-12-16T11:29:14.8267341Z     | Error: Error downloading packages:
+2026-12-16T11:29:15.2491838Z PASS: rejected tampered repomd.xml: Bad GPG signature;
+2026-12-16T11:29:15.2500666Z     | Error: Failed to download metadata for repo 'santa': repomd.xml GPG signature verification error: Bad GPG signature
+2026-12-16T11:29:15.4451607Z PASS: refresh succeeded
+2026-12-16T11:29:15.6455907Z PASS: rejected repository metadata signed by a key other than the configured anchor: Bad GPG signature;
+2026-12-16T11:29:15.6464012Z     | Error: Failed to download metadata for repo 'santa-wrongkey': repomd.xml GPG signature verification error: Bad GPG signature
+2026-12-16T11:29:16.1082792Z PASS: rejected package signed by an untrusted key: GPG check FAILED;
+2026-12-16T11:29:16.1090859Z     | Check that the correct key URLs are configured for this repository.. Failing package is: santa-rsa-1.0-1.noarch
+2026-12-16T11:29:16.1091393Z     | Error: GPG check FAILED
+2026-12-16T11:29:16.2858605Z PASS: refresh succeeded
+2026-12-16T11:29:16.4527766Z PASS: refresh succeeded
+2026-12-16T11:29:16.7335805Z PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+2026-12-16T11:29:17.1390953Z PASS: new generation visible after refresh (santa-common 2.0-1)
+2026-12-16T11:29:17.6351796Z PASS: rollback republished earlier content as a fresh signed generation
+2026-12-16T11:29:17.6726930Z RESULT: almalinux:9 passed
+2026-12-16T11:29:21.1571860Z == client almalinux:10 [native] image almalinux@sha256:ccf217024b3d5e268cc208d1edb384a1edee6359370cf6ea1ecbc42254e57375 kind=rpm
+2026-12-16T11:29:21.2601713Z client: AlmaLinux 10.3 (Mauve Lion) aarch64
+2026-12-16T11:29:21.2671207Z dnf-4.20.0-28.el10.alma.1.noarch
+2026-12-16T11:29:21.2671641Z rpm-4.19.1.1-29.el10_3.alma.1.aarch64
+2026-12-16T11:29:21.6446263Z PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+2026-12-16T11:29:21.6446852Z PASS: scriptlet ran on the client (never on the server)
+2026-12-16T11:29:21.8545246Z PASS: explicitly selected older version 1.0-1
+2026-12-16T11:29:22.0438901Z PASS: upgraded to 1.1-1
+2026-12-16T11:29:22.2313859Z PASS: epoch ordering 1:0.9-1 > 2.0-1
+2026-12-16T11:29:22.4067035Z PASS: rpm-6-format signed package installed
+2026-12-16T11:29:22.7447505Z PASS: rejected tampered package bytes: checksum doesn't match;
+2026-12-16T11:29:22.7455868Z     | [FAILED] santa-rsa-1.0-1.noarch.rpm: No more mirrors to try - All mirrors were already tried without success
+2026-12-16T11:29:22.7456278Z     | Error: Error downloading packages:
+2026-12-16T11:29:23.0534182Z PASS: rejected tampered repomd.xml: Bad PGP signature;
+2026-12-16T11:29:23.0543116Z     | Error: Failed to download metadata for repo 'santa': repomd.xml GPG signature verification error: Bad PGP signature
+2026-12-16T11:29:23.2248312Z PASS: refresh succeeded
+2026-12-16T11:29:23.3720662Z PASS: rejected repository metadata signed by a key other than the configured anchor: Signing key not found;
+2026-12-16T11:29:23.3730338Z     | Error: Failed to download metadata for repo 'santa-wrongkey': repomd.xml GPG signature verification error: Signing key not found
+2026-12-16T11:29:23.7646632Z PASS: rejected package signed by an untrusted key: GPG check FAILED;
+2026-12-16T11:29:23.7655996Z     | Check that the correct key URLs are configured for this repository.. Failing package is: santa-rsa-1.0-1.noarch
+2026-12-16T11:29:23.7656623Z     | Error: GPG check FAILED
+2026-12-16T11:29:23.9163397Z PASS: refresh succeeded
+2026-12-16T11:29:24.0576493Z PASS: refresh succeeded
+2026-12-16T11:29:24.3084063Z PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+2026-12-16T11:29:24.6453249Z PASS: new generation visible after refresh (santa-common 2.0-1)
+2026-12-16T11:29:25.0801634Z PASS: rollback republished earlier content as a fresh signed generation
+2026-12-16T11:29:25.1178184Z RESULT: almalinux:10 passed
+2026-12-16T11:29:28.4177830Z == client fedora:43 [native] image fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5 kind=rpm
+2026-12-16T11:29:28.5221756Z client: Fedora Linux 43 (Container Image) aarch64
+2026-12-16T11:29:28.5293212Z package dnf is not installed
+2026-12-16T11:29:28.5293521Z rpm-6.0.2-1.fc43.aarch64
+2026-12-16T11:29:28.5350293Z dnf5-5.2.18.0-5.fc43.aarch64
+2026-12-16T11:29:28.5354125Z rpm-6.0.2-1.fc43.aarch64
+2026-12-16T11:29:28.7050642Z PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+2026-12-16T11:29:28.7051135Z PASS: scriptlet ran on the client (never on the server)
+2026-12-16T11:29:28.8264463Z PASS: explicitly selected older version 1.0-1
+2026-12-16T11:29:28.9242413Z PASS: upgraded to 1.1-1
+2026-12-16T11:29:29.0057935Z PASS: epoch ordering 1:0.9-1 > 2.0-1
+2026-12-16T11:29:29.0606088Z PASS: rpm-6-format signed package installed
+2026-12-16T11:29:29.2129025Z PASS: rejected tampered package bytes: checksum doesn't match;
+2026-12-16T11:29:29.2138248Z     | Failed to download packages
+2026-12-16T11:29:29.2139019Z     |  Librepo error: Cannot download packages/sha256/d0f7dbf2cb3e30f9614a0617c41d1d26a4f1b45197e8aff622144b976dcd40f3/santa-rsa-1.0-1.noarch.rpm: All mirrors were tried
+2026-12-16T11:29:29.3399873Z PASS: rejected tampered repomd.xml: Bad PGP signature;
+2026-12-16T11:29:29.3406429Z     | >>> repomd.xml GPG signature verification error: Bad PGP signature              
+2026-12-16T11:29:29.3408801Z     | Failed to download metadata (baseurl: "http://repo:8080/rpm/el/stable/") for repository "santa": repomd.xml GPG signature verification error: Bad PGP signature
+2026-12-16T11:29:29.4192694Z PASS: refresh succeeded
+2026-12-16T11:29:29.4740843Z PASS: rejected repository metadata signed by a key other than the configured anchor: Signing key not found;
+2026-12-16T11:29:29.4748564Z     | >>> repomd.xml GPG signature verification error: Signing key not found          
+2026-12-16T11:29:29.4749069Z     | >>> repomd.xml GPG signature verification error: Signing key not found          
+2026-12-16T11:29:29.6789486Z PASS: rejected package signed by an untrusted key: Signature verification failed;
+2026-12-16T11:29:29.6797836Z     | Transaction failed: Signature verification failed.
+2026-12-16T11:29:29.6798655Z     | OpenPGP check for package "santa-rsa-1.0-1.noarch" (/var/cache/libdnf5/santa-45b6b3a613794b29/packages/santa-rsa-1.0-1.noarch.rpm) from repo "santa" has failed: Import of the key didn't help, wrong key?
+2026-12-16T11:29:29.7424292Z PASS: refresh succeeded
+2026-12-16T11:29:29.7911060Z PASS: refresh succeeded
+2026-12-16T11:29:29.9286838Z PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+2026-12-16T11:29:30.0785255Z PASS: new generation visible after refresh (santa-common 2.0-1)
+2026-12-16T11:29:30.2015034Z PASS: rollback republished earlier content as a fresh signed generation
+2026-12-16T11:29:30.2392394Z RESULT: fedora:43 passed
+2026-12-16T11:29:32.8065246Z == client opensuse/leap:16.0 [native] image opensuse/leap@sha256:4aabe81160354b70500ec91944ae99f8cbc6686a1846b58691e10995baeda9f8 kind=rpm
+2026-12-16T11:29:32.9036900Z client: openSUSE Leap 16.0 aarch64
+2026-12-16T11:29:32.9428691Z zypper-1.14.102-160000.1.1.aarch64
+2026-12-16T11:29:32.9434348Z rpm-4.20.1-160000.5.1.aarch64
+2026-12-16T11:29:33.2995252Z PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+2026-12-16T11:29:33.2995798Z PASS: scriptlet ran on the client (never on the server)
+2026-12-16T11:29:33.4649237Z PASS: explicitly selected older version 1.0-1
+2026-12-16T11:29:33.6095754Z PASS: upgraded to 1.1-1
+2026-12-16T11:29:33.7519597Z PASS: epoch ordering 1:0.9-1 > 2.0-1
+2026-12-16T11:29:33.8818612Z PASS: rpm-6-format signed package installed
+2026-12-16T11:29:34.1919170Z PASS: rejected tampered package bytes: Signature verification failed [2-Signature does not verify];
+2026-12-16T11:29:34.1928067Z     |     RSA signature: NOTFOUND
+2026-12-16T11:29:34.1928416Z     |     DSA signature: NOTFOUND
+2026-12-16T11:29:34.4757190Z PASS: rejected tampered repomd.xml: Signature verification failed for file 'repomd;Signature verification failed for repomd;
+2026-12-16T11:29:34.4766826Z     | Signature verification failed for file 'repomd.xml' from repository 'santa'.
+2026-12-16T11:29:34.4767352Z     |     were signed. Accepting data with no, wrong or unknown signature can lead to a corrupted system
+2026-12-16T11:29:34.6237185Z PASS: refresh succeeded
+2026-12-16T11:29:35.0369427Z PASS: rejected repository metadata without its trusted key: Signature verification failed for repomd;signed with an unknown key;
+2026-12-16T11:29:35.0375678Z     |     were signed. Accepting data with no, wrong or unknown signature can lead to a corrupted system
+2026-12-16T11:29:35.0376144Z     | error]
+2026-12-16T11:29:35.6362143Z PASS: rejected package signed by an untrusted key: NOKEY;Signature verification failed [4-Signatures public key is not available];
+2026-12-16T11:29:35.6373381Z     |     Header V4 RSA/SHA256 Signature, key ID f0dbf843451ae02c: NOKEY
+2026-12-16T11:29:35.6374330Z     | warning: /var/cache/zypp/packages/santa/.preload/packages/sha256/d0f7dbf2cb3e30f9614a0617c41d1d26a4f1b45197e8aff622144b976dcd40f3/santa-rsa-1.0-1.noarch.rpm: Header V4 RSA/SHA256 Signature, key ID 451ae02c: NOKEY
+2026-12-16T11:29:35.7914154Z PASS: refresh succeeded
+2026-12-16T11:29:35.9127337Z PASS: refresh succeeded
+2026-12-16T11:29:36.1131231Z PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+2026-12-16T11:29:36.3856350Z PASS: new generation visible after refresh (santa-common 2.0-1)
+2026-12-16T11:29:36.6287901Z PASS: rollback republished earlier content as a fresh signed generation
+2026-12-16T11:29:36.6670679Z RESULT: opensuse/leap:16.0 passed
+2026-12-16T11:29:36.7812676Z == server logs (tail)
+2026-12-16T11:29:36.8048473Z {"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-ecd5a334a49bd15c6941729fb64df383","role":"manage","status":200,"ts":"2026-12-16T11:29:36Z"}
+2026-12-16T11:29:36.8051061Z {"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-e68dcde8e1ccfe2371fa16e12f6eb37e","role":"manage","status":200,"ts":"2026-12-16T11:29:36Z"}
+2026-12-16T11:29:36.8052379Z {"identity":"local:uid=997:gid=997","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-f6c828d71f5a2a7d2a1efd606d3d0ec1","role":"manage","status":200,"ts":"2026-12-16T11:29:36Z"}
+2026-12-16T11:29:36.8053560Z {"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/repomd.xml.asc","role":"serve","status":200,"ts":"2026-12-16T11:29:36Z"}
+2026-12-16T11:29:36.8054662Z {"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-16T11:29:36Z"}
+2026-12-16T11:29:36.8314646Z == serve 404 responses by path: 25
+2026-12-16T11:29:36.8552643Z      11 /rpm/el/stable/media.1/media
+2026-12-16T11:29:36.8553176Z      14 /rpm/el/stable/repodata/repomd.xml.key
+2026-12-16T11:29:37.0620960Z ##[group]Run SANTA_BIN="$(ls "$PWD"/dist/santa-*-aarch64-linux-musl)" tests/clients/matrix.sh almalinux:9 debian:13 almalinux:9
+2026-12-16T11:29:37.0621649Z SANTA_BIN="$(ls "$PWD"/dist/santa-*-aarch64-linux-musl)" tests/clients/matrix.sh almalinux:9 debian:13 almalinux:9
+2026-12-16T11:29:37.0643510Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:29:37.0643790Z env:
+2026-12-16T11:29:37.0643987Z   CARGO_TERM_COLOR: always
+2026-12-16T11:29:37.0644261Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:29:37.0644646Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:29:37.0645145Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:29:37.0645519Z ##[endgroup]
+2026-12-16T11:29:37.0922097Z # host aarch64 (linux/arm64); server platform native; client platform native; images resolved through tests/images.lock; clients on an internal network without Internet
+2026-12-16T11:29:37.0994816Z == server almalinux:9 [native] image almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047, binary santa-0.1.1-aarch64-linux-musl sha256 73b6d7e7f7c7b493be894b4066e8faa4e20ba15c716dd58fb726b4a0d391404b
+2026-12-16T11:29:37.2314673Z [server] server OS: AlmaLinux 9.9 (Chartreuse Bobcat) (aarch64)
+2026-12-16T11:29:37.3541941Z [server] repository key B509C8BF37C05154F66992124768CCF159EBEA50
+2026-12-16T11:29:37.8249645Z [server] PASS: import of santa-untrusted-1.0-1.noarch refused
+2026-12-16T11:29:37.8283467Z [server] PASS: import of santa-unsigned-1.0-1.noarch refused
+2026-12-16T11:29:37.8698104Z [server] ready
+2026-12-16T11:29:38.0112266Z == client debian:13 [native] image debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2 kind=apt
+2026-12-16T11:29:38.1139713Z client: Debian GNU/Linux 13 (trixie) arm64
+2026-12-16T11:29:38.1169000Z apt 3.0.4 (arm64)
+2026-12-16T11:29:38.2792541Z PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+2026-12-16T11:29:38.2793210Z PASS: maintainer script ran on the client (never on the server)
+2026-12-16T11:29:38.3906151Z PASS: explicitly selected older version 1.0-1
+2026-12-16T11:29:38.5007620Z PASS: upgraded to 1.1-1
+2026-12-16T11:29:38.6073747Z PASS: Pre-Depends (compression-variant fixtures are amd64-only)
+2026-12-16T11:29:38.7143397Z PASS: epoch ordering 1:0.9-1 > 2.0-1
+2026-12-16T11:29:38.7226702Z PASS: relationship fields preserved (Breaks/Replaces/Provides)
+2026-12-16T11:29:38.7236457Z PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+2026-12-16T11:29:38.7799825Z /santa-tests/clients/server-ctl.sh: line 17: cmp: command not found
+2026-12-16T11:29:38.9048451Z PASS: rejected tampered package bytes: Hash Sum mismatch;
+2026-12-16T11:29:38.9055459Z     | E: Failed to fetch http://repo:8080/apt/deb/stable/pool/sha256/f536a04360c98e2c8f6d842426809bbaa538a65d7498f387852cfe67f1959024/santa-predep_1.0-1_all.deb  Hash Sum mismatch
+2026-12-16T11:29:38.9056238Z     | E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+2026-12-16T11:29:39.0368427Z PASS: rejected tampered InRelease: Message has been manipulated;
+2026-12-16T11:29:39.0380269Z     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+2026-12-16T11:29:39.0382137Z     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+2026-12-16T11:29:39.1157782Z PASS: refresh succeeded
+2026-12-16T11:29:39.1710689Z PASS: rejected repository signed by a key other than the Signed-By anchor: Missing key B509C8BF37C05154F66992124768CCF159EBEA50;
+2026-12-16T11:29:39.1717158Z     | W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. OpenPGP signature verification failed: http://repo:8080/apt/deb/stable stable InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key B509C8BF37C05154F66992124768CCF159EBEA50, which is needed to verify signature.
+2026-12-16T11:29:39.1718762Z     | W: Failed to fetch http://repo:8080/apt/deb/stable/dists/stable/InRelease  Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key B509C8BF37C05154F66992124768CCF159EBEA50, which is needed to verify signature.
+2026-12-16T11:29:39.2245995Z PASS: refresh succeeded
+2026-12-16T11:29:41.2787727Z PASS: rejected expired metadata (Acquire::Max-ValidTime=1): is expired;
+2026-12-16T11:29:41.2794518Z     | E: Release file for http://repo:8080/apt/deb/stable/dists/stable/InRelease is expired (invalid since 3s). Updates for this repository will not be applied.
+2026-12-16T11:29:41.3316167Z PASS: refresh succeeded
+2026-12-16T11:29:41.5150003Z PASS: installed santa-hello=1.0-1 via superseded indexes after a publication switch (retained immutable paths)
+2026-12-16T11:29:41.6831834Z PASS: new generation visible after refresh (santa-common 2.0-1)
+2026-12-16T11:29:41.6917008Z PASS: removed package version absent from new indexes
+2026-12-16T11:29:41.7983796Z PASS: rollback republished earlier content as a fresh signed generation
+2026-12-16T11:29:41.8397095Z RESULT: debian:13 passed
+2026-12-16T11:29:42.0562745Z == client almalinux:9 [native] image almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047 kind=rpm
+2026-12-16T11:29:42.1551236Z client: AlmaLinux 9.9 (Chartreuse Bobcat) aarch64
+2026-12-16T11:29:42.1601401Z dnf-4.14.0-37.el9.alma.1.noarch
+2026-12-16T11:29:42.1603345Z rpm-4.16.1.3-43.el9_9.aarch64
+2026-12-16T11:29:42.7949501Z PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+2026-12-16T11:29:42.7950039Z PASS: scriptlet ran on the client (never on the server)
+2026-12-16T11:29:43.0210641Z PASS: explicitly selected older version 1.0-1
+2026-12-16T11:29:43.2305098Z PASS: upgraded to 1.1-1
+2026-12-16T11:29:43.4370634Z PASS: epoch ordering 1:0.9-1 > 2.0-1
+2026-12-16T11:29:43.6293567Z PASS: rpm-6-format signed package installed
+2026-12-16T11:29:43.6855644Z /santa-tests/clients/server-ctl.sh: line 17: cmp: command not found
+2026-12-16T11:29:43.9965179Z PASS: rejected tampered package bytes: checksum doesn't match;
+2026-12-16T11:29:43.9972847Z     | [FAILED] santa-rsa-1.0-1.noarch.rpm: No more mirrors to try - All mirrors were already tried without success
+2026-12-16T11:29:43.9973833Z     | Error: Error downloading packages:
+2026-12-16T11:29:44.4117902Z PASS: rejected tampered repomd.xml: Bad GPG signature;
+2026-12-16T11:29:44.4125756Z     | Error: Failed to download metadata for repo 'santa': repomd.xml GPG signature verification error: Bad GPG signature
+2026-12-16T11:29:44.6113049Z PASS: refresh succeeded
+2026-12-16T11:29:44.8129497Z PASS: rejected repository metadata signed by a key other than the configured anchor: Bad GPG signature;
+2026-12-16T11:29:44.8138300Z     | Error: Failed to download metadata for repo 'santa-wrongkey': repomd.xml GPG signature verification error: Bad GPG signature
+2026-12-16T11:29:45.2671871Z PASS: rejected package signed by an untrusted key: GPG check FAILED;
+2026-12-16T11:29:45.2680465Z     | Check that the correct key URLs are configured for this repository.. Failing package is: santa-rsa-1.0-1.noarch
+2026-12-16T11:29:45.2680921Z     | Error: GPG check FAILED
+2026-12-16T11:29:45.4455493Z PASS: refresh succeeded
+2026-12-16T11:29:45.6175855Z PASS: refresh succeeded
+2026-12-16T11:29:45.8826623Z PASS: installed santa-rsa via cached superseded metadata after a publication switch (retained immutable paths)
+2026-12-16T11:29:46.2824255Z PASS: new generation visible after refresh (santa-common 2.0-1)
+2026-12-16T11:29:46.7813320Z PASS: rollback republished earlier content as a fresh signed generation
+2026-12-16T11:29:46.8206549Z RESULT: almalinux:9 passed
+2026-12-16T11:29:46.9325776Z == server logs (tail)
+2026-12-16T11:29:46.9556707Z {"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-f8dcf2c43716b162f1d24706906293bf","role":"manage","status":200,"ts":"2026-12-16T11:29:46Z"}
+2026-12-16T11:29:46.9558109Z {"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/publish","request_id":"req-6c63d89b0b552cb8a6a80fe79e725f8a","role":"manage","status":200,"ts":"2026-12-16T11:29:46Z"}
+2026-12-16T11:29:46.9559262Z {"identity":"local:uid=996:gid=996","level":"info","method":"POST","msg":"request","path":"/v1/repositories/el/channels/stable/rollback","request_id":"req-660090180520373ac894cada06538caa","role":"manage","status":200,"ts":"2026-12-16T11:29:46Z"}
+2026-12-16T11:29:46.9562788Z {"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/2d8a14ceffb6e4c630cf06c95ec712a3daa313eab0ec735467a52ce2923abb74-primary.xml.gz","role":"serve","status":200,"ts":"2026-12-16T11:29:46Z"}
+2026-12-16T11:29:46.9563887Z {"level":"info","method":"GET","msg":"request","path":"/rpm/el/stable/repodata/6f26e913bd7720b0c2afcecb7719296d2d984bfd346dad96c8ac9c420e32d20f-filelists.xml.gz","role":"serve","status":200,"ts":"2026-12-16T11:29:46Z"}
+2026-12-16T11:29:46.9840218Z == serve 404 responses by path: 0
+2026-12-16T11:29:47.1735040Z ##[group]Run tests/offline-smoke.sh dist aarch64
+2026-12-16T11:29:47.1735362Z tests/offline-smoke.sh dist aarch64
+2026-12-16T11:29:47.1756132Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:29:47.1756357Z env:
+2026-12-16T11:29:47.1756605Z   CARGO_TERM_COLOR: always
+2026-12-16T11:29:47.1756850Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:29:47.1757230Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:29:47.1757725Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:29:47.1758099Z ##[endgroup]
+2026-12-16T11:29:47.1885965Z # binary under test: santa-0.1.1-aarch64-linux-musl sha256 73b6d7e7f7c7b493be894b4066e8faa4e20ba15c716dd58fb726b4a0d391404b; host aarch64
+2026-12-16T11:29:47.3156763Z ok: checksums
+2026-12-16T11:29:47.3200133Z santa 0.1.1 (source commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293, tree c0a9f7d39ad186edfb49702cc8652dfb0c08243e92ef78bcd0d31a3d8344dddf)
+2026-12-16T11:29:47.4451752Z manifest valid (signer 22C66995B93788B4B138B29248042F3386D4F7F6, expires 2027-01-15T11:29:47Z); artifact tool.bin valid
+2026-12-16T11:29:47.4460110Z offline install + smoke: OK (network interfaces: lo )
+2026-12-16T11:29:47.4916252Z ##[group]Run tests/serve-rename-race.sh dist/santa-*-aarch64-linux-musl on 20000
+2026-12-16T11:29:47.4916740Z tests/serve-rename-race.sh dist/santa-*-aarch64-linux-musl on 20000
+2026-12-16T11:29:47.4917216Z tests/serve-containment-modes.sh dist/santa-*-aarch64-linux-musl
+2026-12-16T11:29:47.4937985Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:29:47.4938256Z env:
+2026-12-16T11:29:47.4938464Z   CARGO_TERM_COLOR: always
+2026-12-16T11:29:47.4938759Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:29:47.4939114Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:29:47.4939583Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:29:47.4939972Z ##[endgroup]
+2026-12-16T11:29:49.2231879Z {200: 20000}
+2026-12-16T11:29:49.2310988Z serve log warnings: 0
+2026-12-16T11:29:49.2424109Z # binary santa-0.1.1-aarch64-linux-musl sha256 73b6d7e7f7c7b493be894b4066e8faa4e20ba15c716dd58fb726b4a0d391404b; host aarch64 7.0.0-1020-azure
+2026-12-16T11:29:49.2637371Z mode openat2-resolve-beneath (host)
+2026-12-16T11:29:52.4403009Z   openat2: {"statuses": {"200": 22692, "404": 17308}, "non_expected_bodies": {}}
+2026-12-16T11:29:52.4512934Z   openat2: PASS no outside content, statuses within 200/404/503
+2026-12-16T11:29:54.4587846Z   openat2: serving process before: 3420 13; after: 3528 13
+2026-12-16T11:29:54.4668532Z   openat2: PASS bounded resources (RSS 3528 KiB < 64 MiB, descriptors 13 vs baseline 13)
+2026-12-16T11:29:54.6124386Z mode beneath-walk-fallback (container, seccomp openat2 -> ENOSYS)
+2026-12-16T11:29:57.8999282Z   fallback: {"statuses": {"200": 22231, "404": 17769}, "non_expected_bodies": {}}
+2026-12-16T11:29:57.9109735Z   fallback: PASS no outside content, statuses within 200/404/503
+2026-12-16T11:29:59.9368540Z   fallback: serving process before: 3416 11; after: 3516 11
+2026-12-16T11:29:59.9452491Z   fallback: PASS bounded resources (RSS 3516 KiB < 64 MiB, descriptors 11 vs baseline 11)
+2026-12-16T11:30:00.0824587Z containment in both modes: PASS
+2026-12-16T11:30:00.1053690Z ##[group]Run tests/recovery-trust.sh dist/santa-*-aarch64-linux-musl
+2026-12-16T11:30:00.1054076Z tests/recovery-trust.sh dist/santa-*-aarch64-linux-musl
+2026-12-16T11:30:00.1074830Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:30:00.1074998Z env:
+2026-12-16T11:30:00.1075137Z   CARGO_TERM_COLOR: always
+2026-12-16T11:30:00.1075309Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:30:00.1075762Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:30:00.1076187Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:30:00.1076502Z ##[endgroup]
+2026-12-16T11:30:00.1209170Z # binary: santa-0.1.1-aarch64-linux-musl sha256 73b6d7e7f7c7b493be894b4066e8faa4e20ba15c716dd58fb726b4a0d391404b
+2026-12-16T11:30:00.2600593Z 1. backup taken while subkey SA is valid and trusted_keys = [L, P]
+2026-12-16T11:30:00.3683138Z 2. after backup: SA revoked (certificate update), P withdrawn (set-trusted-keys)
+2026-12-16T11:30:00.3703766Z    ok: repo trusted_keys = "E992D6335A3F67856877B546D91D65916B54CCC1"
+2026-12-16T11:30:00.3738875Z    ok: SA package (draft add) refused (untrusted_signer): l-sa-common-1.0.rpm is signed by E6922CC0CB1D99910FF2A2E65C9942B0039CC800 (certificate E992D6335A3F67856877B546D91D65916B54CCC1), which is not currently authorized for this repository (revoked_key)
+2026-12-16T11:30:00.3892203Z 3a. restored catalog + STALE trust material (backup-age certificates), manage started:
+2026-12-16T11:30:00.4976376Z    ok: repo trusted_keys after stale restore (withdrawal of P lost: documented limitation) = "E992D6335A3F67856877B546D91D65916B54CCC1","F20679F071DB886568051B31DFAB1096C059B733"
+2026-12-16T11:30:00.5006214Z    ok: SA package admitted again with stale trust material (N3-01 limitation reproduced)
+2026-12-16T11:30:00.5084437Z 3b. documented procedure: restore, install CURRENT trust material BEFORE first start, reconcile policy, verify:
+2026-12-16T11:30:00.6163929Z    ok: trust.revocation_recorded audit events after start = 1
+2026-12-16T11:30:00.6204292Z    ok: repo trusted_keys reconciled = "E992D6335A3F67856877B546D91D65916B54CCC1"
+2026-12-16T11:30:00.6247096Z    ok: artifact show with the sha256: prefix (RP-01)
+2026-12-16T11:30:00.6268865Z    ok: artifact show: prefixed and bare digest results identical (sha256 of JSON) = aab0f2ed991b13e7
+2026-12-16T11:30:00.6269258Z    ok: artifact show reports the revoked signing key
+2026-12-16T11:30:00.6300568Z    ok: status = degraded
+2026-12-16T11:30:00.6300808Z    ok: package_trust_warnings names repository el
+2026-12-16T11:30:00.6336908Z    ok: SA package (draft add) after the documented procedure refused (untrusted_signer): l-sa-common-1.0.rpm is signed by E6922CC0CB1D99910FF2A2E65C9942B0039CC800 (certificate E992D6335A3F67856877B546D91D65916B54CCC1), which is not currently authorized for this repository (revoked_key)
+2026-12-16T11:30:00.6370220Z    ok: refresh of the current publication (contains the SA package) refused (untrusted_signer): snapshot contains packages whose signing key is no longer trusted)
+2026-12-16T11:30:00.6409375Z RESULT: PASS (13 checks)
+2026-12-16T11:30:00.6475429Z Cleaning up orphan processes
+2026-12-16T11:30:00.6713879Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

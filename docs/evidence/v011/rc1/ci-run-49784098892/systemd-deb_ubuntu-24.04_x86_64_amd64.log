@@ -1,0 +1,252 @@
+﻿2026-12-16T11:28:15.0070547Z Current runner version: '2.338.2'
+2026-12-16T11:28:15.0104154Z ##[group]Runner Image Provisioner
+2026-12-16T11:28:15.0105191Z Hosted Compute Agent
+2026-12-16T11:28:15.0105986Z Version: 20261111.635
+2026-12-16T11:28:15.0106799Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-16T11:28:15.0107781Z Build Date: 2026-11-11T01:49:01Z
+2026-12-16T11:28:15.0108662Z Worker ID: {9da9eaeb-814f-4aa4-8c53-aac6033745ba}
+2026-12-16T11:28:15.0109573Z Region: eastus3
+2026-12-16T11:28:15.0110399Z Cloud: Azure
+2026-12-16T11:28:15.0111108Z ##[endgroup]
+2026-12-16T11:28:15.0113018Z ##[group]Operating System
+2026-12-16T11:28:15.0114057Z Ubuntu
+2026-12-16T11:28:15.0114732Z 24.04.5
+2026-12-16T11:28:15.0115402Z LTS
+2026-12-16T11:28:15.0116037Z ##[endgroup]
+2026-12-16T11:28:15.0116907Z ##[group]Runner Image
+2026-12-16T11:28:15.0117718Z Image: ubuntu-24.04
+2026-12-16T11:28:15.0118891Z Version: 20261129.29.1
+2026-12-16T11:28:15.0120639Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-16T11:28:15.0122716Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-16T11:28:15.0124176Z ##[endgroup]
+2026-12-16T11:28:15.0125684Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T11:28:15.0128483Z Contents: read
+2026-12-16T11:28:15.0129281Z Metadata: read
+2026-12-16T11:28:15.0130164Z ##[endgroup]
+2026-12-16T11:28:15.0132951Z Secret source: Actions
+2026-12-16T11:28:15.0134452Z Cache mode: write
+2026-12-16T11:28:15.0135444Z Prepare workflow directory
+2026-12-16T11:28:15.0600254Z Prepare all required actions
+2026-12-16T11:28:15.0699310Z Getting action download info
+2026-12-16T11:28:15.4103481Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-16T11:28:15.8790884Z Complete job name: systemd-deb (ubuntu-24.04, x86_64, amd64)
+2026-12-16T11:28:15.9438169Z ##[group]Run git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T11:28:15.9439290Z git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.git" .
+2026-12-16T11:28:15.9440131Z git checkout --quiet --detach "$GITHUB_SHA"
+2026-12-16T11:28:15.9471899Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:15.9472784Z env:
+2026-12-16T11:28:15.9473509Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:15.9474076Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:15.9474967Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:15.9476061Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:15.9476902Z ##[endgroup]
+2026-12-16T11:28:16.4803933Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-16T11:28:16.4805002Z with:
+2026-12-16T11:28:16.4805523Z   name: candidate
+2026-12-16T11:28:16.4806099Z   path: pkgs
+2026-12-16T11:28:16.4806660Z   merge-multiple: false
+2026-12-16T11:28:16.4807279Z   repository: godspeed-you/santa
+2026-12-16T11:28:16.4807975Z   run-id: 49784098892
+2026-12-16T11:28:16.4808529Z env:
+2026-12-16T11:28:16.4809039Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:16.4809662Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:16.4810608Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:16.4811871Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:16.4812813Z ##[endgroup]
+2026-12-16T11:28:16.7692439Z Downloading single artifact
+2026-12-16T11:28:16.7859658Z (node:2163) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T11:28:16.7863827Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T11:28:16.9272680Z Preparing to download the following artifacts:
+2026-12-16T11:28:16.9277047Z - candidate (ID: 16993555599, Size: 19698432, Expected Digest: sha256:9f86d6cdceb523be5e2a82cf53708c572e6395eb69d28c0e03f787379b1b70a6)
+2026-12-16T11:28:17.1171411Z Redirecting to blob download url: https://productionresultssa13.blob.core.windows.net/actions-results/69bce1a1-5d27-8acd-9742-474313ebf8ad/workflow-job-run-aebea9b2-6c46-5923-9677-2a67bfb66c73/artifacts/dda18a0e21ae47c53b4309434cbc02ae8bf764fa83a6defbb719431242722aa7.zip
+2026-12-16T11:28:17.1178441Z Starting download of artifact to: /home/runner/work/santa/santa/pkgs
+2026-12-16T11:28:17.2737432Z (node:2163) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-16T11:28:17.7307411Z SHA256 digest of downloaded artifact is 9f86d6cdceb523be5e2a82cf53708c572e6395eb69d28c0e03f787379b1b70a6
+2026-12-16T11:28:17.7309272Z Artifact download completed successfully.
+2026-12-16T11:28:17.7310168Z Total of 1 artifact(s) downloaded
+2026-12-16T11:28:17.7314814Z Download artifact has finished successfully
+2026-12-16T11:28:17.7503956Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-16T11:28:17.7504500Z with:
+2026-12-16T11:28:17.7504791Z   name: test-packages
+2026-12-16T11:28:17.7505138Z   path: pkgs
+2026-12-16T11:28:17.7505437Z   merge-multiple: false
+2026-12-16T11:28:17.7505808Z   repository: godspeed-you/santa
+2026-12-16T11:28:17.7506154Z   run-id: 49784098892
+2026-12-16T11:28:17.7506485Z env:
+2026-12-16T11:28:17.7506756Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:17.7507062Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:17.7507601Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:17.7508255Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:17.7508751Z ##[endgroup]
+2026-12-16T11:28:17.8956423Z Downloading single artifact
+2026-12-16T11:28:17.9117935Z (node:2175) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T11:28:17.9119054Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T11:28:18.0782633Z Preparing to download the following artifacts:
+2026-12-16T11:28:18.0784352Z - test-packages (ID: 16991449872, Size: 19624622, Expected Digest: sha256:8673e18500e5e7e4a09e6ce1bebc86eabf2d4241c89ec244694d074255736844)
+2026-12-16T11:28:18.3074280Z Redirecting to blob download url: https://productionresultssa13.blob.core.windows.net/actions-results/69bce1a1-5d27-8acd-9742-474313ebf8ad/workflow-job-run-aebea9b2-6c46-5923-9677-2a67bfb66c73/artifacts/e63bf07537b81d20643543ce3aaea1241a85ca6b2a853590e5f47ceeb7eccc6c.zip
+2026-12-16T11:28:18.3075758Z Starting download of artifact to: /home/runner/work/santa/santa/pkgs
+2026-12-16T11:28:18.4471485Z (node:2175) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-16T11:28:18.8704741Z SHA256 digest of downloaded artifact is 8673e18500e5e7e4a09e6ce1bebc86eabf2d4241c89ec244694d074255736844
+2026-12-16T11:28:18.8710148Z Artifact download completed successfully.
+2026-12-16T11:28:18.8710847Z Total of 1 artifact(s) downloaded
+2026-12-16T11:28:18.8711578Z Download artifact has finished successfully
+2026-12-16T11:28:18.8873527Z ##[group]Run sudo tests/packages/systemd-host.sh "$PWD/pkgs/santa_0.1.1_amd64.deb" "$PWD/pkgs/santa_0.1.1~rc0_amd64.deb" "$PWD/pkgs/santa-0.1.0-x86_64-linux-musl"
+2026-12-16T11:28:18.8874589Z sudo tests/packages/systemd-host.sh "$PWD/pkgs/santa_0.1.1_amd64.deb" "$PWD/pkgs/santa_0.1.1~rc0_amd64.deb" "$PWD/pkgs/santa-0.1.0-x86_64-linux-musl"
+2026-12-16T11:28:18.8904183Z shell: /usr/bin/bash -e {0}
+2026-12-16T11:28:18.8904541Z env:
+2026-12-16T11:28:18.8904871Z   CARGO_TERM_COLOR: always
+2026-12-16T11:28:18.8905196Z   FUZZ_NIGHTLY: nightly-2026-12-01
+2026-12-16T11:28:18.8905703Z   V010_X86_64_SHA256: 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:18.8906356Z   V010_AARCH64_SHA256: 0ae544dd3cdd258b1ea898e6577fcc6d84b7afa40e29eebe16bfc4214ad7756b
+2026-12-16T11:28:18.8906948Z ##[endgroup]
+2026-12-16T11:28:18.9094960Z # host: Ubuntu 24.04.5 LTS; kernel 7.0.0-1020-azure x86_64; virtualization: microsoft
+2026-12-16T11:28:18.9151422Z # systemd: systemd 255 (255.4-1ubuntu8.19); system state: degraded
+2026-12-16T11:28:18.9210726Z # package: santa_0.1.1_amd64.deb sha256 0837143e2f4d67d2a542d0ef4df775304d916dd91a80996ff99b9b833a1658dc; older test package: santa_0.1.1~rc0_amd64.deb
+2026-12-16T11:28:18.9326596Z == 1. installation (older test package with the v0.1.0 binary) does not start or enable anything
+2026-12-16T11:28:24.5523226Z   ok: santa-manage.service enabled state after install = disabled
+2026-12-16T11:28:24.5581801Z   ok: santa-manage.service active state after install = inactive
+2026-12-16T11:28:24.5631773Z   ok: santa-serve.service enabled state after install = disabled
+2026-12-16T11:28:24.5684393Z   ok: santa-serve.service active state after install = inactive
+2026-12-16T11:28:24.5758270Z   ok: no new listening socket after install = 4
+2026-12-16T11:28:24.5769233Z   ok: /run/santa created by tmpfiles.d = santa-manage:santa-admin 2750
+2026-12-16T11:28:24.5847692Z   ok: packaged binary is the v0.1.0 release binary (test package) = 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:24.5849005Z == 2. explicit bootstrap and start (operator actions, OPERATIONS.md section 2a)
+2026-12-16T11:28:24.9233881Z   ok: published manifest served = 200
+2026-12-16T11:28:24.9234944Z == 3. effective identities and privileges
+2026-12-16T11:28:24.9453323Z   ok: pid 2520 runs as santa-manage (uid 999), not root
+2026-12-16T11:28:24.9454380Z   ok: pid 2520 (santa-manage) CapEff = 0000000000000000
+2026-12-16T11:28:24.9455520Z   ok: pid 2520 (santa-manage) CapBnd = 0000000000000000
+2026-12-16T11:28:24.9456515Z   ok: pid 2520 (santa-manage) NoNewPrivs = 1
+2026-12-16T11:28:24.9457558Z   ok: pid 2520 (santa-manage) seccomp filter mode = 2
+2026-12-16T11:28:24.9542702Z   ok: pid 2561 runs as santa-serve (uid 997), not root
+2026-12-16T11:28:24.9543771Z   ok: pid 2561 (santa-serve) CapEff = 0000000000000000
+2026-12-16T11:28:24.9544590Z   ok: pid 2561 (santa-serve) CapBnd = 0000000000000000
+2026-12-16T11:28:24.9545318Z   ok: pid 2561 (santa-serve) NoNewPrivs = 1
+2026-12-16T11:28:24.9545904Z   ok: pid 2561 (santa-serve) seccomp filter mode = 2
+2026-12-16T11:28:24.9595774Z   ok: manage identity = santa-manage:santa-admin
+2026-12-16T11:28:24.9647314Z   ok: serve identity = santa-serve:santa-serve
+2026-12-16T11:28:24.9679195Z   ok: serve has no supplementary santa-admin group
+2026-12-16T11:28:24.9810316Z   ok: serve listens only on 127.0.0.1:8080 = 127.0.0.1:8080 
+2026-12-16T11:28:24.9930118Z   ok: manage has no TCP sockets = 0
+2026-12-16T11:28:24.9931131Z == 4. effective sandbox (inside each service's mount namespace, as root)
+2026-12-16T11:28:24.9944773Z   ok: host view: catalog, signing key and socket exist
+2026-12-16T11:28:24.9964387Z   ok: serve namespace: catalog hidden even from root
+2026-12-16T11:28:24.9985867Z   ok: serve namespace: signing keys hidden even from root
+2026-12-16T11:28:25.0030612Z   ok: serve namespace: management socket hidden even from root
+2026-12-16T11:28:25.0043722Z   ok: serve namespace: published tree read-only
+2026-12-16T11:28:25.0091131Z   ok: serve namespace: /etc read-only
+2026-12-16T11:28:25.0130899Z   ok: serve namespace: /usr read-only
+2026-12-16T11:28:25.0151308Z   ok: serve namespace: private /tmp (host /tmp not visible)
+2026-12-16T11:28:25.0164606Z   ok: serve namespace: published files readable
+2026-12-16T11:28:25.0180932Z   ok: manage namespace: /etc/santa read-only
+2026-12-16T11:28:25.0197105Z   ok: manage namespace: /usr read-only
+2026-12-16T11:28:25.0218037Z   ok: manage namespace: /root content hidden (ProtectHome)
+2026-12-16T11:28:25.0229830Z   ok: serve namespace: /root content hidden (ProtectHome)
+2026-12-16T11:28:25.0259831Z   ok: manage namespace: private root writable
+2026-12-16T11:28:25.0266145Z == 4b. file-permission boundary (as the serving identity, outside the namespace)
+2026-12-16T11:28:25.0302230Z   ok: santa-serve cannot list /var/lib/santa/private
+2026-12-16T11:28:25.0334837Z   ok: santa-serve cannot list /etc/santa/keys
+2026-12-16T11:28:25.0367115Z   ok: santa-serve cannot list /run/santa
+2026-12-16T11:28:25.0406112Z   ok: santa-serve cannot use the management socket
+2026-12-16T11:28:25.0438116Z   ok: santa-serve cannot modify publications
+2026-12-16T11:28:25.0438833Z == 4c. management socket authorization
+2026-12-16T11:28:25.0624888Z   ok: a local user outside santa-admin cannot reach the socket
+2026-12-16T11:28:25.0780229Z   ok: a santa-admin member can use the socket
+2026-12-16T11:28:25.0987467Z == 5. distribution continues with management stopped; manual restart
+2026-12-16T11:28:25.1152715Z   ok: manage stopped = inactive
+2026-12-16T11:28:25.1204901Z   ok: serve still answers with management stopped = 200
+2026-12-16T11:28:25.2530458Z   ok: serve restarted without management (needs no management start) = 200
+2026-12-16T11:28:25.3759334Z   ok: manage restarted
+2026-12-16T11:28:25.4061872Z   ok: systemctl restart gives a new manage process
+2026-12-16T11:28:25.4063391Z == 6. upgrade to 0.1.1 does not restart or enable anything by itself
+2026-12-16T11:28:25.6208822Z   ok: running manage binary before upgrade = v0.1.0 = 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+2026-12-16T11:28:26.0251863Z   note: needrestart present (needrestart v3.6); suspended for the upgrade (NEEDRESTART_SUSPEND=1)
+2026-12-16T11:28:28.7924168Z     | santa: WARNING: santa-manage.service runs the previous binary;
+2026-12-16T11:28:28.7925333Z     | santa: WARNING:   restart it when convenient: systemctl restart santa-manage.service
+2026-12-16T11:28:28.7925956Z     | santa: WARNING: santa-serve.service runs the previous binary;
+2026-12-16T11:28:28.7926537Z     | santa: WARNING:   restart it when convenient: systemctl restart santa-serve.service
+2026-12-16T11:28:28.7980627Z   ok: manage not restarted by the upgrade (same MainPID) = 2745
+2026-12-16T11:28:28.8034501Z   ok: serve not restarted by the upgrade (same MainPID) = 2711
+2026-12-16T11:28:28.8045988Z   ok: upgrade warns that running services use the previous binary
+2026-12-16T11:28:28.8061606Z   ok: serve still runs the replaced (old) binary: /usr/bin/santa (deleted)
+2026-12-16T11:28:28.8099756Z   ok: santa-manage.service still enabled (operator choice kept) = enabled
+2026-12-16T11:28:28.8134698Z   ok: santa-serve.service still enabled (operator choice kept) = enabled
+2026-12-16T11:28:28.8166456Z   ok: state unchanged by the upgrade = 014981d539f5ded0f72d71bb7027645bc8067ab041e1ec0daa0dc14605b08e23
+2026-12-16T11:28:28.9797947Z   ok: after explicit restart manage runs 0.1.1 = dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+2026-12-16T11:28:28.9995918Z   ok: after explicit restart serve runs 0.1.1 = dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+2026-12-16T11:28:29.0039642Z   ok: running management version reported as 0.1.1
+2026-12-16T11:28:29.0093085Z   ok: publication served by 0.1.1 = 200
+2026-12-16T11:28:29.0094094Z == 7. effective unit properties (record)
+2026-12-16T11:28:29.0094638Z   -- santa-manage.service
+2026-12-16T11:28:29.0147750Z      IPAddressAllow=::1/128 127.0.0.0/8
+2026-12-16T11:28:29.0149007Z      IPAddressDeny=0.0.0.0/0 ::/0
+2026-12-16T11:28:29.0149638Z      UMask=0022
+2026-12-16T11:28:29.0150090Z      CapabilityBoundingSet=
+2026-12-16T11:28:29.0150501Z      AmbientCapabilities=
+2026-12-16T11:28:29.0150873Z      User=santa-manage
+2026-12-16T11:28:29.0151248Z      Group=santa-admin
+2026-12-16T11:28:29.0151748Z      ReadWritePaths=/var/lib/santa/private /var/lib/santa/published
+2026-12-16T11:28:29.0152287Z      ReadOnlyPaths=/etc/santa
+2026-12-16T11:28:29.0152725Z      InaccessiblePaths=
+2026-12-16T11:28:29.0153316Z      PrivateTmp=yes
+2026-12-16T11:28:29.0153909Z      PrivateDevices=yes
+2026-12-16T11:28:29.0154290Z      ProtectKernelTunables=yes
+2026-12-16T11:28:29.0154721Z      ProtectKernelModules=yes
+2026-12-16T11:28:29.0155075Z      ProtectControlGroups=yes
+2026-12-16T11:28:29.0155527Z      ProtectHome=yes
+2026-12-16T11:28:29.0155861Z      ProtectSystem=strict
+2026-12-16T11:28:29.0156159Z      NoNewPrivileges=yes
+2026-12-16T11:28:29.0156454Z      LockPersonality=yes
+2026-12-16T11:28:29.0156889Z      RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+2026-12-16T11:28:29.0157270Z      RuntimeDirectoryPreserve=yes
+2026-12-16T11:28:29.0157648Z      RuntimeDirectoryMode=2750
+2026-12-16T11:28:29.0157964Z      RuntimeDirectory=santa
+2026-12-16T11:28:29.0158272Z      MemoryDenyWriteExecute=yes
+2026-12-16T11:28:29.0158659Z      RestrictNamespaces=yes
+2026-12-16T11:28:29.0158943Z      ProtectProc=invisible
+2026-12-16T11:28:29.0159305Z      ProcSubset=pid
+2026-12-16T11:28:29.0316936Z      exposure: → Overall exposure level for santa-manage.service: 1.1 OK 🙂
+2026-12-16T11:28:29.0317837Z   -- santa-serve.service
+2026-12-16T11:28:29.0318319Z      IPAddressAllow=
+2026-12-16T11:28:29.0318688Z      IPAddressDeny=
+2026-12-16T11:28:29.0319088Z      UMask=0022
+2026-12-16T11:28:29.0319437Z      CapabilityBoundingSet=
+2026-12-16T11:28:29.0319902Z      AmbientCapabilities=
+2026-12-16T11:28:29.0320243Z      User=santa-serve
+2026-12-16T11:28:29.0320612Z      Group=santa-serve
+2026-12-16T11:28:29.0321021Z      ReadWritePaths=
+2026-12-16T11:28:29.0321450Z      ReadOnlyPaths=/var/lib/santa/published /etc/santa
+2026-12-16T11:28:29.0322048Z      InaccessiblePaths=-/var/lib/santa/private -/etc/santa/keys -/run/santa
+2026-12-16T11:28:29.0322600Z      PrivateTmp=yes
+2026-12-16T11:28:29.0322950Z      PrivateDevices=yes
+2026-12-16T11:28:29.0323756Z      ProtectKernelTunables=yes
+2026-12-16T11:28:29.0324155Z      ProtectKernelModules=yes
+2026-12-16T11:28:29.0324498Z      ProtectControlGroups=yes
+2026-12-16T11:28:29.0324854Z      ProtectHome=yes
+2026-12-16T11:28:29.0325170Z      ProtectSystem=strict
+2026-12-16T11:28:29.0325523Z      NoNewPrivileges=yes
+2026-12-16T11:28:29.0325843Z      LockPersonality=yes
+2026-12-16T11:28:29.0326177Z      RestrictAddressFamilies=AF_INET AF_INET6
+2026-12-16T11:28:29.0326606Z      RuntimeDirectoryPreserve=no
+2026-12-16T11:28:29.0326985Z      RuntimeDirectoryMode=0755
+2026-12-16T11:28:29.0327362Z      RuntimeDirectory=
+2026-12-16T11:28:29.0327669Z      MemoryDenyWriteExecute=yes
+2026-12-16T11:28:29.0327982Z      RestrictNamespaces=yes
+2026-12-16T11:28:29.0328399Z      ProtectProc=invisible
+2026-12-16T11:28:29.0328712Z      ProcSubset=pid
+2026-12-16T11:28:29.0338712Z      exposure: → Overall exposure level for santa-serve.service: 1.3 OK 🙂
+2026-12-16T11:28:29.0339682Z == 8. removal stops and disables, keeps state; reinstallation needs explicit start
+2026-12-16T11:28:31.8048755Z   ok: santa-manage.service inactive after removal = inactive
+2026-12-16T11:28:31.8083739Z   ok: santa-manage.service not enabled after removal
+2026-12-16T11:28:31.8126038Z   ok: santa-serve.service inactive after removal = inactive
+2026-12-16T11:28:31.8160673Z   ok: santa-serve.service not enabled after removal
+2026-12-16T11:28:31.8246132Z   ok: no santa process after removal = 0
+2026-12-16T11:28:31.8281363Z   ok: state, keys and trust material preserved = 87fde5bfccba7f53fe0f08111f2f291e00a95976016330c4a9ce3d896334406a
+2026-12-16T11:28:31.8300390Z   ok: accounts preserved = 999 997
+2026-12-16T11:28:35.0616792Z   ok: santa-manage.service not started by reinstallation = inactive
+2026-12-16T11:28:35.0667054Z   ok: santa-serve.service not started by reinstallation = inactive
+2026-12-16T11:28:35.2108296Z   ok: preserved publication served after reinstallation = 200
+2026-12-16T11:28:35.2157605Z   ok: preserved catalog used after reinstallation
+2026-12-16T11:28:35.2310001Z RESULT: PASS (72 checks)
+2026-12-16T11:28:35.2416935Z Cleaning up orphan processes
+2026-12-16T11:28:35.2769506Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
