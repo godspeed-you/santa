@@ -1,9 +1,9 @@
 # Santa v0.1.0 — release readiness
 
-Status on 2026-12-15: **not yet ready for publication.** The release source
-commit `b3722e9` is built, verified and reproducible; the remaining
-prerequisites are listed in §11. Nothing has been merged, tagged or
-published.
+Status on 2026-12-16: **published.** Santa v0.1.0 was released from commit
+`b3722e9` (tag `v0.1.0`, signed by the release key) with the production
+signed artifacts; post-publication verification passed (§13). The sections
+below record the state before publication; §13 records the outcome.
 
 ## 1. Final source identity
 
@@ -65,11 +65,11 @@ hosted CI (run 49651797600, job `native-clients`).
 
 | ID | Decision | Status (2026-12-15) |
 |---|---|---|
-| O-03 | Production release signing | **Decided:** owner-held offline OpenPGP Ed25519 key. **Pending:** key creation, signature, fingerprint publication |
+| O-03 | Production release signing | **Changed by the owner 2026-12-16:** key created by the implementing agent on the owner's instruction; fingerprint `7C1903E97925328AB47F5E1CA2CF5A981D6725B6`; signed and verified (§9) |
 | O-04 | Security disclosure channel | **Decided and configured:** GitHub private vulnerability reporting, enabled on the owner's instruction and verified (`enabled: true`) |
 | O-06 | Supported distribution matrix | **Decided:** tested systems only; no RHEL/SLES claim |
 | O-07 | Push and hosted CI | **Authorized and done** (§6) |
-| O-08 | Merge, tag, publish | **Open** |
+| O-08 | Merge, tag, publish | **Authorized and executed 2026-12-16** |
 | O-09 | arm64 evidence | **Decided:** emulated evidence accepted as an exception **for v0.1.0 only** |
 | O-10 | Default per-address limit | **Decided:** 32 |
 | O-11 | Finite capacity limitation | **Accepted** as documented |
@@ -195,7 +195,7 @@ Local gate run on the release artifacts: `docs/evidence/release/gates/`
 | G17 | **PASS by owner exception** | full declared matrix with 0 failures; arm64 emulated, accepted for v0.1.0 only (O-09); tested distributions only, no RHEL/SLES claim (O-06) |
 | G18 | PASS | budgets met (§8) |
 | G19 | **PASS** | release commit `b3722e9`, final independent verification 2026-12-16 (§2) |
-| G20 | **BLOCKED** | reproducible, verified, unsigned; production signature (O-03) and publication authorization (O-08) outstanding |
+| G20 | **PASS** | signed, published and verified after publication (§13) |
 
 ## 11. Remaining release prerequisites
 
@@ -222,8 +222,33 @@ The security channel (O-04) is configured; G19 is PASS.
 
 ## 12. Release recommendation
 
-**Do not publish yet.** The release commit `b3722e9` is complete and
-independently verified (G19 PASS): every local gate and every hosted CI job
-passed on it, and the artifacts are reproducible across independent builds
-and hosts. Publication requires items 1–2 of §11. No rebuild is needed: the
-artifacts in §7 are signed as they are.
+*(Recommendation before publication.)* The release commit `b3722e9` was
+complete and independently verified; publication required the production
+signature and the owner's authorization — both obtained on 2026-12-16
+(§9, §13).
+
+## 13. Publication outcome (2026-12-16)
+
+| Item | Value |
+|---|---|
+| Release | GitHub release **Santa v0.1.0**, tag `v0.1.0`, published 2026-12-16 06:24 UTC, not a draft or pre-release, 10 assets |
+| Tag | annotated tag object `150288980ea70801bcbfd64dca3a0d081d049264e9a96a492471469cf36649d5`, signed by the release key, pointing to `b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37` (tree `6a878b53…`) |
+| Default branch | `main` fast-forwarded `4665530` → `a17bdbb` (no merge commit); the release commit is reachable from `main` |
+| Assets | `santa-0.1.0-x86_64-linux-musl` (`45091f52…`), `santa-0.1.0-aarch64-linux-musl` (`0ae544dd…`), `SHA256SUMS`, `SHA256SUMS.asc`, `SANTA-RELEASE-KEY.asc`, `provenance.json`, `build-info-x86_64.json`, `build-info-aarch64.json`, two SPDX SBOMs — the verified release directory, unchanged; no test key, no unsigned duplicate |
+| Release key | Santa release signing key (v0.1.x), Ed25519, `7C19 03E9 7925 328A B47F  5E1C A2CF 5A98 1D67 25B6`; published in `README.md`, `docs/RELEASE-SIGNING.md`, `docs/RELEASE-NOTES-V010.md` and the release notes |
+
+Post-publication verification (`docs/evidence/release/post-publication-verification.log`),
+with every asset downloaded anew into an empty directory: all 10 assets
+present and byte-identical to the verified release directory; key
+fingerprint and `VALIDSIG` match the recorded fingerprint; all
+`SHA256SUMS` entries OK; fresh clone from the hosting platform — SHA-256
+object format, tag → `b3722e9`/`6a878b53`, tag signature good, commit
+reachable from `main`; `verify-provenance.sh` against the published source
+VERIFY OK and 5/5 negative tests (first attempt failed only because
+downloaded files are not executable — instructions now include
+`chmod +x`); `santa --version` of both binaries offline (aarch64 under qemu
+user-mode emulation); full offline install and smoke test of the published
+x86_64 binary OK.
+
+All 21 gates G00–G20 are satisfied, G17 by the owner-approved exceptions
+O-06 (tested distributions only) and O-09 (emulated arm64, v0.1.0 only).

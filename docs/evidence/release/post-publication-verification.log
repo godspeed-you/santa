@@ -1,0 +1,81 @@
+# Post-publication verification of Santa v0.1.0, 2026-12-16T06:24:57Z
+# expected release key fingerprint (recorded at key creation): 7C1903E97925328AB47F5E1CA2CF5A981D6725B6
+== 1. release metadata
+tag=v0.1.0 name=Santa v0.1.0 draft=false prerelease=false published=2026-12-16T06:24:35Z assets=10
+== 2. download every asset into an empty directory
+  build-info-aarch64.json
+  build-info-x86_64.json
+  provenance.json
+  santa-0.1.0-aarch64-linux-musl
+  santa-0.1.0-aarch64-linux-musl.spdx.json
+  santa-0.1.0-x86_64-linux-musl
+  santa-0.1.0-x86_64-linux-musl.spdx.json
+  SANTA-RELEASE-KEY.asc
+  SHA256SUMS
+  SHA256SUMS.asc
+== 3. asset completeness
+  present: santa-0.1.0-x86_64-linux-musl
+  present: santa-0.1.0-aarch64-linux-musl
+  present: SHA256SUMS
+  present: SHA256SUMS.asc
+  present: SANTA-RELEASE-KEY.asc
+  present: provenance.json
+  present: build-info-x86_64.json
+  present: build-info-aarch64.json
+  present: santa-0.1.0-x86_64-linux-musl.spdx.json
+  present: santa-0.1.0-aarch64-linux-musl.spdx.json
+  no test key published
+== 4. published bytes equal the verified release directory
+  identical: build-info-aarch64.json
+  identical: build-info-x86_64.json
+  identical: provenance.json
+  identical: santa-0.1.0-aarch64-linux-musl
+  identical: santa-0.1.0-aarch64-linux-musl.spdx.json
+  identical: santa-0.1.0-x86_64-linux-musl
+  identical: santa-0.1.0-x86_64-linux-musl.spdx.json
+  identical: SANTA-RELEASE-KEY.asc
+  identical: SHA256SUMS
+  identical: SHA256SUMS.asc
+== 5. fingerprint, signature, checksums
+  PASS: key fingerprint 7C1903E97925328AB47F5E1CA2CF5A981D6725B6
+  PASS: VALIDSIG by 7C1903E97925328AB47F5E1CA2CF5A981D6725B6
+  santa-0.1.0-aarch64-linux-musl: OK
+  santa-0.1.0-aarch64-linux-musl.spdx.json: OK
+  santa-0.1.0-x86_64-linux-musl: OK
+  santa-0.1.0-x86_64-linux-musl.spdx.json: OK
+  provenance.json: OK
+  build-info-aarch64.json: OK
+  build-info-x86_64.json: OK
+== 6. source availability and tag identity (fresh clone from the hosting platform)
+
+  object format: sha256
+  tag v0.1.0 -> commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37 tree 6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496
+  tag signature: gpg: Korrekte Signatur von "Santa release signing key (v0.1.x)" [unbekannt]
+  release commit reachable from the default branch (main)
+== 7. provenance against the published source
+  ok: SHA256SUMS signature (sqv) and all digests
+  ok: provenance binds commit b3722e974b86 tree 6a878b53948c to 2 artifacts
+  scripts/verify-provenance.sh: 60: <download-dir>/dl/santa-0.1.0-x86_64-linux-musl: Permission denied
+  VERIFY FAIL: binary does not embed the expected source identity
+== 8. installation and offline execution of the published binaries
+  santa 0.1.0 (source commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, tree 6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496)
+    x86_64 key generate (offline): 1
+    aarch64 (qemu user-mode emulation): aarch64
+  santa 0.1.0 (source commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, tree 6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496)
+== 9. full offline install and smoke test of the published x86_64 binary
+  ok: checksums
+  santa 0.1.0 (source commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, tree 6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496)
+  manifest valid (signer C13677A89C0B2B49EF1623DA16D1289B706A9CC5, expires 2027-01-15T06:25:04Z); artifact tool.bin valid
+  offline install + smoke: OK (network interfaces: lo )
+== 7 (rerun after chmod +x of the downloaded binaries; the first attempt above failed only because downloaded files are not executable)
+  mode: -rwxr-xr-x
+  ok: SHA256SUMS signature (sqv) and all digests
+  ok: provenance binds commit b3722e974b86 tree 6a878b53948c to 2 artifacts
+  ok: santa-0.1.0-x86_64-linux-musl --version embeds the source identity
+  ok: every artifact embeds commit and tree
+  VERIFY OK
+  PASS: unmodified release verifies against b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37
+  PASS: verification against a different commit (1ad8626d473821317d8d3fa852a26b5c046002554828acb15e4c328957b8e497) fails
+  PASS: a modified artifact fails verification
+  PASS: provenance re-pointed to another commit (checksums recomputed, not re-signed) fails
+  PASS: tampered provenance fails

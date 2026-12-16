@@ -81,7 +81,8 @@ gpgv --keyring ./santa-release-key.gpg SHA256SUMS.asc SHA256SUMS
 # 3. digests of the downloaded files
 sha256sum -c --ignore-missing SHA256SUMS
 # 4. optional: source identity and reproducibility
-santa-0.1.0-x86_64-linux-musl --version      # prints the source commit and tree
+chmod +x santa-0.1.0-*-linux-musl            # downloaded files are not executable
+./santa-0.1.0-x86_64-linux-musl --version    # prints the source commit and tree
 scripts/verify-provenance.sh <dir> <santa-git-checkout> <commit> SANTA-RELEASE-KEY.asc
 ```
 

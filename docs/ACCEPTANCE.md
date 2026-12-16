@@ -5,7 +5,7 @@ not a specification. Status values: `PASS`, `FAIL`, `BLOCKED`, `NOT RUN`.
 *spike* = Phase 0 prototype (`examples/feasibility.rs`); *RC* = release
 candidate binary (`dist/`, hashes in §RC). Logs live in `docs/evidence/`.
 
-**Current state: v0.1.0 release source commit**
+**Current state: v0.1.0 released 2026-12-16** (tag `v0.1.0`). Release source commit
 `b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37`
 (production code identical to `0.1.0-rc.4` `28c33d8`; rc.4 = rc.3 plus the
 RP-02 fix). Release state and remaining prerequisites:
@@ -42,7 +42,7 @@ name, image reference, platform, emulation and the full binary digest.
 | G17 | **PASS by owner exception** | full declared matrix with 0 failures; arm64/aarch64 emulated, accepted for v0.1.0 only (O-09); tested distributions only, no RHEL/SLES claim (O-06) |
 | G18 | PASS | `release/gates/perf.log`, `serve-ab.log`: budgets met |
 | G19 | **PASS** (release commit `b3722e9`) | Final independent RP-02 verification 2026-12-16 (`docs/INDEPENDENT-REVIEW-V010-FINAL.md`, evidence `docs/evidence/review-final/`): RP-02 reproduced on rc.3 and resolved in the release binary; containment unchanged in both modes under concurrent mutation; no other production change since rc.3; fmt, clippy, 2 full suite runs (126 tests), rustdoc, deny, audit PASS at the release commit; byte-identical independent rebuild = hosted CI artifacts; hosted CI run 49651797600 success on `b3722e9` |
-| G20 | **BLOCKED** | reproducible (local double build and hosted CI byte-identical), provenance and negative tests PASS, offline smoke PASS; unsigned — production signature (O-03) and publication authorization (O-08) outstanding |
+| G20 | **PASS** (published 2026-12-16) | reproducible (local double build and hosted CI byte-identical); production signature by the Santa release signing key `7C1903E97925328AB47F5E1CA2CF5A981D6725B6` verified (`release/production-signature-verification.log`); owner authorization O-08; tag `v0.1.0` (signed) on `b3722e9`; GitHub release with 10 assets; post-publication download, signature, checksum, provenance, tag, source and offline-install verification PASS (`release/post-publication-verification.log`) |
 
 ### rc.3 gate status (history)
 

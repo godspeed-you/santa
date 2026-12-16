@@ -11,9 +11,9 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 
 | Item | Value |
 |---|---|
-| Branch | `implementation-v010` (from `main` @ `4665530`), pushed to `origin` on 2026-12-15 with owner authorization (O-07); not merged, not tagged |
+| Branch | `implementation-v010`, pushed (O-07); `main` fast-forwarded to it on 2026-12-16 (O-08) |
 | Target | v0.1.0 (release commit `b3722e9`; candidate history rc.1 → rc.4) |
-| Current phase | 6 — release preparation for v0.1.0 (`docs/RELEASE-READINESS-V010.md`): release commit `b3722e9` built, verified, reproducible and green in hosted CI; **G19 PASS** after the final independent RP-02 verification (`docs/INDEPENDENT-REVIEW-V010-FINAL.md`, 2026-12-16); remaining: production signature (O-03) and publication authorization (O-08), G20 |
+| Current phase | **v0.1.0 released 2026-12-16** — tag `v0.1.0` (signed) on `b3722e9`, GitHub release with signed artifacts; all gates G00–G20 satisfied (G17 by owner exception); see `docs/RELEASE-READINESS-V010.md` |
 | Release source commit | `b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37` (v0.1.0, unsigned artifacts x86_64 `45091f52…`, aarch64 `0ae544dd…`; production code = rc.4 `28c33d8`); rc.3 was `387a5c8…` |
 | License | Apache-2.0 (owner-selected) |
 | Toolchain | Rust 1.94.0 pinned (`rust-toolchain.toml`), edition 2024, MSRV 1.94 |
@@ -28,7 +28,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 | 3 Lifecycle | G08–G10 | PASS |
 | 4 Interfaces | G11–G13 | PASS |
 | 5 Security/durability | G14–G16 | PASS |
-| 6 Release readiness | G17–G20 | G17 PASS by owner exception (O-06, O-09); G18 PASS; **G19 PASS** for release commit `b3722e9` (final independent RP-02 verification); G20 BLOCKED (production signature, publication authorization); hosted CI PASS (run 49651797600) |
+| 6 Release readiness | G17–G20 | G17 PASS by owner exception (O-06, O-09); G18 PASS; G19 PASS for `b3722e9`; **G20 PASS** (signed, published, post-publication verification PASS) |
 
 ## Decisions (implementation-level, recorded per spec §6)
 
@@ -64,7 +64,7 @@ unchanged in `acf6696`); its remediation: `docs/REMEDIATION-V010-RC3.md`.
 | O-11 | Inherent finite serving capacity (N-02 residual) | **ACCEPTED 2026-12-15** for v0.1.0 as documented: progressing slow clients from a few addresses can hold every slot; new clients then get a bounded `503` after `admission_wait_secs`; mitigation by sizing and network controls (`docs/OPERATIONS.md` §11). |
 | O-06 | Supported distribution matrix | **DECIDED 2026-12-15:** v0.1.0 declares **only the tested systems** (Debian 12/13, Ubuntu 22.04/24.04, Fedora 43, AlmaLinux 9/10 as EL derivative, openSUSE Leap 16.0); **no RHEL or SLES claim** (S-130 matrix amendment). AlmaLinux and openSUSE Leap results are not RHEL/SLES evidence. |
 | O-07 | Push branch / run hosted CI | **AUTHORIZED 2026-12-15:** push `implementation-v010` to `origin` (public repository; no force push, no merge, no tag) and run the complete hosted CI workflow. Results: `docs/RELEASE-READINESS-V010.md` §6. |
-| O-08 | Authorization to merge, tag and publish v0.1.0 | **AUTHORIZED 2026-12-16** (after successful production signature verification): fast-forward `main` to `implementation-v010`, annotated tag `v0.1.0` on `b3722e9…`, public GitHub release with the signed artifacts |
+| O-08 | Authorization to merge, tag and publish v0.1.0 | **AUTHORIZED 2026-12-16** (after successful production signature verification): fast-forward `main` to `implementation-v010`, annotated tag `v0.1.0` on `b3722e9…`, public GitHub release with the signed artifacts; **EXECUTED 2026-12-16**: `main` fast-forwarded `4665530` → `a17bdbb`, signed tag `v0.1.0` (tag object `15028898…`) on `b3722e974b86…`, release published |
 | O-10 | Default `max_connections_per_ip` | **DECIDED 2026-12-15:** keep **32** for v0.1.0 (IPv6 per /64); NAT/proxy guidance and `0` = off documented (`docs/OPERATIONS.md` §11). |
 | O-09 | arm64/aarch64 evidence | **DECIDED 2026-12-15: exception for v0.1.0 only.** The emulated arm64/aarch64 evidence (qemu user mode, labeled) is accepted to close G17 **for v0.1.0**; it is not a native-client result (S-141) and does not set a policy for later releases. Native arm64 evidence remains expected for later releases. |
 | O-12 | Catalog schema incompatibility between pre-releases | **ACCEPTED 2026-12-15:** catalogs of rc.1/rc.2 are migrated to schema v2 automatically (pre-migration backup kept); older binaries refuse v2; downgrade only by restoring the backup. Stated in the release notes. |
