@@ -4,12 +4,13 @@
 |---|---|
 | Product | Santa |
 | Specification | SANTA-SPEC-01 |
-| Status | Proposed baseline; owner-approved requirements become binding |
-| Target release | v0.1.0 |
+| Status | Owner-approved baseline (v0.1.0); v0.1.1 amendment (Chapter 18) approved by the owner for implementation on 2026-12-16 and binding; public release authorization remains separate (S-169) |
+| Current target release | v0.1.1 (Chapter 18) |
+| Historical baseline | v0.1.0 (published 2026-12-16, release commit `b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37`); its criteria remain as recorded |
 | Implementation | Rust |
 | Deployment target | Linux, x86_64 and aarch64 |
 | Primary interfaces | CLI, versioned REST API, static HTTP(S) repository distribution |
-| License | Owner decision; do not infer a license from dependencies |
+| License | Apache-2.0 (owner decision O-01) |
 
 > One binary. Multiple package formats. Zero external runtime dependencies.
 
@@ -551,3 +552,263 @@ Other technical defaults in this specification (SQLite, TOML, mTLS, initial limi
 ### S-152 — Definition of done
 
 v0.1.0 is a production-oriented initial release candidate only when G00–G20 have evidence, the source and user-facing contract match this specification, all mandatory security/compatibility requirements pass and owner-controlled decisions are resolved. It must be possible to deploy the same self-contained executable in separate management and serving roles, upload an already-built package, publish a signed repository, install from it using a real native package manager without weakened security, roll back repository content, export a static mirror and recover from an interrupted publication. No external repository tools are necessary at runtime.
+
+## 18. v0.1.1 — Maintenance, native packaging and keyless release signing
+
+This chapter is the owner's v0.1.1 amendment (dated 2026-12-16), integrated into this single product specification. It does not create a second specification. Chapters 0–17, the definitions of MUST/SHOULD/MAY and gates G00–G20 remain normative; only the explicit release-specific changes below supersede earlier requirements where they conflict. The published v0.1.0 tag, assets, signatures, acceptance evidence and historical decisions remain unchanged. `STATE.md` records decisions and blockers; `docs/ACCEPTANCE.md` records release-specific evidence.
+
+### 18.0 — Integration record (cross-references and superseded text)
+
+Reconciled against this repository copy (sha256 `7f179e59e18a51ebe086affb046b320109433c33320316696fa6d154e6bf0823` before integration, unchanged since Phase 0 of v0.1.0). Every clause the amendment references (S-003, S-004, S-011, S-042, S-070, S-090, S-101, S-110, S-130, S-140–S-142, S-151, S-152) exists with the cited meaning. Owner decisions recorded in `STATE.md` during v0.1.0 (notably the S-130 matrix amendment O-06) are approved changes and stay in force.
+
+| Earlier text | Effect of Chapter 18 for v0.1.1 and later releases using this profile |
+|---|---|
+| S-003 / S-004 ("in scope for v0.1.0", non-goals) | Extended by S-160: native DEB/RPM packages **of Santa itself** are release packaging. They are not a repository package-building service; S-004's "no package building" for repository content is unchanged. |
+| S-110 ("A container image or DEB/RPM package for Santa itself is optional") | Superseded for v0.1.1 by S-163–S-165: the six installable files of 18.4 are mandatory. A container image remains optional. |
+| S-140 G20 ("signed checksums/provenance") and S-142 ("signed release evidence") | The release signature is the Sigstore keyless bundle over `SHA256SUMS` (S-166, S-167); gates M01–M05, P01–P04 and K01–K03 are added (S-168). |
+| S-151 ("Public signing identity, key bootstrap/disclosure channel, release signing method") and owner decision O-03 | For v0.1.1, the release-signing identity is the exact workflow identity of S-166; no persistent private Santa release-signing key. The v0.1.0 OpenPGP release key and its verification instructions remain valid for v0.1.0 only (S-167). |
+| S-070 ("cache validators and conditional GET") | Refined by S-162 RP-03 (validator correctness; `Last-Modified` never later than `Date`). |
+| STATE decision D-11 (strictly increasing `Last-Modified` per path via future mtimes) | Superseded by S-162 RP-03 ("Do not invent future timestamps"). |
+| S-152 (definition of done for v0.1.0) | Complemented by S-169 for v0.1.1; S-152 remains the v0.1.0 record. |
+
+Not superseded: S-101 and S-042 (operator repository signing, upstream RPM signatures, TLS), S-011 (no runtime dependency on Cosign, GnuPG, RPM, dpkg or a network trust service), S-120 budgets, S-130 matrix (as amended by O-06), and every security requirement.
+
+### 18.1 — Product intent and scope (S-160)
+
+v0.1.1 is a narrowly scoped maintenance and distribution release. It closes the five known maintenance items and makes Santa installable as a native Linux package, with automated identity-based release authentication. It does not change the repository product's cryptographic trust model.
+
+| ID | Deliverable | Required |
+|---|---|---|
+| RP-01 | Accept `sha256:` digest prefix in `santa artifact show` | Yes |
+| RP-03 | Correct HTTP Last-Modified and conditional validation | Yes |
+| MB-1 | Make recovery-trust shell test fail on unexpected outcomes | Yes |
+| MB-2 | Return transient 503 when bounded contained lookup retries are exhausted | Yes |
+| MB-3 | Scope the CI history scan to the actual tested commit | Yes |
+| PKG-01 | Native DEB release packages for amd64/arm64 | Yes |
+| PKG-02 | Native RPM release packages for x86_64/aarch64 | Yes |
+| PKG-03 | Safe service installation and role separation | Yes |
+| PKG-04 | Install, upgrade, removal and service integration tests | Yes |
+| PKG-05 | Reproducible, traceable native package builds | Yes |
+| SIG-01 | Sigstore/Cosign keyless release authentication | Yes |
+| SIG-02 | Strict release verification and negative tests | Yes |
+| SIG-03 | Documented migration from v0.1.0 release trust | Yes |
+
+#### Invariants
+
+- One standalone executable per architecture; native packages contain that executable, not separate role-specific binaries or new runtime services.
+- No dynamically linked userspace libraries for the release binary, no new mandatory application runtime, and no new external server dependency. Package managers, systemd, Linux kernel facilities and OS installation tools are deployment mechanisms, not dependencies of the standalone executable.
+- No new executable feature, API surface, catalog schema or dependency unless essential to the approved fixes and independently reviewed. Existing v0.1.0 data, configurations, trust material and client behavior remain compatible except for the specified bug fixes.
+- Management remains authenticated and local-only by default; public downloads remain anonymous and read-only; separate service identities and filesystem permissions remain mandatory.
+- Existing native OpenPGP signing, RPM input verification, retention, recovery and key-revocation semantics remain unchanged and enforced. Cosign is not a replacement for them.
+- Existing binary/RSS budgets and compatibility tests remain in force. No new throughput target.
+
+#### Non-goals
+
+No hosted package repository for Santa itself, automatic self-update, package publishing to distribution-maintained repositories, native RPM signing key for Santa's own GitHub assets, new package formats, web UI, dynamic cryptographic profiles or post-quantum migration. Post-quantum support remains a separate future release scope within the same product specification. Do not add a dependency on Cosign, GnuPG, RPM, dpkg or a network trust service to Santa's runtime. Development, packaging, test and user-side release verification tooling may use these tools where appropriate.
+
+### 18.2 — Baseline and compatibility (S-161)
+
+The implementation starts from the actual current default branch after v0.1.0 publication. Verify the signed historical v0.1.0 tag and its release provenance before development. The expected historical release source is `b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37`; the repository uses SHA-256 Git object IDs. Do not reset the branch to the older release tag: preserve subsequent review evidence, documentation and maintenance records. Resolve the current HEAD rather than assuming a reported short hash is still current.
+
+Read the current specification, `STATE.md`, `docs/ACCEPTANCE.md`, `docs/OPERATIONS.md`, `docs/COMPATIBILITY.md`, `docs/RELEASE-SIGNING.md`, final review and release-readiness evidence. Record exact baseline identity, requirements and test results. Preserve every prior independent review as historical evidence.
+
+v0.1.0's arm64 emulation exception was release-specific. Native arm64 server and client evidence is required for v0.1.1 wherever the retained compatibility contract requires it, unless the owner explicitly approves a fresh, narrowly scoped exception for this release. Emulation is valid evidence of emulated behavior only; do not silently carry the exception forward. Continue to distinguish AlmaLinux and openSUSE Leap from RHEL and SLES; do not claim untested distributions. A successful package-manager test in a container does not establish real systemd service isolation.
+
+### 18.3 — Maintenance corrections (S-162)
+
+#### RP-01 — Digest normalization
+
+`santa artifact show` MUST accept both a bare 64-character hexadecimal SHA-256 digest and the documented `sha256:<digest>` form. Normalize only the explicitly supported grammar at the appropriate CLI/API boundary; preserve canonical storage identity and existing response shape. A malformed digest, unsupported algorithm, missing digest or additional path/query syntax MUST be rejected without filesystem access or unintended request routing. Valid absent digests retain the documented not-found result. Preserve authorization and JSON/exit-code contracts; check other digest-taking commands for consistency, but do not broaden the public API unnecessarily. Test both forms against the same artifact using the CLI and applicable API path; include malformed, absent and unauthorized cases.
+
+#### RP-03 — HTTP validators and publication freshness
+
+When a response carries both `Date` and `Last-Modified`, `Last-Modified` MUST NOT be later than `Date` (RFC 9110 §8.8.2.1). Capture a consistent time for response generation. Correct the existing synthetic timestamp/monotonic-publication mechanism without reintroducing stale metadata or false `304 Not Modified` responses when publications occur in the same second.
+
+Representation identity, not merely a timestamp, is the authoritative validator where strong ETags are used. Changed mutable repository metadata MUST NOT return a 304 for a stale validator. Respect `If-None-Match` precedence over `If-Modified-Since`. If modification time alone cannot safely establish that a mutable representation is unchanged, serve a fresh representation instead of a false 304; omitting an unreliable Last-Modified is permitted where consistent with HTTP semantics. Do not invent future timestamps to disambiguate generations. Preserve immutable artifact caching, HEAD/range behavior, retention and static export compatibility.
+
+Test rapid multiple publications and refresh/rollback within one second, backwards clock movement and future filesystem mtimes, stale/current ETags, timestamp-only validation, combined conditional headers, GET and HEAD, and actual APT/DNF/Zypper refresh/install with verification enabled. Verify response bodies/digests and rejection reasons, not merely status codes. Retain the previous Ubuntu same-second publication regression test. Use controlled clocks or deterministic fixtures rather than sleep-dependent success.
+
+#### MB-1 — Recovery-trust test failure semantics
+
+`tests/recovery-trust.sh` MUST return nonzero whenever any required outcome is unexpected, including unexpected success, unexpected failure, wrong rejection reason, failed setup or incomplete test execution. Printing `UNEXPECTED` is not sufficient. Preserve cleanup and the original failure status. Do not rely on `set -e` inside shell constructs that suppress errors; explicitly assert every required outcome. Demonstrate a passing real recovery scenario and a deliberately injected unexpected result that fails both the script and the CI step. Keep the existing asserting Rust recovery test enabled. The historical ignored demonstration may remain ignored only if documented and not used as acceptance evidence.
+
+#### MB-2 — Retry exhaustion is not absence
+
+Keep the independently reviewed bounded `openat2` retry mechanism (32 attempts or its currently documented exact bound) and identical containment flags for every retry. Retry only the existing retryable condition; do not switch to a weaker fallback because of EAGAIN or exhaustion. After exhaustion, classify the result as temporary service unavailability (HTTP 503), not a permanent missing artifact. Return a bounded, non-cacheable response (`Cache-Control: no-store`), without validators or private paths. A short documented `Retry-After` MAY be supplied but MUST NOT be presented as a guarantee of client recovery. Genuine absent paths remain 404; containment failures remain safely denied; other errors retain documented semantics. Do not change the existing connection admission/overload policy or add retry amplification. Verify GET/HEAD and error body behavior.
+
+Test injected exhaustion deterministically, genuine absence, eventual successful retry, unrelated errors, and forced supported fallback. Rerun the concurrent rename and outside-symlink containment probes against the exact release binary in both supported modes, checking integrity, resource bounds and descriptor recovery. Demonstrate that clients never receive outside content. Do not require exhaustion to occur by chance in stress tests.
+
+#### MB-3 — Exact-commit history scanning
+
+The release/tag CI scan MUST inspect the full Git history reachable from the exact tested commit, including merge ancestors, and MUST NOT include unrelated commits reachable only from newer branches, tags or other refs. Resolve and verify the full SHA-256 commit identity against the job's intended revision. No shallow-history scan, diff-only scan, `--all` across unrelated refs, or blanket suppression is acceptable for this gate. Ensure the scan configuration and narrowly justified suppressions correspond to the tested source tree; fail if history is incomplete or the scanner fails unexpectedly. A separate default-branch/all-ref audit MAY remain as an explicitly separate job with its own scope.
+
+Regression fixture: a synthetic graph with a harmless scanner-triggering marker in an ancestor and a separate marker in a descendant or unrelated ref. The ancestor marker MUST be detected by the selected revision scan; unrelated markers MUST NOT contaminate that result. Test merge ancestry and exact-commit selection. Never use real credentials in fixtures. Record scanner version, tested commit, history scope and result. Continue scanning the actual tracked source, release inputs and applicable published artifacts, including decompressed evidence where required, for secrets and private contextual information. Do not delete historical evidence or broaden ignore patterns to obtain green results.
+
+### 18.4 — Native package contract (S-163 / PKG-01, PKG-02)
+
+#### Required installable release files
+
+| Artifact | Target | Package identity |
+|---|---|---|
+| `santa-0.1.1-x86_64-linux-musl` | x86_64 | Standalone executable |
+| `santa-0.1.1-aarch64-linux-musl` | aarch64 | Standalone executable |
+| `santa_0.1.1_amd64.deb` | amd64 | Name santa, version 0.1.1 |
+| `santa_0.1.1_arm64.deb` | arm64 | Name santa, version 0.1.1 |
+| `santa-0.1.1-1.x86_64.rpm` | x86_64 | Name santa, version 0.1.1, release 1 |
+| `santa-0.1.1-1.aarch64.rpm` | aarch64 | Name santa, version 0.1.1, release 1 |
+
+Existing archive formats, if part of the actual v0.1.0 contract, MUST remain available or be explicitly retired by the owner; they are additional to these six mandatory installable files. There is one product package per format/architecture, not separate management and serving packages. No separate distro-specific build is required if the same package passes the declared matrix. Build the binary once per architecture in a verified clean release build and package those exact bytes. Independent extraction MUST prove the installed `/usr/bin/santa` matches the standalone binary's SHA-256 digest. The package metadata must accurately declare architecture, version, license, description and any legitimate installation-time OS dependencies. Do not introduce build tools as runtime dependencies, use architecture-independent metadata for architecture-specific binaries, or silently change existing package format verification behavior.
+
+#### Package authenticity and distribution boundary
+
+These are GitHub release assets, authenticated by the signed release checksum manifest (S-166). The RPM files do **not** require embedded RPM/OpenPGP package signatures for this release. Label their native signature status honestly. They are intended for explicit local installation after strict Cosign verification and digest validation. A Cosign bundle is not a native RPM package signature and cannot substitute for `gpgcheck=1` in an RPM repository. Santa's existing requirement to reject unsigned/untrusted RPM inputs remains unchanged. Do not advertise these RPMs as directly publishable into Santa's strict RPM backend without separately applying an operator-trusted native signature. If an operator signs an RPM later, its bytes/digest change; the original release manifest does not authenticate the modified RPM.
+
+Never instruct operators to disable global or repository signature verification, import an unverified key, use an unsafe curl-to-shell pipeline, or bypass a local mandatory package-signature policy. If local policy prohibits installation of externally authenticated but natively unsigned RPM files, document the limitation and the standalone binary alternative; no forced policy change. Test native installation using the target system's ordinary local package mechanism where permitted, with external release verification before installation. This does not relax real signed-repository acceptance tests.
+
+### 18.5 — Installation, service isolation and lifecycle (S-164 / PKG-03, PKG-04)
+
+Use the existing validated deployment layout and service configuration grammar. The following installed interface is mandatory; precise internal subdirectory names and OS-specific unit directories must match the existing implementation and distro conventions.
+
+| Path/name | Contract |
+|---|---|
+| `/usr/bin/santa` | Root-owned executable, identical to verified standalone asset |
+| `/etc/santa/manage.toml` | Management configuration or safe initial template |
+| `/etc/santa/serve.toml` | Serving configuration or safe initial template |
+| `/var/lib/santa/` | Persistent state with private and published subtrees |
+| `/run/santa/` | Runtime socket directory, recreated securely at boot/start |
+| `santa-manage.service` | Management unit using a dedicated unprivileged identity |
+| `santa-serve.service` | Distribution unit using a different unprivileged identity |
+| `/usr/share/doc/santa/` | License and installation/operations/verification references or files |
+
+#### Identities and permissions
+
+Create or reuse distinct dedicated system accounts (prefer existing documented names; otherwise `santa-manage` and `santa-serve`) with no interactive shell. Reuse an existing account only if its identity and permissions meet the intended security boundary; fail safely on conflicting configuration. Management has only the required write and private-state access. Serving can read published files, not private CAS/catalog/staging/keys/management socket; serving cannot modify publication. Published permissions must remain valid after new publication and restore. Socket access is restricted to authorized local administrators. Any serving TLS credentials are separate and minimally readable. Do not use blanket recursive chmod/chown on existing data or symlink-following privileged setup; validate paths and ownership before mutating them. No setuid executable, file capabilities, root-running Santa service, or new mandatory helper daemon. Administrative privileges are allowed for OS package installation and provisioning only.
+
+#### Fresh install and services
+
+Package install MUST succeed without Internet access, if its documented OS prerequisites are present. It MUST NOT generate production signing keys, overwrite existing trust material, create or publish arbitrary repositories, enable remote management, open a firewall, or start/enable either service on first installation without explicit operator action. Provide safe config templates and a documented explicit bootstrap sequence using the actual CLI. No listener is exposed by package installation alone. Units MUST use explicit configuration paths and the existing verified security settings (including access to `/proc/self/fd` where required). Support both roles on the same host and independently deployed roles; neither requires the other service to start. On systems without a running systemd, package installation and standalone operation must still work without trying to start services. Unit installation paths, daemon-reload behavior, user/group creation and scriptlets must follow distro policy and be idempotent. Validate effective behavior; do not assume distro preset defaults are safe.
+
+#### Upgrade, removal and rollback
+
+Upgrade MUST preserve modified configurations, service accounts, local unit overrides, database, CAS, snapshots, publications, audit data, trust policy, revocations and private keys. Use native conffile/config(noreplace) handling or equivalent demonstrably safe semantics; never silently replace operator edits. Do not automatically enable a disabled unit or expose a new listener. Document whether previously active services are explicitly restarted by the operator or restarted by the package; default to operator-controlled restart, with a clear warning that a running old process must be restarted to use the new binary. Account for daemon-reload and running-version reporting. No destructive catalog migration is in scope. Demonstrate an existing v0.1.0 standalone deployment using actual documented paths/identities upgrading to the native package without losing state or widening permissions; if custom paths require manual adoption, fail safely and document the migration.
+
+Ordinary uninstall MUST preserve persistent repository data and keys; stop relevant installed units safely, remove package-owned binaries/units and avoid deleting operator files or shared service accounts. DEB purge MUST NOT erase repository content or secrets; document exactly what purge removes and how modified configs are retained/backed up where appropriate. RPM erase must follow equivalent safe state preservation. Reinstallation must permit recovery of existing state. Any destructive cleanup is a separate, explicit operator action outside maintainer scripts. Do not promise binary rollback if a later release makes incompatible state changes; v0.1.1 must not introduce such changes. Test aborted/failed install, repeated install, upgrades and removal against existing customized configuration and symlink/conflicting-account cases in disposable environments.
+
+#### Effective systemd acceptance
+
+The existing offline unit analysis is insufficient on its own. Run a real booted-systemd test environment (VM or appropriately isolated test host) at least for a supported DEB-based and RPM-based system. Verify that both services run under their intended identities, socket/HTTP roles work, permissions deny cross-boundary access, service hardening is effective, package install does not unexpectedly start services, manual start/stop/restart works, and upgrade/uninstall semantics hold. Test distribution continues with management stopped. Record exact OS/systemd versions and effective unit properties. If booted-systemd infrastructure is unavailable, mark the corresponding new packaging gate BLOCKED; obtain an explicit owner decision rather than claiming verification. Containers without a real service manager may supplement package-format tests but cannot replace this proof.
+
+### 18.6 — Deterministic packaging and provenance (S-165 / PKG-05)
+
+Use ordinary build-time native packaging tools or a small deterministic packaging toolchain; no new Santa runtime code is required. Tool selection is an implementation decision subject to security/license review. Pin Rust/toolchain/lockfile, packaging tools, build image digests and CI actions; record exact versions and options. Produce packages from a clean archive/checkout of the exact approved Git commit, not mutable workstation files. Normalize timestamps (e.g. SOURCE_DATE_EPOCH), file order, owners, modes, compression and package metadata where applicable. Do not fake reproducibility by stripping meaningful metadata or comparing only extracted payloads. Independently rebuild all six unsigned installable artifacts from pinned inputs and compare exact bytes; compare package payloads with the corresponding verified binary as an additional independent check. Any reproducibility exception requires explicit owner approval, bounded scope and evidence; no silent waiver.
+
+Record machine-readable provenance covering full source commit and tree, source archive and lockfile digests, toolchain/build environment, target, binary and package digests, packaging inputs, CI workflow and run identity, actual signing mode and release version. All published payload assets, package files, build-info, SBOMs and provenance MUST be covered by the authenticated checksum manifest. Include package contents and install scripts in the SBOM/inventory; preserve SPDX license and dependency reporting. Reuse per-architecture binary SBOMs only if package-specific inventory is clearly included and traceable; otherwise emit additional package SBOMs. No signing-key material in any package, SBOM, build-info, log or source.
+
+### 18.7 — Keyless release signing (S-166 / SIG-01)
+
+This clause supersedes any requirement for an owner-held, persistent private **Santa release-signing** key in v0.1.1 and later releases using this approved profile. It does not supersede S-101 or S-042 for operator repository signing, upstream RPM signatures or TLS. It also explicitly allows build-time tools and user-side release verification utilities under S-011; none becomes a Santa runtime dependency.
+
+#### Trust model
+
+Use Cosign keyless blob signing through GitHub Actions OIDC and public Sigstore (Fulcio certificate issuance, Rekor transparency evidence and trusted root verification). Sign `SHA256SUMS` with the ephemeral workflow identity and publish a single corresponding verification bundle (recommended filename `SHA256SUMS.sigstore.json`). The bundle must contain the data required by the pinned Cosign version to validate the signature, certificate and transparency evidence. No persistent GPG/Cosign private key, repository secret containing a release-signing key, manual offline-signing step, or fallback to a test signature for v0.1.1. Do not claim that keyless signing is post-quantum, eliminates release authority risk, or works without a trustworthy identity provider. The trust boundary moves to GitHub account/repository/workflow administration, protected release refs, CI integrity and Sigstore's trust roots.
+
+#### Workflow authorization and isolation
+
+Use a dedicated release workflow whose exact path and allowed ref are public verification policy. Choose the actual workflow filename in the repository; recommended `.github/workflows/release.yml`. The trusted identity MUST be bound to the exact official repository, exact workflow path and exact release ref (prefer `refs/tags/v0.1.1` for the final release), with issuer `https://token.actions.githubusercontent.com`. If the actual CI design uses an approved protected branch identity instead, the owner must explicitly approve the corresponding policy and the signed provenance must bind the release tag/commit. Never accept arbitrary repository, workflow, branch, identity regex wildcard or OIDC issuer. Derive and document the precise certificate identity from the chosen real workflow; do not infer it from untrusted release metadata.
+
+- Ordinary PR/test/build jobs must not have release signing or publication authority. No signing from untrusted pull request code, fork, arbitrary branch or unapproved tag.
+- Restrict `id-token: write` to the authorized signing job; restrict `contents: write` to the publication job or minimal step/job where unavoidable. Other jobs use least privilege and read-only tokens. Pin third-party actions to immutable commit hashes, tool versions and verified downloads. Do not run uncontrolled user inputs or mutable external scripts in the trusted signing context.
+- Verify exact approved source commit and ref before signing. Protect release tags and use a protected release environment/approval or equivalent owner-controlled mechanism; enforce approval before any public release or tag that is considered final. Do not use branch-tip artifacts or artifacts from an unrelated run. Tie signing inputs to the exact verified build/run, validate digests and reject missing/extra/unexpected files. Rebuilds must be independently verified before replacement is considered.
+- The signed checksum manifest covers every intended payload and metadata asset except itself and its signature bundle (no recursive self-hashing); publish a strict expected asset inventory and reject ambiguous paths, duplicate names, unsafe names, missing files or unsigned extra payloads. Generate the manifest only after payloads/provenance are final. Use explicit signing mode `sigstore-keyless`, actual workflow/run/source identity and actual artifact hashes; do not repeat inaccurate historical key-custody claims. Do not embed mutable or future signature output in the manifest/provenance in a way that creates a circular dependency.
+- Signing or transparency service failure MUST block publication; no unsigned release, disabled transparency validation or insecure fallback. Keep ordinary Santa operation and standalone builds independent of external signing services.
+
+#### Example workflow contract (illustrative, verify syntax against pinned tool version)
+
+```sh
+cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+```
+
+This command is used only inside the authorized CI signing context. The release tag must resolve to the exact approved source commit. A Git tag does not need a persistent OpenPGP signature under this release policy; use an annotated protected tag and authenticated provenance to bind it to the verified source. Do not claim that a tag is cryptographically signed when it is not. Preserve the signed v0.1.0 tag.
+
+### 18.8 — Release verification and trust migration (S-167 / SIG-02, SIG-03)
+
+#### Verification contract
+
+Provide a versioned verification script and copyable README instructions. Validate the Sigstore trust chain and transparency evidence using trusted roots and the expected identity/issuer, not a certificate or trust root accepted solely because it accompanies the release. Explicitly document required verifier version, trust-root provisioning, online/offline prerequisites and limitations. Prefer a bundle supporting offline verification with an independently obtained trusted root and the pinned Cosign verifier. Demonstrate that path in an isolated offline environment; if online trust bootstrap is needed, document how it occurs before disconnection. Never pass insecure skip flags. No Cosign verification facility inside Santa is required.
+
+Illustrative consumer command (replace the workflow path only with the actual approved path, then publish the exact command, not placeholders):
+
+```sh
+cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity 'https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1' \
+  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' SHA256SUMS
+sha256sum --check SHA256SUMS
+```
+
+The production verifier MUST first authenticate the manifest and then validate its grammar, complete expected asset set and every covered digest. The simple checksum command above is only part of the full procedure. Verify signed provenance against the requested version, full commit/tree, tag resolution, workflow/run and artifact hashes; where supported by the pinned verifier also validate relevant certificate source/ref claims. Provenance claims are not a substitute for checking actual reproducibility and CI evidence. Verify package payload identity and build-info, not only archive integrity. Fail closed if any required check fails. Verify before privileged package installation; use the verified local file without swapping it between verification and installation. Include correct chmod instructions for standalone binary downloads.
+
+Negative tests MUST include altered payload/package/manifest/provenance, missing bundle, missing/extra/duplicate payloads, wrong issuer, wrong workflow/repository/ref/version, valid signature from another identity, untrusted root or invalid transparency proof, wrong source commit, and replay of a valid older release under a new release identity. Tests must exercise real signature verification rather than mocked success; use isolated test identities or fixtures for negative paths and never accept them as production. Validate offline behavior without bypassing certificate/log checks. A successful verification does not imply independent review or release authorization.
+
+#### Migration from v0.1.0
+
+The v0.1.0 release and its historical OpenPGP verification instructions/public key remain available. Historical verification is version-specific and must not silently fall back to the old key for v0.1.1. Document the previous public fingerprint and new exact workflow trust policy, why the model changed, and how users can authenticate the migration through established independent project channels. A one-time old-key-signed transition statement MAY be made only if the owner explicitly authorizes it and the key is believed uncompromised; it is not a requirement for shipping v0.1.1. Do not require the old private key in CI or on developer hosts. If trust in that key is uncertain, document the uncertainty and use independent trusted channels rather than treating its signature as conclusive. Record the known discrepancy in historical custody claims truthfully in the migration documentation without modifying signed v0.1.0 files. The owner retains responsibility for retiring/revoking or securely retaining the old key and protecting historical verification material. No key deletion or revocation is authorized by this amendment alone.
+
+### 18.9 — Acceptance matrix and execution phases (S-168)
+
+Existing G00–G20 remain required for the new release. G19 must cover the actual changed production code, packaging scripts and trust/CI changes by an independent reviewer; prior review is historical evidence, not blanket approval. G20 additionally requires every new gate below and real post-publication verification. Do not confuse individual command steps with formal gates. Report PASS, FAIL, BLOCKED or explicitly approved exception with exact evidence. No mandatory test may be ignored to obtain a pass.
+
+| Gate | Mandatory evidence | Existing gate linkage |
+|---|---|---|
+| M01 | RP-01 CLI/API regression, valid/invalid/absent/authorization cases | G11–G12 |
+| M02 | RP-03 validator regression and real native clients, no stale 304 | G05–G06, G09, G13 |
+| M03 | MB-1 real recovery and injected failure make script/CI nonzero | G10, G16, G19 |
+| M04 | MB-2 deterministic exhaustion, race containment in both modes, bounded resources | G13–G16 |
+| M05 | MB-3 synthetic history regression, real exact-commit complete scan | G19 |
+| P01 | Both DEBs and RPMs have correct metadata/architecture and exact binary payloads; all six required artifacts present | G03, G20 |
+| P02 | Real native local install, upgrade/adoption, remove/purge/reinstall, offline and state preservation; existing verified package repository matrix unchanged | G15–G17, G20 |
+| P03 | Effective role separation and service lifecycle under booted systemd on DEB and RPM hosts | G15 |
+| P04 | Independent byte-for-byte package and binary rebuild, SBOM/provenance/manifest coverage, budgets | G03, G18–G20 |
+| K01 | Real authorized CI keyless signature; exact workflow/ref/issuer policy; protected release path; no persistent signing credential | G19–G20 |
+| K02 | Positive online/offline bundle verification and all negative cases, migration docs, independent verification | G19–G20 |
+| K03 | Published signed asset set independently downloaded and checked, tag/source/provenance identity, smoke install; owner authorization | G20 |
+
+#### Minimum packaging matrix
+
+Use the current declared v0.1.0 compatibility matrix as the baseline, pin exact container/VM image digests and package-manager versions, and label native versus emulated execution. Test install and offline executable smoke on Debian 12/13 and Ubuntu 22.04/24.04 (DEB), AlmaLinux 9/10, Fedora 43 and openSUSE Leap 16 (RPM), or explicitly approved replacements if an image or supported environment is unavailable. Test both architectures on representative supported DEB and RPM environments; rerun the full retained server/client matrix separately. Include upgrade/adoption and state preservation on at least one system of each format/architecture, effective systemd tests as defined above, and one representative test using a published artifact after release. Explicitly distinguish local package installation from installation from a signed repository. Do not disable native package repository signature checks in any retained matrix test.
+
+#### Execution order
+
+1. Establish baseline; preserve history; reproduce the five maintenance defects; plan exact package paths and release identity.
+2. Implement RP-01, RP-03 and MB-1–3 with focused tests and no unrelated refactoring.
+3. Implement native packaging, test real installation and service boundaries, verify adoption and removal.
+4. Implement keyless workflow, strict verifier, provenance and migration documentation; validate non-production workflow evidence without granting publication authority.
+5. Run full retained gates and M/P/K pre-publication gates against exact candidate; repeat complete suite at least five consecutive times; run targeted fuzzing for affected parser/security paths where applicable; compare performance with v0.1.0 and investigate material regressions. Use immutable, non-overwriting evidence; mark redactions/reconstructions. Run hosted CI and independent review of the actual final delta.
+6. Obtain owner decisions and exact release authorization. Generate final reproducible assets from the approved release commit. Sign with the approved workflow identity, verify every asset, publish only the approved set, independently download and verify, then close G20/K03. Production-signing verification and publication evidence cannot be completed before the real authorized execution.
+
+Keep acceptance records precise: exact source commit, tree, artifact identities, commands, environment, tool versions, results, limitations, and owner-approved exceptions. Do not use an older binary's successful run as evidence against a new artifact. Changes to final build inputs or security-sensitive code require targeted independent re-verification; a documentation-only follow-up need not trigger a new binary build if the exact tag/build source stays aligned.
+
+### 18.10 — Definition of done and owner boundaries (S-169)
+
+v0.1.1 is complete when all five maintenance items are fixed, all six required installable assets are present and reproducible, package lifecycle and service separation are independently verified, authenticated keyless release verification works without a persistent release private key, all required gates pass (or an explicitly permitted and recorded exception exists), and the published release is independently verified. Public release authorization is separate from specification approval. Do not change release tag v0.1.0, publish an unsigned candidate, create a production private key, revoke a historical key, or begin v0.2.0 merely because this amendment was approved.
+
+Owner decisions still required where applicable: exact production workflow/ref policy and release authorization, new native arm64 exception if evidence is unavailable, any change to the tested distribution matrix, any resource/reproducibility exception, old key retirement/optional migration signature, and any material normative conflict. Do not silently relax the requirement for independent review, package security checks or hosted CI.
+
+Update `STATE.md`, `docs/ACCEPTANCE.md`, `README.md`, `docs/OPERATIONS.md`, `docs/COMPATIBILITY.md`, `docs/RELEASE-SIGNING.md`, `CHANGELOG.md` and release notes as appropriate. Record maintenance dispositions and actual signing authority; preserve prior releases and evidence. Keep implementation, test, packaging and documentation changes auditable. All repository content, Git history, CI evidence and release assets must be self-contained and free of unrelated project references, private contextual information and credentials.
+
+### 18.11 — Normative integration and technical references
+
+When integrating this chapter, reconcile the original S-003/S-004 scope (native packages are **Santa release** packaging, not a repository package-building service), S-011 build/runtime distinction, S-070 HTTP behavior, S-090 CLI grammar, S-110 install lifecycle, S-130 compatibility, S-140–S-142 acceptance/supply-chain policy, S-151 release decisions and S-152 definition of done. Preserve existing operator signing and trust requirements. The new requirements amend only the identified v0.1.1 scope and release-signing authority; historical v0.1.0 criteria remain as recorded. If the current source spec differs from the original baseline, preserve its stronger approved requirements and report any conflict before implementation.
+
+References for implementation and verification (use pinned tool versions and actual interoperability results, not documentation alone):
+
+- HTTP Semantics: RFC 9110, §§8.8.2, 13.1–13.2, 15.6.4 — https://www.rfc-editor.org/rfc/rfc9110.html
+- Linux contained path resolution and EAGAIN: https://www.man7.org/linux/man-pages/man2/openat2.2.html
+- Sigstore blob signing: https://docs.sigstore.dev/cosign/signing/signing_with_blobs/
+- Sigstore verification: https://docs.sigstore.dev/cosign/verifying/verify/
+- Sigstore workflow identity: https://docs.sigstore.dev/quickstart/quickstart-ci/
+- Sigstore trust model: https://docs.sigstore.dev/about/security/
+- GitHub Actions secure use: https://docs.github.com/en/actions/reference/security/secure-use
+- GitHub OIDC: https://docs.github.com/en/actions/reference/security/oidc
+- Debian Policy, configuration files: https://www.debian.org/doc/debian-policy/ch-files.html#configuration-files
+- Fedora packaging guidelines: https://docs.fedoraproject.org/en-US/packaging-guidelines/
+- Reproducible build timestamps: https://reproducible-builds.org/docs/source-date-epoch/

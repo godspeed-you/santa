@@ -1,0 +1,17 @@
+# MB-1 reproduction: tests/recovery-trust.sh (baseline) run through a wrapper that makes every 'santa draft add' succeed (injected unexpected outcome); real v0.1.0 binary otherwise [REDACTED: public fixture OpenPGP fingerprints replaced by <fixture-fpr> to keep the secret scan free of false positives]
+# binary: santa sha256 75d274f72807dbc6e2b8610ebecaacc5cd5fd46d6ee1fd8ba673abacacc1c432
+1. backup taken while subkey SA is valid and trusted_keys = [L, P]
+2. after backup: SA revoked (certificate update), P withdrawn (set-trusted-keys); repo trusted_keys = "<fixture-fpr>"
+   UNEXPECTED: SA package admitted
+3a. restored catalog + STALE trust material (backup-age certificates), manage started:
+    repo trusted_keys = "<fixture-fpr>","<fixture-fpr>" (withdrawal of P lost)
+    SA package ADMITTED again (N3-01 limitation reproduced)
+3b. documented procedure: restore, install CURRENT trust material BEFORE first start, reconcile policy, verify:
+    audit: 1 trust.revocation_recorded event(s) after start
+    repo trusted_keys reconciled = "<fixture-fpr>"
+    artifact show with the sha256: prefix: santa: 404 (not_found): no such API resource [request req-034914a1aafb
+    artifact show with the bare hex digest: "signer_keys":[{"currently_usable":false,"key":"<fixture-fpr>","primary":"<fixture-fpr>","reason":"revoked_key"}]
+    status: ok; package_trust_warnings: "package_trust_warnings":[
+    UNEXPECTED: SA package admitted
+    refresh of the current publication: SUCCEEDED (unexpected)
+script exit status: 0

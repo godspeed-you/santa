@@ -1,0 +1,5 @@
+# MB-3 comparison: same clone, --log-opts=<full release commit> (history reachable from the tested commit only)
+9:19AM INF 56 commits scanned.
+9:19AM INF scanned ~3423832 bytes (3.42 MB) in 398ms
+9:19AM INF no leaks found
+exit 0

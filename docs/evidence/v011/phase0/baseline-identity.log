@@ -1,0 +1,30 @@
+# Santa v0.1.1 Phase 0 baseline identity (recorded 2026-12-16)
+default branch main = 9355c29bfc4dd6344b980e9fa1332d522c50e3495da3ecb89454a800621be34f tree 9012f4a5f8319495b9980fffd45bf5a7e43714a42976442945724e1fd5b54d00
+object format: sha256
+tag v0.1.0: object 150288980ea70801bcbfd64dca3a0d081d049264e9a96a492471469cf36649d5 -> commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37 tree 6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496
+implementation branch implementation-v011 created from 9355c29bfc4dd6344b980e9fa1332d522c50e3495da3ecb89454a800621be34f
+toolchain: rustc 1.94.0 (4a4ef493e 2026-03-02); cargo 1.94.0 (85eff7c80 2026-01-15)
+Cargo.lock sha256 8b131be01cd53def6e1c4f7cebacc4198556ec7befbf8ca0d35e652a468d8a71
+spec docs/SANTA-SPEC-01.md sha256 before integration 7f179e59e18a51ebe086affb046b320109433c33320316696fa6d154e6bf0823
+
+## v0.1.0 release assets (gh release download v0.1.0), sha256sum -c SHA256SUMS:
+santa-0.1.0-aarch64-linux-musl: OK
+santa-0.1.0-aarch64-linux-musl.spdx.json: OK
+santa-0.1.0-x86_64-linux-musl: OK
+santa-0.1.0-x86_64-linux-musl.spdx.json: OK
+provenance.json: OK
+build-info-aarch64.json: OK
+build-info-x86_64.json: OK
+
+## SHA256SUMS.asc (gpgv, keyring = SANTA-RELEASE-KEY.asc from the release):
+gpgv: Signature made Wed Dec 16 07:21:07 2026 CET
+gpgv:                using EDDSA key 7C1903E97925328AB47F5E1CA2CF5A981D6725B6
+gpgv: Good signature from "Santa release signing key (v0.1.x)"
+
+## git verify-tag v0.1.0:
+gpg: Signature made Wed Dec 16 07:23:56 2026 CET
+gpg:                using EDDSA key 7C1903E97925328AB47F5E1CA2CF5A981D6725B6
+gpg: Good signature from "Santa release signing key (v0.1.x)" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: 7C19 03E9 7925 328A B47F  5E1C A2CF 5A98 1D67 25B6

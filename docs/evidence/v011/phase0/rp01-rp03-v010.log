@@ -1,0 +1,9 @@
+# binary sha256 45091f5257cda3c85b76fb6af800fe8954bf79c9d97eefc2f07157faca0cb881
+santa 0.1.0 (source commit b3722e974b86abd4bb1730127ca88c7440919acb0de427c61f3d5b981d6fea37, tree 6a878b53948c6e8a845cf91ea0135264cd1634fc550bc45dbc4cc2e9631d5496)
+== RP-01: artifact show
+bare hex: exit 0
+sha256: prefix: exit 2 -> santa: 404 (not_found): no such API resource [request req-1fd180cf51d0d689e961049c30b2d3f2] 
+== RP-03: 4 publications in quick succession
+etag: "1146e4d-1e7-6b22578b"
+last-modified: Wed, 16 Dec 2026 09:19:07 GMT
+date: Wed, 16 Dec 2026 09:19:04 GMT

@@ -1,0 +1,31 @@
+# Baseline cargo test --locked --features fault-injection on 9355c29 (local host, Ubuntu 26.04 x86_64, 8 vCPU)
+     Running unittests src/lib.rs (target/debug/deps/santa-612d1374dc7857cd)
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running unittests src/main.rs (target/debug/deps/santa-01d1a58c92c6bfa3)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/availability.rs (target/debug/deps/availability-6a6368a9f767c55b)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.60s
+     Running tests/backends.rs (target/debug/deps/backends-1afc99b3c8e62b95)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/contract.rs (target/debug/deps/contract-58460af63b515bfa)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/crash.rs (target/debug/deps/crash-e5728eb8e4b36730)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.71s
+     Running tests/e2e.rs (target/debug/deps/e2e-e7e04c3966f374f5)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+     Running tests/manager.rs (target/debug/deps/manager-dd290a11243be58d)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+     Running tests/properties.rs (target/debug/deps/properties-dc797d1671b86236)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+     Running tests/remediation_rc2.rs (target/debug/deps/remediation_rc2-55d773c5fd926d66)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.05s
+     Running tests/remediation_rc3.rs (target/debug/deps/remediation_rc3-f7afa61a91f148c2)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+     Running tests/review_rc2.rs (target/debug/deps/review_rc2-63cba7df2e2a5a49)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests/review_rc3.rs (target/debug/deps/review_rc3-6b00181a063eb921)
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.54s
+     Running tests/review_v010.rs (target/debug/deps/review_v010-f76c2ce3ac5c7fa8)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+real	1m1,515s

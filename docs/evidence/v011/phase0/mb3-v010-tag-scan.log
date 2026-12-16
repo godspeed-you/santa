@@ -1,0 +1,5 @@
+# MB-3 reproduction: fresh clone, detached at the v0.1.0 release commit, CI command of v0.1.0 (gitleaks v8.28.0, pinned digest): scans all refs
+9:19AM INF 63 commits scanned.
+9:19AM INF scanned ~3995040 bytes (4 MB) in 468ms
+9:19AM WRN leaks found: 6
+exit 1
