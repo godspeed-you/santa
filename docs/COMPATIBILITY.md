@@ -1,4 +1,81 @@
-# Santa v0.1.0 — compatibility matrix
+# Santa compatibility matrix (v0.1.1)
+
+Only **actually tested** systems are listed, with real package managers
+and verification enabled (`Signed-By`, `gpgcheck=1`, `repo_gpgcheck=1`);
+owner decision O-06 (tested systems only) still applies. Container images
+are pinned by digest (`tests/images.lock`), VM images by SHA-256
+(`tests/packages/vm-images.lock`). v0.1.1 arm64 evidence is **native**
+(GitHub-hosted `ubuntu-24.04-arm` runners); the v0.1.0 emulation exception
+(O-09) is not carried forward. Run identities and digests:
+`docs/ACCEPTANCE.md` (v0.1.1).
+
+## Santa server (management and serving)
+
+| Platform | Tested on | Method |
+|---|---|---|
+| Linux x86_64 | Debian 12, Debian 13, AlmaLinux 9.9 (containers); Ubuntu 24.04 runner VM and AlmaLinux 9.9 VM under booted systemd | native |
+| Linux aarch64 | Debian 12, AlmaLinux 9.9 (containers); Ubuntu 24.04 arm64 runner VM under booted systemd | **native** arm64 |
+| Minimal runtime | container without network interfaces, x86_64 and aarch64 | native |
+
+Requirements: Linux kernel ≥ 5.6 recommended (`openat2`; otherwise the
+userspace beneath-walk fallback), procfs at `/proc` for `santa serve` in
+`openat2` mode, one filesystem for the published tree. No other runtime
+dependency.
+
+## Repository clients (unchanged contract, re-tested with 0.1.1)
+
+| Distribution | Package manager | Architectures tested |
+|---|---|---|
+| Debian 12 | apt 2.6.2 | amd64, arm64 (native) |
+| Debian 13 | apt 3.0.4 | amd64, arm64 (native) |
+| Ubuntu 22.04 | apt 2.4.15 | amd64, arm64 (native) |
+| Ubuntu 24.04 | apt 2.8.4 | amd64, arm64 (native) |
+| AlmaLinux 9.9 (Enterprise Linux 9 derivative) | dnf 4.14.0, rpm 4.16.1.3 | x86_64, aarch64 (native) |
+| AlmaLinux 10.3 (Enterprise Linux 10 derivative) | dnf 4.20.0, rpm 4.19.1.1 | x86_64, aarch64 (native) |
+| Fedora 43 | dnf5 5.2.18, rpm 6.0.2 | x86_64, aarch64 (native) |
+| openSUSE Leap 16.0 | zypper 1.14.102, rpm 4.20.1 | x86_64, aarch64 (native) |
+| Generic artifacts | `santa verify`; GnuPG `gpgv`, Sequoia `sqv` | x86_64 |
+| Static export | nginx (non-Santa HTTP server), offline activation | x86_64 |
+
+## Native Santa packages (new in v0.1.1)
+
+Installation of Santa itself from the verified local package file with the
+system's ordinary mechanism (not from a signed repository):
+
+| Distribution | Package / mechanism | x86_64 | aarch64 | Booted systemd |
+|---|---|---|---|---|
+| Debian 12 / 13 | `santa_0.1.1_{amd64,arm64}.deb`, `apt-get install ./…` (dpkg 1.21.23 / 1.22.22) | native | native | — |
+| Ubuntu 22.04 | same (dpkg 1.21.1ubuntu2.6) | native | native | — |
+| Ubuntu 24.04 | same (dpkg 1.22.6ubuntu6.6) | native | native | **yes** (runner VM, systemd 255, x86_64 and arm64) |
+| AlmaLinux 9.9 | `santa-0.1.1-1.{x86_64,aarch64}.rpm`, `dnf install ./…` | native | native | **yes** (VM, systemd 252, x86_64) |
+| AlmaLinux 10.3 | same | native | native | — |
+| Fedora 43 | same (dnf5; warns that the OpenPGP check is skipped for a command-line package) | native | native | — |
+| openSUSE Leap 16.0 | same, `zypper install --allow-unsigned-rpm ./…` | native | native | — |
+
+Container tests run without a service manager and with `--network none`
+(installation offline); they cover install, standalone operation,
+reinstall, removal, purge/erase, reinstallation, upgrade from an older
+test package, adoption of a v0.1.0 standalone deployment and conflicting
+accounts/paths. Image policies observed and accounted for: Ubuntu images
+exclude `/usr/share/doc` from dpkg, Fedora images set `tsflags=nodocs`,
+openSUSE images set `rpm.install.excludedocs`. On systems with
+`needrestart` (Ubuntu 24.04 by default) package upgrades can trigger
+automatic service restarts by system policy (`docs/OPERATIONS.md` §2a).
+
+**Not claimed:** RHEL and SLES (AlmaLinux and openSUSE Leap results are not
+RHEL/SLES evidence); installing Santa's packages from a signed repository
+(they are natively unsigned); other distributions.
+
+## Package formats and signatures
+
+Unchanged from v0.1.0 (see below). Santa's own repository signing keys
+remain OpenPGP v4 Ed25519 only; Santa's release assets are authenticated
+by Sigstore keyless signing (`docs/RELEASE-SIGNING.md`). Post-quantum and
+other signature profiles are not supported.
+
+---
+
+## Historical: Santa v0.1.0 compatibility matrix (unchanged record)
 
 This matrix lists what was **actually tested**, with real package managers
 and verification enabled (`Signed-By`, `gpgcheck=1`, `repo_gpgcheck=1`), as
