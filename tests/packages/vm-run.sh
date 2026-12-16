@@ -35,16 +35,20 @@ port=$(python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0));
   echo "    permissions: '0700'"
   echo "    content: |"
   echo "      #!/bin/sh"
-  echo "      exec > /dev/ttyS0 2>&1"
+  echo "      # dedicated virtio-serial result channel (the serial console is shared with the kernel and getty)"
+  echo "      out=/dev/virtio-ports/santa.out; [ -e \$out ] || out=/dev/ttyS0"
+  echo "      exec > \$out 2>&1"
+  echo "      echo '@@ guest: test runner started'"
+  echo "      systemctl is-system-running --wait >/dev/null 2>&1 || true"
   echo "      mkdir -p /root/t && cd /root/t"
   while read -r s f; do
-    echo "      curl -fsS -o '$f' 'http://10.0.2.2:$port/$f' || { echo '@@VM-RUN-EXIT 97'; poweroff; }"
-    echo "      [ \"\$(sha256sum '$f' | cut -c1-64)\" = $s ] || { echo '@@VM-RUN-EXIT 98'; poweroff; }"
+    echo "      curl -fsS --retry 5 --retry-connrefused -o '$f' 'http://10.0.2.2:$port/$f' || { echo '@@ guest: fetch of $f failed'; echo '@@VM-RUN-EXIT 97'; sync; sleep 2; systemctl poweroff; exit 1; }"
+    echo "      [ \"\$(sha256sum '$f' | cut -c1-64)\" = $s ] || { echo '@@VM-RUN-EXIT 98'; sync; sleep 2; systemctl poweroff; exit 1; }"
   done < "$W/SUMS"
   echo "      chmod +x run-test.sh"
   echo "      sh ./run-test.sh $args 2>&1 | sed -u 's/^/@@ /'"
   echo "      echo \"@@VM-RUN-EXIT \$(cat /root/t/.status 2>/dev/null || echo 99)\""
-  echo "      sync; systemctl poweroff"
+  echo "      sync; sleep 2; systemctl poweroff"
   echo "runcmd:"
   echo "  - [systemd-run, --no-block, --unit=santa-vm-test, --property=StandardOutput=journal, sh, -c, 'sh /root/vm-run.sh']"
 } > "$W/srv/user-data"
@@ -58,17 +62,21 @@ echo "### VM $name ($(basename "$url"), sha256 $sum), accel $method, $(date -u +
 timeout ${SANTA_VM_TIMEOUT:-3600} qemu-system-x86_64 -machine q35,accel=$accel -cpu $cpu -smp ${SANTA_VM_CPUS:-4} -m 4096 \
   -drive file="$W/disk.qcow2",if=virtio -nic user,model=virtio-net-pci \
   -smbios "type=1,serial=ds=nocloud;s=http://10.0.2.2:$port/" \
-  -serial file:"$W/console.log" -display none -no-reboot || true
-touch "$W/console.log"
-sed -n 's/\r$//; s/^.*@@ //p' "$W/console.log" | grep -v '^@@VM-RUN-EXIT' || true
-st=$(sed -n 's/\r$//; s/^.*@@VM-RUN-EXIT \([0-9]*\).*/\1/p' "$W/console.log" | tail -1)
+  -serial file:"$W/console.log" -display none -no-reboot \
+  -device virtio-serial-pci -chardev file,id=santaout,path="$W/out.log" -device virtserialport,chardev=santaout,name=santa.out || true
+touch "$W/console.log" "$W/out.log"
+cat "$W/out.log" "$W/console.log" > "$W/all.log"
+sed -n 's/\r$//; s/^.*@@ //p' "$W/all.log" | grep -v '^@@VM-RUN-EXIT' || true
+st=$(sed -n 's/\r$//; s/^.*@@VM-RUN-EXIT \([0-9]*\).*/\1/p' "$W/all.log" | tail -1)
 case $st in
   97) echo "VM: the guest could not fetch the test files from the host";;
   98) echo "VM: a test file's digest did not match in the guest";;
   99) echo "VM: the test did not record a status";;
 esac
 if [ -z "$st" ] || [ "$st" -ge 97 ]; then
-  echo "VM run did not complete; console tail:"; tail -60 "$W/console.log" | sed 's/\r$//'; exit 1
+  echo "VM run did not complete; cloud-init and runner lines from the console:"
+  grep -a -E 'cloud-init|nocloud|NoCloud|santa-vm-test|vm-run|runcmd|10\.0\.2\.2' "$W/console.log" | sed 's/\r$//' | tail -40
+  echo "console tail:"; tail -25 "$W/console.log" | sed 's/\r$//'; exit 1
 fi
 echo "### VM test exit status $st"
 exit "$st"
