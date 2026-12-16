@@ -15,7 +15,7 @@ section below).
 |---|---|
 | Branch | `implementation-v011` (pushed; no merge, no tag — owner authorization required) |
 | Baseline | `main` `9355c29bfc4dd6344b980e9fa1332d522c50e3495da3ecb89454a800621be34f`; v0.1.0 release commit `b3722e97…`, signed tag object `15028898…` verified (`docs/evidence/v011/phase0/baseline-identity.log`) |
-| Current phase | **release candidate `v0.1.1-rc.2` = `5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a`** (remediation of the independent review of rc.1, which failed G19 on NF-1); verified locally and in hosted CI (ci 49840221876, release 49840221841); awaiting the **targeted independent re-verification** of the rc.2 delta (G19), owner configuration of the protected release path (O-17) and release authorization (O-18); G20, K01 (production), K03 BLOCKED |
+| Current phase | **release candidate `v0.1.1-rc.2` = `5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a`**, independently re-verified (G19 PASS, `docs/INDEPENDENT-REVIEW-V011.md` §16); hosted ci 49840221876, release 49840221841. Ready for the authorized production release workflow once the owner configures O-17 and decides O-18 (O-19, O-20, O-21 as applicable); the release tag must point to `5a4f0f6` or a later commit with identical code paths. G20, K01 (production), K03 BLOCKED |
 | Version | `0.1.1` in `Cargo.toml` (candidates carry the final asset names; "rc" is the commit label and the non-production signing identity) |
 | Toolchain | Rust 1.94.0 pinned; packaging toolchain `debian:13` + snapshot.debian.org `20261215T000000Z` (dpkg 1.22.22, rpm 4.20.1+dfsg-3, `packaging/native/toolchain.lock`); cosign v3.1.6 (release workflow, verification) |
 
@@ -68,6 +68,8 @@ section below).
 | NF-14 | INFO | FIXED: `OPERATIONS.md` §7 note |
 | foreign repository | test | ADDED to `tests/release/verify-negative.sh` (sigstore/gitsign v0.18.0, pinned) |
 
+All dispositions above were independently verified as resolved (re-verification of rc.2, `docs/INDEPENDENT-REVIEW-V011.md` §16.2). §16.4 INFO notes (not blocking), handled in documentation only (a code change would need rc.3): account checks enumerate `getent`, so non-enumerable directory-service accounts are not seen (`OPERATIONS.md` §2.0); with procfs present but unusable, the fallback uses the weaker descriptor-chain completion check, visible only in the `listening` log line (`OPERATIONS.md` §2; a startup warning is a candidate for a later release).
+
 ### Owner decisions (v0.1.1)
 
 | ID | Decision | Status |
@@ -77,7 +79,7 @@ section below).
 | O-18 | Production workflow/ref policy `release.yml@refs/tags/v0.1.1` and release authorization (merge, tag, publish) | **OPEN** |
 | O-19 | Retirement/revocation or secure retention of the v0.1.0 OpenPGP release key; optional old-key transition statement | **OPEN** (nothing done; key never accessed) |
 | O-20 | zypper `--allow-unsigned-rpm` for the verified local file in the documented openSUSE instructions (DNF installs local unsigned files by default with a warning) | **OPEN — confirm** (alternative: standalone binary only on openSUSE) |
-| O-21 | Independent reviewer for the v0.1.1 delta (G19), including F-1 | **Review performed 2026-12-16** on `d81b2d1` (`docs/INDEPENDENT-REVIEW-V011.md`): F-1 verified resolved; G19 **FAIL** because of NF-1 (unvalidated `santa-serve` group in the package scripts); remediation rc.2 + targeted re-verification required; owner to confirm the reviewer arrangement |
+| O-21 | Independent reviewer for the v0.1.1 delta (G19), including F-1 | Review of rc.1 performed 2026-12-16 on `d81b2d1` (`docs/INDEPENDENT-REVIEW-V011.md`): F-1 verified resolved, G19 FAIL (NF-1). **Re-verification of rc.2 `5a4f0f6` performed 2026-12-16 (§16): G19 PASS**, NF-1 … NF-14 resolved. Both by a separate Claude session (not the implementing session); **owner to confirm this reviewer arrangement** |
 
 ### v0.1.1 maintenance backlog dispositions
 

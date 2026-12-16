@@ -42,6 +42,10 @@ verification: `docs/RELEASE-SIGNING.md`). The normative product contract is
   with a check that the opened file is below the root (`"completion_check":
   "procfs"`, or `"descriptor-chain"` without procfs). Any other failure of
   the startup probe stops `santa serve` instead of selecting the fallback.
+  Check the `listening` log line: in fallback mode `"completion_check"`
+  should be `"procfs"`; `"descriptor-chain"` (procfs missing or not
+  showing the published root, e.g. another mount view) is the weaker
+  check, so provide procfs to `santa serve`.
   The v0.1.0 example unit set `RestrictSUIDSGID=yes`, which also rejects
   `openat2` and forced the v0.1.0 fallback (finding F-1); for such units add
   a drop-in with `RestrictSUIDSGID=no`.
@@ -84,6 +88,12 @@ sudo dnf install ./santa-0.1.1-1.x86_64.rpm
 # the operator acknowledges this one verified file explicitly:
 sudo zypper install --allow-unsigned-rpm ./santa-0.1.1-1.x86_64.rpm
 ```
+
+**Directory services.** The identity checks use `getent passwd` and
+`getent group` enumeration. Accounts or memberships from a directory
+service that disables enumeration (SSSD's default) are not seen by them;
+if such a service could define `santa-*` names, uids or gids, create the
+local accounts first and check them yourself.
 
 **Failed installation.** All checks run before the first change. If a
 system tool itself fails afterwards (e.g. `useradd`), the message says

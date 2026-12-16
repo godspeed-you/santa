@@ -8,7 +8,7 @@ no KVM); hosted = GitHub Actions runs listed below. Evidence files:
 `docs/evidence/v011/`. Implementation record: `docs/IMPLEMENTATION-V011.md`.
 The v0.1.0 sections below are history, not evidence for v0.1.1.
 
-## v0.1.1-rc.2 — CURRENT CANDIDATE (supersedes rc.1)
+## v0.1.1-rc.2 — CURRENT CANDIDATE (supersedes rc.1; independently re-verified, G19 PASS)
 
 Remediation of the independent review of rc.1 (`docs/INDEPENDENT-REVIEW-V011.md`,
 G19 FAIL for `d81b2d1`; dispositions in `STATE.md`). **Candidate:** commit
@@ -31,15 +31,15 @@ published, not tagged, not merged.
 | Gate | rc.2 status | Evidence (rc.2) |
 |---|---|---|
 | G00–G18 | PASS (hosted, local) | as for rc.1 with the rc.2 runs: `rc2/ci-run-49840221876/`, five local suites 140 passed / 0 failed / 1 ignored each (`rc2/suite5-local.txt`), local gate run 41/41 (`rc2/gates-local/`) |
-| G19 | **BLOCKED** | independent review of rc.1: FAIL (NF-1); rc.2 remediates NF-1 … NF-14; **targeted independent re-verification of the rc.2 delta requested** (`docs/REVIEW-HANDOFF.md`) |
+| G19 | **PASS** (independent) | review of rc.1: FAIL (NF-1); **independent re-verification of rc.2 (`5a4f0f6`): PASS**, NF-1 … NF-14 resolved (`docs/INDEPENDENT-REVIEW-V011.md` §16, `docs/evidence/review-v011/rc2/`); owner confirmation of the reviewer arrangement (O-21) remains |
 | G20, K03 | **BLOCKED** | owner authorization, production signing, publication |
-| M01–M05 | PASS | unchanged code paths for M01–M03/M05; M04 adds the moved-directory probe and swap variants V1–V4 (both modes, zero outside content) |
+| M01–M05 | PASS | unchanged code paths for M01–M03/M05; M04 (and G13) PASS, independently verified: moved-directory probe 0 never-inside files (rc.1: 3,974), swap variants V1–V4 and project probes 0 outside content, differential test 0 walk-only / 0 mismatch (review §16.2) |
 | P01 | PASS | `rc2/local-verification.log` |
-| P02 | PASS (hosted) | 16 lifecycle jobs incl. conflict cases 6–13 (NF-1/NF-2) and the adoption fixture `/etc/santa` 0711 (NF-3) |
-| P03 | PASS (hosted) | booted systemd on Ubuntu 24.04 x86_64/arm64 and AlmaLinux 9.9 (KVM), 73 checks each, incl. `"containment":"openat2-resolve-beneath"` under the packaged unit (NF-4) |
-| P04 | PASS (hosted, local) | all installables, build-info and SBOMs byte-identical across two clones, an independent hosted runner and the local host (`rc2/reproducibility.txt`) |
+| P02 | PASS (hosted, independent) | 16 lifecycle jobs incl. conflict cases 6–13 (NF-1/NF-2) and the adoption fixture `/etc/santa` 0711 (NF-3); reviewer: 475 lifecycle checks on Debian 13, AlmaLinux 9, openSUSE Leap 16.0 and 10 identity cases refused before any change |
+| P03 | PASS (hosted, independent) | booted systemd on Ubuntu 24.04 x86_64/arm64 and AlmaLinux 9.9 (KVM), 73 checks each, incl. `"containment":"openat2-resolve-beneath"` under the packaged unit (NF-4) |
+| P04 | PASS (hosted, local, independent) | all installables, build-info and SBOMs byte-identical across two clones, an independent hosted runner and the local host (`rc2/reproducibility.txt`) |
 | K01 | **BLOCKED** (partial) | real keyless signature, non-production identity (`rc2/release-run-49840221841-sign-candidate.log`); production path needs O-17/O-18 |
-| K02 | PASS (implementation) | 26/26 real-signature cases incl. the foreign-repository bundle (sigstore/gitsign v0.18.0) and offline verification (`rc2/release-run-49840221841-verify-candidate.log`) |
+| K02 | PASS (independently verified) | 26/26 real-signature cases incl. the foreign-repository bundle (sigstore/gitsign v0.18.0) and offline verification (`rc2/release-run-49840221841-verify-candidate.log`) |
 
 ---
 
