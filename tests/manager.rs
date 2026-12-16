@@ -1135,23 +1135,30 @@ fn backup_restore_roundtrip() {
     assert!(santa::backup::verify(&bdir).is_err());
 }
 
+/// D-11 (strictly increasing future mtimes) is superseded by RP-03
+/// (v0.1.1): rapid publications keep real write times, never later than
+/// the clock, and every generation writes a new file object, which is what
+/// the serving entity tag identifies.
 #[test]
-fn mutable_entrypoints_get_monotonic_mtime() {
+fn mutable_entrypoints_keep_real_mtimes() {
     use std::os::unix::fs::MetadataExt;
     let e = env();
     let m = e.open();
     apt_repo(&m, &e);
     let s = snapshot(&m, "deb", "stable");
     let ir = e.published().join("apt/deb/stable/dists/stable/InRelease");
-    let mut last = 0i64;
+    let mut inodes = std::collections::BTreeSet::new();
     for _ in 0..3 {
         publish(&m, "deb", "stable", &s);
-        let t = fs::metadata(&ir).unwrap().mtime();
+        let md = fs::metadata(&ir).unwrap();
         assert!(
-            t > last,
-            "Last-Modified must strictly increase across generations"
+            md.mtime() <= santa::util::now_unix(),
+            "no future Last-Modified source"
         );
-        last = t;
+        assert!(
+            inodes.insert(md.ino()),
+            "each generation is a new file object"
+        );
     }
 }
 

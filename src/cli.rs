@@ -268,7 +268,10 @@ pub enum ArtifactCmd {
         #[arg(long)]
         cursor: Option<String>,
     },
+    /// Show an artifact's metadata and current trust evaluation.
     Show {
+        /// SHA-256 digest: 64 lower-case hexadecimal characters, optionally
+        /// prefixed with `sha256:`.
         digest: String,
     },
 }
@@ -1128,8 +1131,13 @@ async fn remote(cli: &Cli, json: bool) -> Result<(), CliError> {
                 });
             }
             ArtifactCmd::Show { digest } => {
+                // RP-01: the documented grammar is a bare 64-character
+                // lower-case hex SHA-256 digest or `sha256:<that>`. Normalize
+                // it to the canonical bare form before any request; anything
+                // else is rejected locally (exit 2) and never reaches the API.
+                let d = crate::util::Sha256Digest::parse(digest)?;
                 let v = c
-                    .json(Method::GET, &format!("/v1/artifacts/{}", enc(digest)), None)
+                    .json(Method::GET, &format!("/v1/artifacts/{}", d.hex()), None)
                     .await?;
                 out(json, &v, |v| {
                     serde_json::to_string_pretty(v).unwrap_or_default()

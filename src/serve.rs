@@ -39,6 +39,7 @@ fn status(code: StatusCode) -> Response<HttpBody> {
         StatusCode::METHOD_NOT_ALLOWED => "method not allowed\n",
         StatusCode::BAD_REQUEST => "bad request\n",
         StatusCode::RANGE_NOT_SATISFIABLE => "range not satisfiable\n",
+        StatusCode::SERVICE_UNAVAILABLE => "temporarily unavailable\n",
         _ => "error\n",
     }));
     *r.status_mut() = code;
@@ -209,11 +210,55 @@ fn dot_component_outside_generations(rest: &Path) -> bool {
 }
 
 fn openat2_supported(root: &OwnedFd) -> bool {
-    open_beneath(root, ".").is_ok()
+    match open_beneath(root, ".") {
+        Ok(_) => true,
+        // A resolution race proves that openat2 exists; it is never a reason
+        // to select the weaker canonical-path fallback (MB-2).
+        Err(e) => retry_exhausted(&e),
+    }
 }
 
 /// Attempts per lookup when `openat2` reports a resolution race.
 const OPENAT2_ATTEMPTS: usize = 32;
+
+/// Every permitted `openat2` attempt reported the transient resolution race
+/// (`EAGAIN`). The file may well exist: this is temporary unavailability,
+/// answered with 503, never a 404 (MB-2).
+#[derive(Debug)]
+struct RetryExhausted;
+
+impl std::fmt::Display for RetryExhausted {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("openat2 resolution race persisted for every permitted attempt")
+    }
+}
+
+impl std::error::Error for RetryExhausted {}
+
+fn retry_exhausted(e: &std::io::Error) -> bool {
+    e.get_ref().is_some_and(|x| x.is::<RetryExhausted>())
+}
+
+/// Bounded retry of one unchanged lookup `op` while it reports `EAGAIN`
+/// (review RP-02). Any other error is returned unchanged; after
+/// `OPENAT2_ATTEMPTS` `EAGAIN` results the distinct `RetryExhausted` error.
+fn retry_beneath<F>(mut op: F) -> std::io::Result<std::fs::File>
+where
+    F: FnMut() -> rustix::io::Result<OwnedFd>,
+{
+    for attempt in 0..OPENAT2_ATTEMPTS {
+        match op() {
+            Ok(fd) => return Ok(std::fs::File::from(fd)),
+            Err(rustix::io::Errno::AGAIN) => {
+                if attempt + 1 < OPENAT2_ATTEMPTS {
+                    std::thread::yield_now();
+                }
+            }
+            Err(e) => return Err(e.into()),
+        }
+    }
+    Err(std::io::Error::other(RetryExhausted))
+}
 
 fn open_beneath(root: &OwnedFd, rel: &str) -> std::io::Result<std::fs::File> {
     use rustix::fs::{Mode, OFlags, ResolveFlags};
@@ -223,24 +268,112 @@ fn open_beneath(root: &OwnedFd, rel: &str) -> std::io::Result<std::fs::File> {
     // happened anywhere on the system during the lookup (openat2(2)). That
     // is a transient race, not a missing file: retry the complete,
     // unchanged RESOLVE_BENEATH lookup a bounded number of times
-    // (review RP-02; previously the EAGAIN surfaced as 404).
-    let mut attempt = 0;
-    loop {
-        match rustix::fs::openat2(
+    // (review RP-02; previously the EAGAIN surfaced as 404). The same root
+    // descriptor, path, open flags and resolve flags are used on every
+    // attempt; exhaustion never falls back to a weaker lookup (MB-2).
+    //
+    // Test builds only (`fault-injection`): `SANTA_FAULT=serve.openat2_eagain:<n>`
+    // makes the first n attempts of every lookup report EAGAIN.
+    let mut injected = crate::faults::count("serve.openat2_eagain").unwrap_or(0);
+    retry_beneath(|| {
+        if injected > 0 {
+            injected -= 1;
+            return Err(rustix::io::Errno::AGAIN);
+        }
+        rustix::fs::openat2(
             root,
             rel,
             OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOCTTY | OFlags::NONBLOCK,
             Mode::empty(),
             ResolveFlags::BENEATH | ResolveFlags::NO_MAGICLINKS,
-        ) {
-            Ok(fd) => return Ok(std::fs::File::from(fd)),
-            Err(rustix::io::Errno::AGAIN) if attempt + 1 < OPENAT2_ATTEMPTS => {
-                attempt += 1;
-                std::thread::yield_now();
-            }
-            Err(e) => return Err(e.into()),
+        )
+    })
+}
+
+/// Identity of a served file as seen by the HTTP validators (RP-03).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FileStamp {
+    pub ino: u64,
+    pub len: u64,
+    pub mtime: i64,
+    pub mtime_nsec: i64,
+}
+
+impl FileStamp {
+    fn of(m: &std::fs::Metadata) -> Self {
+        FileStamp {
+            ino: m.ino(),
+            len: m.len(),
+            mtime: m.mtime(),
+            mtime_nsec: m.mtime_nsec(),
         }
     }
+}
+
+/// Response validators of one representation, computed for one response
+/// time `now` (RP-03).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Validators {
+    /// Strong entity tag: the identity of the file object. Published files
+    /// are never modified in place; a new generation always writes a new
+    /// file (new inode), so a different representation at the same path
+    /// has a different tag.
+    pub etag: String,
+    /// Only for immutable, content-addressed paths, whose bytes can never
+    /// change; never later than `now`.
+    pub last_modified: Option<i64>,
+}
+
+/// Validators for a file served at a path that is (`immutable`) or is not
+/// content-addressed, for a response generated at `now`.
+///
+/// Mutable entrypoints (`InRelease`, `repomd.xml`, `manifest.json`, keys,
+/// plain index aliases) carry no `Last-Modified`: their modification time
+/// cannot establish that the representation is unchanged — several
+/// generations can be written within one second, staging can precede the
+/// switch, and the clock can move backwards — so they have "no
+/// modification date available" (RFC 9110 §13.1.3) and `If-Modified-Since`
+/// is ignored for them. Their only validator is the entity tag.
+pub fn validators(f: &FileStamp, immutable: bool, now: i64) -> Validators {
+    Validators {
+        etag: format!(
+            "\"{:x}-{:x}-{:x}.{:x}\"",
+            f.ino, f.len, f.mtime, f.mtime_nsec
+        ),
+        last_modified: immutable.then_some(f.mtime.min(now)),
+    }
+}
+
+/// Whether an `If-None-Match` field value matches `etag` (weak comparison,
+/// RFC 9110 §13.1.2).
+fn if_none_match(value: &str, etag: &str) -> bool {
+    value.split(',').map(str::trim).any(|t| {
+        t == "*" || t.strip_prefix("W/").unwrap_or(t) == etag.strip_prefix("W/").unwrap_or(etag)
+    })
+}
+
+/// Conditional GET/HEAD evaluation (RFC 9110 §13.2.2): `If-None-Match`, if
+/// present, decides alone; `If-Modified-Since` is evaluated only when the
+/// representation has a reliable `Last-Modified`. Returns true for 304.
+pub fn not_modified(v: &Validators, inm: Option<&str>, ims: Option<&str>) -> bool {
+    if let Some(inm) = inm {
+        return if_none_match(inm, &v.etag);
+    }
+    match (v.last_modified, ims.and_then(crate::util::parse_http_date)) {
+        (Some(lm), Some(t)) => lm <= t,
+        _ => false,
+    }
+}
+
+/// `If-Range` evaluation (RFC 9110 §13.1.5): a strong entity tag or the
+/// exact `Last-Modified` date of an immutable representation.
+pub fn if_range_matches(v: &Validators, value: &str) -> bool {
+    let value = value.trim();
+    if value.starts_with('"') {
+        return value == v.etag;
+    }
+    v.last_modified
+        .is_some_and(|lm| crate::util::parse_http_date(value) == Some(lm))
 }
 
 /// Parses a single `bytes=` range against `len`. `Ok(None)` = no/ignored range.
@@ -315,6 +448,16 @@ async fn respond(st: &ServeState, req: &Request<Incoming>) -> Response<HttpBody>
     }
     let file = match open_contained(st, &rel) {
         Ok(f) => f,
+        // MB-2: a lookup race that persisted for every permitted attempt is
+        // temporary unavailability (503, no-store, no validators), not a
+        // missing file. Every other failure, including containment
+        // refusals, stays 404.
+        Err(e) if retry_exhausted(&e) => {
+            let mut r = status(StatusCode::SERVICE_UNAVAILABLE);
+            r.headers_mut()
+                .insert("retry-after", HeaderValue::from_static("1"));
+            return r;
+        }
         Err(_) => return status(StatusCode::NOT_FOUND),
     };
     let Ok(meta) = file.metadata() else {
@@ -324,29 +467,34 @@ async fn respond(st: &ServeState, req: &Request<Incoming>) -> Response<HttpBody>
         return status(StatusCode::NOT_FOUND);
     }
     let len = meta.len();
-    let mtime = meta.mtime();
-    let etag = format!(
-        "\"{:x}-{:x}-{:x}\"",
-        meta.ino(),
-        len,
-        meta.mtime_nsec() as u64 ^ (mtime as u64)
-    );
-    let last_mod = crate::util::http_date(mtime);
+    // One response time for Date and Last-Modified (RP-03): Last-Modified
+    // is never later than Date, even for files with future mtimes.
+    let now = crate::util::now_unix();
+    let cc = cache_control(&rel);
+    let v = validators(&FileStamp::of(&meta), cc != "no-cache", now);
     let hdr = |n: &str| req.headers().get(n).and_then(|v| v.to_str().ok());
-    let not_modified = match hdr("if-none-match") {
-        Some(inm) => inm.split(',').any(|t| t.trim() == etag || t.trim() == "*"),
-        None => hdr("if-modified-since")
-            .and_then(crate::util::parse_http_date)
-            .is_some_and(|t| mtime <= t),
+    // Several If-None-Match field lines form one list (RFC 9110 §5.3).
+    let inm: Option<String> = {
+        let all: Vec<&str> = req
+            .headers()
+            .get_all("if-none-match")
+            .iter()
+            .filter_map(|v| v.to_str().ok())
+            .collect();
+        (!all.is_empty()).then(|| all.join(","))
     };
+    let is_not_modified = not_modified(&v, inm.as_deref(), hdr("if-modified-since"));
     let mut b = Response::builder()
+        .header("date", crate::util::http_date(now))
         .header("content-type", http::mime_for(&rel))
-        .header("cache-control", cache_control(&rel))
-        .header("etag", &etag)
-        .header("last-modified", &last_mod)
+        .header("cache-control", cc)
+        .header("etag", &v.etag)
         .header("accept-ranges", "bytes")
         .header("x-content-type-options", "nosniff");
-    if not_modified {
+    if let Some(lm) = v.last_modified {
+        b = b.header("last-modified", crate::util::http_date(lm));
+    }
+    if is_not_modified {
         return b
             .status(StatusCode::NOT_MODIFIED)
             .body(http::empty())
@@ -356,7 +504,7 @@ async fn respond(st: &ServeState, req: &Request<Incoming>) -> Response<HttpBody>
     if let Some(r) = hdr("range") {
         let if_range_ok = match hdr("if-range") {
             None => true,
-            Some(v) => v == etag || v == last_mod,
+            Some(x) => if_range_matches(&v, x),
         };
         if if_range_ok {
             match parse_range(r, len) {
@@ -679,6 +827,179 @@ mod tests {
         stop.store(true, std::sync::atomic::Ordering::Relaxed);
         renamer.join().unwrap();
         assert_eq!(failures, 0, "lookups failed under concurrent renames");
+    }
+
+    /// MB-2: exhaustion of the bounded EAGAIN retry is a distinct error,
+    /// reached after exactly OPENAT2_ATTEMPTS attempts; a lookup that
+    /// succeeds within the bound is served; other errors are returned
+    /// unchanged after one attempt. Deterministic (no race needed).
+    #[test]
+    fn retry_exhaustion_is_distinct_and_bounded() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("f"), b"x").unwrap();
+        let ok_fd = || {
+            rustix::fs::open(
+                d.path().join("f"),
+                rustix::fs::OFlags::RDONLY | rustix::fs::OFlags::CLOEXEC,
+                rustix::fs::Mode::empty(),
+            )
+        };
+        let mut calls = 0;
+        let e = retry_beneath(|| {
+            calls += 1;
+            Err(rustix::io::Errno::AGAIN)
+        })
+        .unwrap_err();
+        assert!(retry_exhausted(&e), "{e:?}");
+        assert_eq!(calls, OPENAT2_ATTEMPTS);
+        for fail_first in [1, OPENAT2_ATTEMPTS - 1] {
+            let mut calls = 0;
+            let f = retry_beneath(|| {
+                calls += 1;
+                if calls <= fail_first {
+                    Err(rustix::io::Errno::AGAIN)
+                } else {
+                    ok_fd()
+                }
+            });
+            assert!(f.is_ok(), "eventual success after {fail_first} EAGAIN");
+            assert_eq!(calls, fail_first + 1);
+        }
+        for errno in [
+            rustix::io::Errno::NOENT,
+            rustix::io::Errno::XDEV,
+            rustix::io::Errno::LOOP,
+            rustix::io::Errno::ACCESS,
+        ] {
+            let mut calls = 0;
+            let e = retry_beneath(|| {
+                calls += 1;
+                Err(errno)
+            })
+            .unwrap_err();
+            assert!(!retry_exhausted(&e));
+            assert_eq!(e.raw_os_error(), Some(errno.raw_os_error()));
+            assert_eq!(calls, 1, "{errno:?} must not be retried");
+        }
+        // A genuinely absent path through the real lookup stays NotFound.
+        let root = open_root(d.path()).unwrap();
+        if openat2_supported(&root) {
+            let e = open_beneath(&root, "absent").unwrap_err();
+            assert_eq!(e.kind(), std::io::ErrorKind::NotFound);
+            assert!(!retry_exhausted(&e));
+        }
+    }
+
+    fn stamp(mtime: i64, nsec: i64, ino: u64, len: u64) -> FileStamp {
+        FileStamp {
+            ino,
+            len,
+            mtime,
+            mtime_nsec: nsec,
+        }
+    }
+
+    /// RP-03 with a controlled clock: Last-Modified never exceeds the
+    /// response time (future mtimes, backwards clock movement) and is only
+    /// produced for immutable paths.
+    #[test]
+    fn last_modified_never_after_date() {
+        let now = 1_800_000_000;
+        for (mtime, immutable, want) in [
+            (now - 10, true, Some(now - 10)),
+            (now, true, Some(now)),
+            (now + 5, true, Some(now)),      // future mtime
+            (now + 86_400, true, Some(now)), // clock moved back a day
+            (now - 10, false, None),
+            (now + 5, false, None),
+        ] {
+            let v = validators(&stamp(mtime, 7, 42, 9), immutable, now);
+            assert_eq!(v.last_modified, want, "mtime {mtime} immutable {immutable}");
+            if let Some(lm) = v.last_modified {
+                assert!(lm <= now);
+            }
+        }
+    }
+
+    /// RP-03: same-second generations, rollback and backwards clocks never
+    /// produce a false 304 for a mutable entrypoint: only the entity tag
+    /// (object identity) validates it, and If-Modified-Since is ignored.
+    #[test]
+    fn mutable_entrypoints_validate_by_identity_only() {
+        let now = 1_800_000_000;
+        let date = crate::util::http_date;
+        // Generation 1 and 2 written in the same second, different objects.
+        let g1 = validators(&stamp(now, 100, 1001, 512), false, now);
+        let g2 = validators(&stamp(now, 900, 1002, 512), false, now);
+        // Rollback republishes the old content as a new file object.
+        let g3 = validators(&stamp(now, 950, 1003, 512), false, now);
+        assert_ne!(g1.etag, g2.etag);
+        assert_ne!(g2.etag, g3.etag);
+        assert_ne!(g1.etag, g3.etag);
+        // Stale and current entity tags.
+        assert!(!not_modified(&g2, Some(&g1.etag), None));
+        assert!(not_modified(&g2, Some(&g2.etag), None));
+        assert!(not_modified(&g2, Some(&format!("W/{}", g2.etag)), None));
+        assert!(not_modified(
+            &g2,
+            Some(&format!("\"x\", {}", g2.etag)),
+            None
+        ));
+        assert!(not_modified(&g2, Some("*"), None));
+        assert!(
+            !not_modified(&g3, Some(&g1.etag), None),
+            "rollback is a new representation"
+        );
+        // Timestamp-only validation never yields 304 for mutable paths,
+        // whatever the date (same second, later, far future).
+        for t in [now - 1, now, now + 1, now + 86_400] {
+            assert!(!not_modified(&g2, None, Some(&date(t))), "ims {t}");
+        }
+        // If-None-Match takes precedence over If-Modified-Since.
+        assert!(!not_modified(
+            &g2,
+            Some(&g1.etag),
+            Some(&date(now + 86_400))
+        ));
+        assert!(not_modified(&g2, Some(&g2.etag), Some(&date(0))));
+        // Backwards clock: the next generation's mtime is older than the
+        // previous one; still identified by its tag only.
+        let g4 = validators(&stamp(now - 3600, 0, 1004, 512), false, now);
+        assert!(!not_modified(&g4, None, Some(&date(now))));
+        assert!(!not_modified(&g4, Some(&g2.etag), None));
+    }
+
+    /// RP-03: immutable content-addressed paths keep date validation and
+    /// If-Range; malformed or list-valued dates are ignored.
+    #[test]
+    fn immutable_paths_keep_date_validation() {
+        let now = 1_800_000_000;
+        let date = crate::util::http_date;
+        let v = validators(&stamp(now - 100, 5, 7, 1 << 20), true, now);
+        assert!(not_modified(&v, None, Some(&date(now - 100))));
+        assert!(not_modified(&v, None, Some(&date(now))));
+        assert!(!not_modified(&v, None, Some(&date(now - 101))));
+        assert!(!not_modified(&v, None, Some("yesterday")));
+        assert!(!not_modified(
+            &v,
+            None,
+            Some(&format!("{}, {}", date(now), date(now)))
+        ));
+        // Future mtime: Last-Modified is clamped to Date and still validates.
+        let f = validators(&stamp(now + 50, 0, 8, 10), true, now);
+        assert_eq!(f.last_modified, Some(now));
+        assert!(not_modified(&f, None, Some(&date(now))));
+        // If-Range: strong tag or exact date; weak tags and other dates fail.
+        assert!(if_range_matches(&v, &v.etag));
+        assert!(!if_range_matches(&v, &format!("W/{}", v.etag)));
+        assert!(if_range_matches(&v, &date(now - 100)));
+        assert!(!if_range_matches(&v, &date(now - 99)));
+        let m = validators(&stamp(now - 100, 5, 9, 10), false, now);
+        assert!(if_range_matches(&m, &m.etag));
+        assert!(
+            !if_range_matches(&m, &date(now - 100)),
+            "no date validator for mutable paths"
+        );
     }
 
     #[test]

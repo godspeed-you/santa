@@ -32,3 +32,21 @@ pub fn point_with(local: Option<&str>, name: &str) -> Result<()> {
 pub fn point_with(_local: Option<&str>, _name: &str) -> Result<()> {
     Ok(())
 }
+
+/// Counted fault (`SANTA_FAULT=<name>:<n>`): the number of times the caller
+/// should inject its failure, or `None` when the fault is not active.
+#[cfg(any(test, feature = "fault-injection"))]
+pub fn count(name: &str) -> Option<usize> {
+    let v = std::env::var("SANTA_FAULT").ok()?;
+    let (n, k) = v.split_once(':')?;
+    if n != name {
+        return None;
+    }
+    k.parse().ok()
+}
+
+#[cfg(not(any(test, feature = "fault-injection")))]
+#[inline(always)]
+pub fn count(_name: &str) -> Option<usize> {
+    None
+}

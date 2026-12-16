@@ -520,13 +520,6 @@ pub fn activate_bundle_with(
         }
     }
     new_inv.files.sort_by(|a, b| a.path.cmp(&b.path));
-    // Monotonic Last-Modified for mutable entrypoints relative to the active generation.
-    if let Some(active) = &active_dir {
-        for f in new_inv.files.iter().filter(|f| !f.immutable) {
-            super::publish::monotonic_mtime(&staging.join(&f.path), &active.join(&f.path))
-                .map_err(cleanup)?;
-        }
-    }
     fsutil::write_new(&staging.join(INVENTORY), &new_inv.to_bytes(), 0o644).map_err(cleanup)?;
     verify_tree(&staging, &new_inv, format, trust, now, true).map_err(cleanup)?;
     fsutil::sync_tree(&staging).map_err(cleanup)?;

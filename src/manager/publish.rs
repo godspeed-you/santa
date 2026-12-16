@@ -284,35 +284,6 @@ impl Build<'_> {
     }
 }
 
-/// Ensures `new` has an mtime (whole seconds) greater than `old`'s.
-pub(crate) fn monotonic_mtime(new: &Path, old: &Path) -> Result<()> {
-    use std::os::unix::fs::MetadataExt;
-    let Ok(om) = fs::metadata(old) else {
-        return Ok(());
-    };
-    let nm = fs::metadata(new).map_err(|e| Error::io("stat", e))?;
-    if nm.mtime() <= om.mtime() {
-        // utimensat needs ownership, not write permission: published files
-        // are read-only (0444) for their owner too.
-        let t = rustix::fs::Timespec {
-            tv_sec: om.mtime() + 1,
-            tv_nsec: 0,
-        };
-        let ts = rustix::fs::Timestamps {
-            last_access: t,
-            last_modification: t,
-        };
-        rustix::fs::utimensat(
-            rustix::fs::CWD,
-            new,
-            &ts,
-            rustix::fs::AtFlags::SYMLINK_NOFOLLOW,
-        )
-        .map_err(|e| Error::io("set mtime", e.into()))?;
-    }
-    Ok(())
-}
-
 pub(crate) fn read_inventory(dir: &Path) -> Option<Inventory> {
     let b = fs::read(dir.join(INVENTORY)).ok()?;
     Inventory::from_bytes(&b).ok()
@@ -894,16 +865,10 @@ impl Manager {
                 valid_until = Some(vu);
             }
         }
-        // Mutable entrypoints get a Last-Modified strictly newer than the
-        // active generation's, so second-granularity If-Modified-Since
-        // revalidation can never mistake a new generation for the old one.
-        if let Some((adir, _)) = active {
-            for (path, immutable) in &b.written {
-                if !*immutable {
-                    monotonic_mtime(&dir.join(path), &adir.join(path))?;
-                }
-            }
-        }
+        // RP-03: files keep their real write times. Mutable entrypoints are
+        // revalidated by entity tag only (`santa serve` sends no
+        // Last-Modified for them), so no future mtime is needed to tell
+        // same-second generations apart (D-11 superseded).
         // Carry over immutable paths still referenced by retained generations.
         let mut carried: BTreeSet<String> = BTreeSet::new();
         for (gdir, inv) in &retained {

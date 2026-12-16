@@ -392,7 +392,11 @@ fn cli_api_parity_exit_codes_and_serving() {
     assert_eq!(r.h("cache-control"), Some("no-cache"));
     assert!(String::from_utf8_lossy(&r.body).contains("BEGIN PGP SIGNED MESSAGE"));
     let etag = r.h("etag").unwrap().to_string();
-    let lm = r.h("last-modified").unwrap().to_string();
+    // RP-03 (v0.1.1): a mutable entrypoint has no reliable modification
+    // date, so it carries no Last-Modified and If-Modified-Since alone never
+    // validates it; the entity tag does.
+    assert!(r.h("last-modified").is_none());
+    let date = r.h("date").unwrap().to_string();
     assert_eq!(
         get(
             port,
@@ -406,10 +410,10 @@ fn cli_api_parity_exit_codes_and_serving() {
         get(
             port,
             "/apt/deb/stable/dists/stable/InRelease",
-            &format!("If-Modified-Since: {lm}\r\n")
+            &format!("If-Modified-Since: {date}\r\n")
         )
         .status,
-        304
+        200
     );
     let len: usize = r.body.len();
     let pr = get(

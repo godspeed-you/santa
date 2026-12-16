@@ -265,12 +265,14 @@ paths:
         "507": {$ref: "#/components/responses/Error"}
   /v1/artifacts/{sha256}:
     parameters:
-      - {name: sha256, in: path, required: true, schema: {$ref: "#/components/schemas/Digest"}}
+      - {name: sha256, in: path, required: true, description: "SHA-256 digest, bare or with the sha256: prefix (v0.1.1, RP-01); the colon is sent literally, a percent-encoded form is not part of the grammar", schema: {$ref: "#/components/schemas/DigestRef"}}
     get:
       summary: Artifact metadata and verification result
       responses:
         "200": {description: Artifact, content: {application/json: {schema: {$ref: "#/components/schemas/Artifact"}}}}
+        "403": {$ref: "#/components/responses/Error"}
         "404": {$ref: "#/components/responses/Error"}
+        "422": {$ref: "#/components/responses/Error"}
   /v1/operations/{id}:
     parameters: [{name: id, in: path, required: true, schema: {type: string}}]
     get:
@@ -323,6 +325,7 @@ components:
   schemas:
     Name: {type: string, pattern: "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"}
     Digest: {type: string, pattern: "^sha256:[0-9a-f]{64}$"}
+    DigestRef: {type: string, pattern: "^(sha256:)?[0-9a-f]{64}$"}
     Error:
       type: object
       required: [error]
