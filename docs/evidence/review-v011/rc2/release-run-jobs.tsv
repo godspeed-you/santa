@@ -1,0 +1,9 @@
+policy	success
+rebuild	success
+build	success
+compare	success
+sign-candidate	success
+sign-release	skipped
+publish	skipped
+verify-published	skipped
+verify-candidate	success

@@ -9,6 +9,14 @@ from that read was reproduced or confirmed in code by this reviewer before
 inclusion. Raw evidence: `docs/evidence/review-v011/` (index in its
 `README.md`). Historical reviews and evidence are unchanged.
 
+> **Status update (re-verification of `v0.1.1-rc.2`, §16):** the
+> remediation candidate
+> `5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a`
+> resolves NF-1 to NF-14. **G19: PASS for `5a4f0f6`**; P02 PASS. G20, K01
+> and K03 remain BLOCKED on O-17/O-18 and the authorized production run.
+> Sections 1–15 below are the unchanged review of rc.1 (`d81b2d1`, G19
+> FAIL).
+
 ## 1. Reviewed identities
 
 | Item | Value | How verified |
@@ -555,3 +563,95 @@ proceed directly to the production release workflow.**
 
 F-1 is independently verified as resolved and is documented as a security
 correction, with an upgrade recommendation for v0.1.0 users.
+
+## 16. Re-verification of `v0.1.1-rc.2` (2026-12-16)
+
+Targeted re-verification of the remediation delta, as recommended in §15.
+Evidence: `docs/evidence/review-v011/rc2/` (index in its `README.md`).
+
+### 16.1 Identities
+
+| Item | Value | How verified |
+|---|---|---|
+| Candidate `v0.1.1-rc.2` | `5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a`, trailer `Release-Candidate: v0.1.1-rc.2`, the rc.1 review commit `dadd43b` is an ancestor | fresh fetch |
+| Branch head | `013824972e2df3b773377632a5d4823c1b8e98a3fc414b6cb21732241f3c76ff`; `git diff 5a4f0f6 0138249` over `src build.rs Cargo.toml Cargo.lock scripts packaging .github tests fuzz` is empty | fresh fetch |
+| Delta vs rc.1 | `src/serve.rs`, `packaging/native/common.sh`, `deb/control.in`, `rpm/santa.spec.in`, `packaging/systemd/santa-serve.service`, `.github/workflows/release.yml`, tests (`in-container.sh`, `systemd-host.sh`, `verify-negative.sh`, `availability.sh`, `serve-containment-modes.sh`, new `serve-moved-dir-probe.sh`, `serve-swap-variants.sh`); read in full | `git diff d81b2d1 5a4f0f6` |
+| Hosted CI | ci `49840221876` (push, head `5a4f0f6…`, 25/25 success); release `49840221841` (candidate path success: build, rebuild, compare, sign-candidate, verify-candidate; production jobs skipped) | GitHub API |
+
+Installables of the signed rc.2 set (run 49840221841, artifact
+`release-candidate-signed`), equal to the reviewer's rebuild:
+
+| File | SHA-256 |
+|---|---|
+| `santa-0.1.1-x86_64-linux-musl` | `49bc02904776be505f778e2457dcc8e5f254b29c36fd6855977b263f7892edd7` |
+| `santa-0.1.1-aarch64-linux-musl` | `607e2f273b872a670da3e2c23fd406fc1ca84fa9d90d2b93ceb6f601f98348bc` |
+| `santa_0.1.1_amd64.deb` | `77ed928d1f8d442e305f577164ef8811c8cea2282f26add28f6dcadd4ab859da` |
+| `santa_0.1.1_arm64.deb` | `4796fb3986b15a16d65e73910872293af5b6044a5d6e119750d1a054fade64d8` |
+| `santa-0.1.1-1.x86_64.rpm` | `c8be78561ca3923cf32af65d9011e56493da1186673738749e6c1f5978a45e58` |
+| `santa-0.1.1-1.aarch64.rpm` | `714e1baa9ba60872b3d2933228be3221f8d912dc315c04de3c8ed71f8b4b6835` |
+
+### 16.2 Dispositions
+
+| ID | Verdict | Evidence |
+|---|---|---|
+| **NF-1** | **RESOLVED** | `common.sh` now validates all three groups (gid ≠ 0, system range, unique gid), requires each user's primary group to be the group of its name, unique uids, distinct gids of the three groups, no supplementary group for `santa-serve` and only `santa-admin` for `santa-manage`; a leftover group is reused only without members. Reviewer cases on Debian 13 and AlmaLinux 9: gid-0 group, primary group `nogroup`/`nobody`, supplementary `adm`, extra group of `santa-manage`, shared uid, shared gid, stale `santa-admin` membership and a leftover group with members are all refused **before any change** (dpkg `not-installed`, rpm not installed); a clean install and a member-less leftover group install correctly (`p-nf1-conflicts-rc2.log`). Lifecycle conflict cases 6–13 pass on three distributions. |
+| NF-2 | RESOLVED | The cases of §7 are preflight refusals now; a failure of `useradd`/`groupadd` itself reports `santa_fail` ("accounts created before this point remain") and `OPERATIONS.md` §2.0 documents it; the post-creation check runs in a subshell with that message and still aborts under `set -e`. |
+| NF-3 | RESOLVED | `%ghost %dir /etc/santa`: fresh install creates 0755 root:root with the configuration; an existing 0750 root:daemon stays unchanged on install and upgrade, with the documented warning (`p-nf3-rpm-etc-santa-rc2.log`). The upgrade test package is built from the rc.2 tree as well; no released RPM precedes v0.1.1. |
+| NF-4 | RESOLVED | `RestrictSUIDSGID=` removed from `santa-serve.service` only (the comment states why); the packaged service logs `openat2-resolve-beneath` under systemd 255 and 252 (reviewer containers) and in the three hosted booted-systemd jobs, which now assert the mode (`hosted-systemd-mode-assertion.txt`; AlmaLinux 9.9 under KVM, Ubuntu 24.04 x86_64 and native arm64). OPERATIONS §2 and COMPATIBILITY corrected. |
+| NF-5 | RESOLVED (procfs); residual LOW without procfs | The fallback walk completes with the kernel-computed location from `/proc/self/fd` whenever procfs is available (`"completion_check":"procfs"`): the opened file must be below the root at that moment, which mirrors the kernel's `path_is_under`. `..` is accepted only to the recorded parent (identity check), and one directory descriptor is held at any depth (NF-12). Reviewer moved-directory probe: **0** never-inside files in both modes (rc.1: 3,974); swap variants V1–V4 and the project probes: 0 outside content, descriptors at baseline (`f1-nf5-moved-dir-probe-rc2.log`, `f1-swap-variants-rc2.log`, `m04-containment-modes-rc2.log`); differential test: walk-only 0, object mismatch 0 over 180,000 lookups. Without procfs the walk uses a descriptor-chain check that the implementation measured as non-atomic (43 in 40,000); this mode is logged `descriptor-chain` and documented as weaker. It requires a host without `/proc`, where the `openat2` mode cannot run either. |
+| NF-6 | RESOLVED (logic); real settings verified at K01 | The policy job now requires required reviewers, custom deployment policies equal to exactly tag `v*`, and an active tag ruleset covering `refs/tags/v*` with creation, update and deletion rules and admin-only bypass. The extracted logic accepts the configuration documented in `RELEASE-SIGNING.md` §5 and refuses eight weakened variants (`nf6-policy-logic-offline.log`, synthetic API responses). The production branch has not run against the real API yet; it fails closed if the shapes differ. |
+| NF-7 | RESOLVED | `sign-release` (`actions: read` added) refuses to sign without a successful `ci.yml` run for exactly `GITHUB_SHA`. |
+| NF-8, NF-9 | RESOLVED | offline example uses a named temporary `HOME`; operators copy the files into a root-owned 0700 directory, verify there and install from there. |
+| NF-10 | RESOLVED | fixture CA with `basicConstraints`/`keyUsage`; verification unchanged. |
+| NF-11, NF-13, NF-14 | RESOLVED (documentation and packaging) | F-3 wording; `Depends: passwd, mawk \| awk`; `Requires(pre/post)` complete; messages name the repository docs as well; the startup probe selects the fallback only on `ENOSYS`/`EPERM`/`EOPNOTSUPP` and refuses to start on any other error; static-export note. |
+| NF-12 | RESOLVED | constant descriptor use in the walk (see NF-5). |
+| Foreign-repository negative | ADDED | `verify-negative.sh` cases with a pinned `sigstore/gitsign` v0.18.0 bundle (digests equal to the reviewer's download); 26/26 in hosted CI. |
+
+### 16.3 Independent results on rc.2
+
+| Test | Result |
+|---|---|
+| fmt, clippy `-D warnings`, rustdoc, deny, audit | clean |
+| `cargo test --locked --features fault-injection --no-fail-fast` × 5 | 140 passed, 0 failed, 1 ignored, five identical runs |
+| Reproducible rebuild (`scripts/release-candidate.sh`, two fresh clones) | all six installables, three build-info files and six SBOMs byte-identical to the hosted set; `provenance.json` differs only in CI and signing fields |
+| Keyless verification | candidate verifies as NON-PRODUCTION online and offline (network-less container); production policy refuses it; negative suite 25/26 locally (the user-namespace offline case cannot run on this host and passed separately) |
+| Package lifecycle (Debian 13, AlmaLinux 9, openSUSE Leap 16.0; lifecycle, adoption, conflicts) | all PASS (475 checks), including the new conflict cases |
+| NF-1/NF-3/NF-4/NF-5/NF-6 targeted tests | as in §16.2 |
+
+### 16.4 New observations (INFO, not blocking)
+
+* The uniqueness and membership checks enumerate `getent passwd` and
+  `getent group`. With directory services that disable enumeration (SSSD
+  default), accounts or memberships from LDAP are invisible to these
+  checks. Locally defined accounts, the documented case, are fully
+  covered. A note in `OPERATIONS.md` §2.0 would help.
+* In fallback mode with procfs present but `check_fd_resolution` failing
+  (for example a different mount view), the walk silently uses the
+  descriptor-chain check; the mode appears only in the `listening` log
+  line. A warning at startup would make that visible.
+
+### 16.5 Matrix changes for `5a4f0f6`
+
+| Gate | Status |
+|---|---|
+| **G19** | **PASS** (all mandatory findings resolved and independently verified; owner confirmation of the reviewer arrangement, O-21, remains) |
+| P02 | PASS |
+| G13, M04 | PASS (NF-5 resolved with procfs) |
+| P03 | PASS (containment mode now asserted) |
+| P04 | PASS (independent rebuild of rc.2) |
+| K02 | PASS |
+| K01, K03, G20 | BLOCKED: O-17 configuration, O-18 authorization, production signing and publication |
+
+All other gates of §13 keep their status; their code and inputs are
+unchanged or were re-run above.
+
+### 16.6 Recommendation
+
+**The candidate `5a4f0f6` (`v0.1.1-rc.2`) can proceed to the authorized
+production release workflow without further code changes**, once the owner
+has configured O-17 and decided O-18 (and O-19 to O-21 as applicable). The
+production run is the first execution of the NF-6 and NF-7 checks against
+the real repository settings; a refusal there means a settings mismatch,
+not a reason to weaken the checks. The release tag must point to `5a4f0f6`
+or to a later commit whose code paths are identical to it; a commit that
+changes code requires a new candidate and re-verification.

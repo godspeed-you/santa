@@ -1,0 +1,3 @@
+unit lines naming RestrictSUIDSGID (comment only expected): # No RestrictSUIDSGID=: systemd implemen
+Ubuntu 24.04 systemd 255 (255.4-1ubuntu8.19): "completion_check":"procfs" "containment":"openat2-resolve-beneath" 
+AlmaLinux 9 systemd 252 (252-79.el9_9.alma.1): "containment":"openat2-resolve-beneath"

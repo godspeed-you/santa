@@ -1,0 +1,2 @@
+ok: provenance, build-info, SBOMs and package payloads bind commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a
+VERIFIED-NON-PRODUCTION: candidate identity https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011, commit 5a4f0f67ad7c411582c88f47630352cdbbbae689cca9e4429b1d5e3fa21ef13a (not a release authentication)

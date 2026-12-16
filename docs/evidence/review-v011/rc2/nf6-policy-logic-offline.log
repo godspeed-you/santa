@@ -1,0 +1,9 @@
+documented configuration (expect 0): exit 0 release protections: environment ok, tag ruleset(s) ['release tags']
+no reviewers (expect 1): exit 1 environment release has no required reviewers
+protected-branches policy (expect 1): exit 1 environment release must use custom deployment policies
+extra branch policy (expect 1): exit 1 environment release deployment policies are [('v*', 'tag'), ('main', 'branch')], expected only tag 'v*'
+ruleset evaluate-only (expect 1): exit 1 no active tag ruleset with refs/tags/v*, creation/update/deletion rules and admin-only bypass
+ruleset other pattern (expect 1): exit 1 no active tag ruleset with refs/tags/v*, creation/update/deletion rules and admin-only bypass
+ruleset without deletion rule (expect 1): exit 1 no active tag ruleset with refs/tags/v*, creation/update/deletion rules and admin-only bypass
+ruleset with write-role bypass (expect 1): exit 1 no active tag ruleset with refs/tags/v*, creation/update/deletion rules and admin-only bypass
+no ruleset (expect 1): exit 1 no active tag ruleset with refs/tags/v*, creation/update/deletion rules and admin-only bypass

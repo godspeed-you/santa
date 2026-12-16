@@ -1,0 +1,1 @@
+VERIFY FAIL: Sigstore verification of SHA256SUMS (identity https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1, issuer https://token.actions.githubusercontent.com)

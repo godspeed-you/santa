@@ -1,0 +1,22 @@
+=== debian:13
+clean                    exit 0; state: install ok installed; | serve=uid=998(santa-serve),gid=997(santa-serve),groups=997(santa-serve) groups=santa-serve:x:997: manage=uid=999(santa-manage),gid=998(santa-manage),groups=998(santa-manage),999(santa-admin)
+gid0-group               exit 1; state: install ok not-installed; group santa-serve has gid 0 nothing was changed by this step; 
+primary-nogroup          exit 1; state: install ok not-installed; the primary group of santa-serve is not the group santa-serve nothing was changed by this step; 
+supplementary            exit 1; state: install ok not-installed; santa-serve is a member of: adm  (the serving identity has no supplementary groups) 
+manage-extra-group       exit 1; state: install ok not-installed; santa-manage is a member of: adm  (allowed: santa-admin only) 
+shared-uid               exit 1; state: install ok not-installed; santa-manage shares uid 1 with another account nothing was changed by this step; 
+shared-gid               exit 1; state: install ok not-installed; group santa-serve shares gid 1 with another group nothing was changed by this step; 
+stale-admin-member       exit 1; state: install ok not-installed; santa-serve is a member of: santa-admin  (the serving identity has no supplementary groups) 
+leftover-group           exit 0; state: install ok installed; | serve=uid=998(santa-serve),gid=999(santa-serve),groups=999(santa-serve) groups=santa-serve:x:999: manage=uid=999(santa-manage),gid=997(santa-manage),groups=997(santa-manage),998(santa-admin)
+leftover-group-members   exit 1; state: install ok not-installed; group santa-serve has members but no account santa-serve nothing was changed by this step; 
+=== almalinux:9
+clean                    exit 0; state: santa-0.1.1-1.x86_64; | serve=uid=997(santa-serve),gid=996(santa-serve),groups=996(santa-serve) groups=santa-serve:x:996: manage=uid=998(santa-manage),gid=997(santa-manage),groups=997(santa-manage),998(santa-admin)
+gid0-group               exit 1; state: package santa is not installed; group santa-serve has gid 0 nothing was changed by this step; 
+primary-nogroup          exit 1; state: package santa is not installed; the primary group of santa-serve is not the group santa-serve nothing was changed by this step; 
+supplementary            exit 1; state: package santa is not installed; santa-serve is a member of: adm  (the serving identity has no supplementary groups) 
+manage-extra-group       exit 1; state: package santa is not installed; santa-manage is a member of: adm  (allowed: santa-admin only) 
+shared-uid               exit 1; state: package santa is not installed; santa-manage shares uid 2 with another account nothing was changed by this step; 
+shared-gid               exit 1; state: package santa is not installed; group santa-serve shares gid 2 with another group nothing was changed by this step; 
+stale-admin-member       exit 1; state: package santa is not installed; santa-serve is a member of: santa-admin  (the serving identity has no supplementary groups) 
+leftover-group           exit 0; state: santa-0.1.1-1.x86_64; | serve=uid=997(santa-serve),gid=998(santa-serve),groups=998(santa-serve) groups=santa-serve:x:998: manage=uid=998(santa-manage),gid=996(santa-manage),groups=996(santa-manage),997(santa-admin)
+leftover-group-members   exit 1; state: package santa is not installed; group santa-serve has members but no account santa-serve nothing was changed by this step; 

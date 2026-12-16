@@ -1,0 +1,8 @@
+fresh install: rc=0 /etc/santa root:root 755; config files: keys manage.toml serve.toml trusted 
+after erase: /etc/santa root:root 755 (keys trusted )
+before: root:daemon 750
+install rc=0; after: root:daemon 750
+  santa: WARNING: /etc/santa is root mode 750
+  santa: WARNING:   (documented: root mode 755); left unchanged,
+older test package 0.1.1~rc0 (built from the rc.2 tree, also %ghost; no released RPM precedes v0.1.1) installed, set to root:daemon 750
+upgrade to rc.2 rc=0; after: root:daemon 750
