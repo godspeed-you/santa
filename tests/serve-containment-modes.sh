@@ -8,6 +8,8 @@
 #     in-tree directory (a.txt "inside") and a symlink to a directory outside
 #     the published root (a.txt "SECRET"); four renamers run elsewhere;
 #   * 8 clients request the swapped path and a channel-symlink path;
+#   * then the moved-directory probe and swap variants V1-V4 of the
+#     independent review (tests/serve-moved-dir-probe.sh, serve-swap-variants.sh);
 #   * no response may ever carry outside content; statuses are only 200,
 #     404 or 503; static escape probes are 404; RSS and descriptor counts of
 #     the serving process stay bounded and return to the baseline.
@@ -95,4 +97,7 @@ until curl -fsS -o /dev/null "http://127.0.0.1:$port/healthz" 2>/dev/null; do sl
 docker logs $C 2>&1 | grep -q beneath-walk-fallback && echo "mode beneath-walk-fallback (container, seccomp openat2 -> ENOSYS)" || { echo "FAIL: fallback mode not active: $(docker logs $C 2>&1)"; exit 1; }
 probe "$port" fallback stat_docker
 docker rm -f $C >/dev/null
+# Review NF-5: a directory moved out of the root, and further swap variants.
+"$here/tests/serve-moved-dir-probe.sh" "$bin" "${SANTA_PROBE_SECONDS:-15}" || fails=$((fails + 1))
+"$here/tests/serve-swap-variants.sh" "$bin" "${SANTA_PROBE_SECONDS:-10}" || fails=$((fails + 1))
 [ $fails -eq 0 ] && echo "containment in both modes: PASS" || { echo "containment in both modes: FAIL ($fails)"; exit 1; }

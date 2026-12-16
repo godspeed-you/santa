@@ -33,7 +33,12 @@ ProcSubset=pid
 RestrictAddressFamilies=AF_INET AF_INET6
 RestrictNamespaces=yes
 RestrictRealtime=yes
-RestrictSUIDSGID=yes
+# No RestrictSUIDSGID=: systemd implements it with a seccomp filter that
+# also rejects openat2(2) (it cannot inspect openat2's flags), which forced
+# santa serve into the fallback containment walk (review NF-4, systemd 252
+# and 255). The serving filesystem is read-only apart from its private
+# /tmp, NoNewPrivileges=yes stays, so set-uid/set-gid files cannot be
+# created or gain privileges here.
 LockPersonality=yes
 MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native

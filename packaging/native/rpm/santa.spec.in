@@ -8,8 +8,8 @@ Summary:        Minimal universal package repository manager
 License:        Apache-2.0
 URL:            https://github.com/godspeed-you/santa
 AutoReqProv:    no
-Requires(pre):  /bin/sh /usr/bin/getent /usr/sbin/groupadd /usr/sbin/useradd /usr/sbin/usermod /usr/bin/awk /usr/bin/stat
-Requires(post): /bin/sh /usr/bin/stat /usr/bin/chown /usr/bin/mkdir
+Requires(pre):  /bin/sh /usr/bin/getent /usr/sbin/groupadd /usr/sbin/useradd /usr/sbin/usermod /usr/bin/awk /usr/bin/stat /usr/bin/cut
+Requires(post): /bin/sh /usr/bin/stat /usr/bin/chown /usr/bin/mkdir /usr/bin/getent /usr/bin/awk /usr/bin/cut
 Requires(preun): /bin/sh
 Requires(postun): /bin/sh
 
@@ -43,7 +43,11 @@ cp -a %{_sourcedir}/root/. %{buildroot}/
 
 %files
 %attr(0755,root,root) /usr/bin/santa
-%dir %attr(0755,root,root) /etc/santa
+# /etc/santa is owned but not installed from the payload (%ghost): RPM
+# would otherwise reset the mode and owner of an existing directory on
+# every install or upgrade (review NF-3). A missing directory is created
+# 0755 root:root for the configuration files; an existing one is kept.
+%ghost %dir /etc/santa
 %config(noreplace) %attr(0644,root,root) /etc/santa/manage.toml
 %config(noreplace) %attr(0644,root,root) /etc/santa/serve.toml
 %attr(0644,root,root) /usr/lib/systemd/system/santa-manage.service

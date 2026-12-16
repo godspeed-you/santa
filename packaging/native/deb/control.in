@@ -3,7 +3,7 @@ Version: @VERSION@
 Architecture: @DEB_ARCH@
 Maintainer: Santa project <https://github.com/godspeed-you/santa>
 Installed-Size: @INSTALLED_SIZE@
-Depends: passwd
+Depends: passwd, mawk | awk
 Section: admin
 Priority: optional
 Homepage: https://github.com/godspeed-you/santa

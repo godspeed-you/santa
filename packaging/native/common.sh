@@ -12,7 +12,11 @@ SANTA_ADMIN=santa-admin
 
 # Messages are kept below 72 columns per line: some package managers
 # (dnf5) truncate longer scriptlet output lines.
-santa_die() { for _l in "$@"; do echo "santa: ERROR: $_l" >&2; done; echo "santa: ERROR: nothing was changed by this step;" >&2; echo "santa: ERROR: see /usr/share/doc/santa/OPERATIONS.md section 2" >&2; exit 1; }
+# santa_die: a check before any change failed; santa_fail: a step failed
+# after earlier steps of this script changed something (NF-2).
+santa_doc() { echo "santa: ERROR: see OPERATIONS.md section 2 (/usr/share/doc/santa" >&2; echo "santa: ERROR: or docs/ in https://github.com/godspeed-you/santa)" >&2; }
+santa_die() { for _l in "$@"; do echo "santa: ERROR: $_l" >&2; done; echo "santa: ERROR: nothing was changed by this step;" >&2; santa_doc; exit 1; }
+santa_fail() { for _l in "$@"; do echo "santa: ERROR: $_l" >&2; done; echo "santa: ERROR: accounts created before this point remain;" >&2; echo "santa: ERROR: fix the cause, then complete the installation" >&2; santa_doc; exit 1; }
 santa_warn() { for _l in "$@"; do echo "santa: WARNING: $_l" >&2; done; }
 santa_note() { for _l in "$@"; do echo "santa: $_l" >&2; done; }
 
@@ -31,9 +35,25 @@ santa_sys_max() {
 santa_uid() { getent passwd "$1" | cut -d: -f3; }
 santa_gid_of_user() { getent passwd "$1" | cut -d: -f4; }
 santa_gid() { getent group "$1" | cut -d: -f3; }
+# Groups that list $1 as a member (supplementary groups, by name).
+santa_member_of() { getent group | awk -F: -v u="$1" '{n = split($4, m, ","); for (i = 1; i <= n; i++) if (m[i] == u) print $1}'; }
+# Number of accounts / groups with uid / gid $1.
+santa_uid_count() { getent passwd | awk -F: -v i="$1" '$3 == i' | wc -l; }
+santa_gid_count() { getent group | awk -F: -v i="$1" '$3 == i' | wc -l; }
 
-# An existing account may be reused only if it is an unprivileged system
-# account without an interactive shell.
+# A group may be reused only if it is a unique, unprivileged system group.
+santa_check_group() {
+  _e=$(getent group "$1") || return 0
+  _gid=$(echo "$_e" | cut -d: -f3)
+  [ "$_gid" -ne 0 ] || santa_die "group $1 has gid 0"
+  [ "$_gid" -le "$(santa_sys_max)" ] || santa_die "group $1 (gid $_gid) is not a system group"
+  [ "$(santa_gid_count "$_gid")" -eq 1 ] || santa_die "group $1 shares gid $_gid with another group"
+}
+
+# An existing account may be reused only if it is a unique, unprivileged
+# system account without an interactive shell whose primary group is the
+# group of the same name (review NF-1: systemd runs the units with exactly
+# these identities).
 santa_check_user() {
   _e=$(getent passwd "$1") || return 0
   _uid=$(echo "$_e" | cut -d: -f3); _gid=$(echo "$_e" | cut -d: -f4); _sh=$(echo "$_e" | cut -d: -f7)
@@ -41,37 +61,42 @@ santa_check_user() {
   [ "$_uid" -ne 0 ] || santa_die "$1 has uid 0"
   [ "$_gid" -ne 0 ] || santa_die "$1 has primary group 0"
   [ "$_uid" -le "$_max" ] || santa_die "$1 (uid $_uid) is not a system account" "(system uids end at $_max)"
+  [ "$(santa_uid_count "$_uid")" -eq 1 ] || santa_die "$1 shares uid $_uid with another account"
   case $_sh in
     */nologin|*/false) ;;
     *) santa_die "$1 has an interactive shell: $_sh" ;;
   esac
+  _pg=$(santa_gid "$1")
+  [ -n "$_pg" ] && [ "$_pg" = "$_gid" ] || santa_die "the primary group of $1 is not the group $1"
 }
 
-santa_check_group() {
-  _e=$(getent group "$1") || return 0
-  _gid=$(echo "$_e" | cut -d: -f3)
-  [ "$_gid" -ne 0 ] || santa_die "group $1 has gid 0"
-  [ "$_gid" -le "$(santa_sys_max)" ] || santa_die "group $1 (gid $_gid) is not a system group"
-}
-
-# Cross-identity boundary: the serving identity is distinct from the
-# management identity and cannot reach the management socket group.
+# Cross-identity boundary, for existing accounts, groups and memberships
+# (also leftovers of an earlier failed installation), checked before any
+# change: identities are distinct; the serving identity has no
+# supplementary group and cannot reach the management socket group; the
+# management identity has no supplementary group other than santa-admin.
 santa_check_boundary() {
-  santa_check_user "$SANTA_MANAGE"; santa_check_user "$SANTA_SERVE"; santa_check_group "$SANTA_ADMIN"
+  for _g in "$SANTA_ADMIN" "$SANTA_MANAGE" "$SANTA_SERVE"; do santa_check_group "$_g"; done
+  santa_check_user "$SANTA_MANAGE"; santa_check_user "$SANTA_SERVE"
   _mu=$(santa_uid "$SANTA_MANAGE"); _su=$(santa_uid "$SANTA_SERVE")
   if [ -n "$_mu" ] && [ -n "$_su" ] && [ "$_mu" = "$_su" ]; then
     santa_die "$SANTA_MANAGE and $SANTA_SERVE share uid $_mu"
   fi
-  _ag=$(santa_gid "$SANTA_ADMIN")
-  if [ -n "$_su" ] && [ -n "$_ag" ]; then
-    [ "$(santa_gid_of_user "$SANTA_SERVE")" != "$_ag" ] || santa_die "$SANTA_SERVE has primary group $SANTA_ADMIN" "(the management socket group)"
-    case ",$(getent group "$SANTA_ADMIN" | cut -d: -f4)," in
-      *",$SANTA_SERVE,"*) santa_die "$SANTA_SERVE is a member of $SANTA_ADMIN" "(the management socket group)" ;;
-    esac
-  fi
-  if [ -n "$_su" ] && [ -n "$_mu" ] && [ "$(santa_gid_of_user "$SANTA_SERVE")" = "$(santa_gid_of_user "$SANTA_MANAGE")" ]; then
-    santa_die "$SANTA_SERVE and $SANTA_MANAGE share a primary group"
-  fi
+  _ag=$(santa_gid "$SANTA_ADMIN"); _mg=$(santa_gid "$SANTA_MANAGE"); _sg=$(santa_gid "$SANTA_SERVE")
+  for _p in "$_ag:$_mg" "$_ag:$_sg" "$_mg:$_sg"; do
+    case $_p in :*|*:) continue ;; esac
+    [ "${_p%%:*}" != "${_p#*:}" ] || santa_die "the groups $SANTA_ADMIN, $SANTA_MANAGE and" "$SANTA_SERVE must have distinct gids"
+  done
+  _x=$(santa_member_of "$SANTA_SERVE" | tr '\n' ' ')
+  [ -z "$_x" ] || santa_die "$SANTA_SERVE is a member of: $_x" "(the serving identity has no supplementary groups)"
+  _x=$(santa_member_of "$SANTA_MANAGE" | grep -vx "$SANTA_ADMIN" | tr '\n' ' ')
+  [ -z "$_x" ] || santa_die "$SANTA_MANAGE is a member of: $_x" "(allowed: $SANTA_ADMIN only)"
+  # A group of a missing account is reused only if it has no members.
+  for _g in "$SANTA_MANAGE" "$SANTA_SERVE"; do
+    if ! getent passwd "$_g" >/dev/null && getent group "$_g" >/dev/null; then
+      [ -z "$(getent group "$_g" | cut -d: -f4)" ] || santa_die "group $_g has members but no account $_g"
+    fi
+  done
 }
 
 # State paths: <path> <owner> <mode>. Existing paths are validated, never
@@ -109,21 +134,26 @@ santa_nologin() {
 }
 
 # Creates missing accounts only; existing ones are validated and reused
-# unchanged (santa_check_boundary runs first and again afterwards).
+# unchanged. Every precondition is checked first (santa_check_boundary), so
+# a refusal changes nothing; a failure of useradd/groupadd/usermod itself
+# can leave the groups or accounts created before it (NF-2, documented in
+# OPERATIONS.md section 2.0).
 santa_create_accounts() {
   santa_check_boundary
   _nl=$(santa_nologin)
   getent group "$SANTA_ADMIN" >/dev/null || groupadd --system "$SANTA_ADMIN"
-  if ! getent passwd "$SANTA_MANAGE" >/dev/null; then
-    useradd --system --user-group --no-create-home --home-dir /var/lib/santa --shell "$_nl" \
-      --comment "Santa repository management" "$SANTA_MANAGE"
-    usermod -a -G "$SANTA_ADMIN" "$SANTA_MANAGE"
-  fi
-  if ! getent passwd "$SANTA_SERVE" >/dev/null; then
-    useradd --system --user-group --no-create-home --home-dir /nonexistent --shell "$_nl" \
-      --comment "Santa public distribution" "$SANTA_SERVE"
-  fi
-  santa_check_boundary
+  for _u in "$SANTA_MANAGE" "$SANTA_SERVE"; do
+    getent passwd "$_u" >/dev/null && continue
+    case $_u in
+      "$SANTA_MANAGE") _h=/var/lib/santa; _c="Santa repository management" ;;
+      *) _h=/nonexistent; _c="Santa public distribution" ;;
+    esac
+    # A leftover group of the same name (validated above) is reused.
+    getent group "$_u" >/dev/null || groupadd --system "$_u"
+    useradd --system --gid "$_u" --no-create-home --home-dir "$_h" --shell "$_nl" --comment "$_c" "$_u"
+    [ "$_u" != "$SANTA_MANAGE" ] || usermod -a -G "$SANTA_ADMIN" "$SANTA_MANAGE"
+  done
+  ( santa_die() { santa_fail "$@"; }; santa_check_boundary )
 }
 
 # Creates missing state directories (one level each, never through a link);

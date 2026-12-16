@@ -86,6 +86,10 @@ S draft add tools stable "$D" >/dev/null && SN=$(S --json snapshot create tools 
 systemctl start santa-serve.service || die "start serve: $(journalctl -u santa-serve -n 20 --no-pager)"
 wait_active santa-serve.service && wait_http || die "serve not ready"
 eq "published manifest served" "$(http /generic/tools/stable/manifest.json)" 200
+# NF-4: under the packaged unit santa serve must use openat2 on kernels
+# >= 5.6 (a seccomp filter of the unit must not force the fallback walk).
+mode=$(journalctl -u santa-serve.service --no-pager -o cat 2>/dev/null | grep -o '"containment":"[a-z0-9-]*"' | tail -1)
+eq "serve containment mode under the packaged unit (kernel $(uname -r))" "$mode" '"containment":"openat2-resolve-beneath"'
 
 section "3. effective identities and privileges"
 MP=$(mainpid santa-manage.service); SP=$(mainpid santa-serve.service)

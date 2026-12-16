@@ -30,6 +30,10 @@ pub struct ServeState {
     root_path: PathBuf,
     /// `openat2(RESOLVE_BENEATH)` is available (Linux >= 5.6, not filtered).
     beneath: bool,
+    /// The resolved location of opened files can be read from
+    /// `/proc/self/fd` (mandatory in `openat2` mode; used by the fallback
+    /// walk as its completion check whenever available).
+    proc_fd: bool,
     health: String,
 }
 
@@ -132,20 +136,61 @@ const WALK_MAX_LINKS: usize = 40;
 /// Most path components processed in one lookup (bounds link expansion).
 const WALK_MAX_STEPS: usize = 4096;
 
+/// Identity of a directory or file: `(st_dev, st_ino)`.
+fn fd_id(fd: &OwnedFd) -> std::io::Result<(u64, u64)> {
+    let st = rustix::fs::fstat(fd)?;
+    Ok((st.st_dev as u64, st.st_ino as u64))
+}
+
+/// Opens the kernel's parent of `dir` and accepts it only if it is the
+/// directory `expected` recorded by the walk; otherwise `dir` was moved
+/// (or replaced) since the walk entered it.
+fn parent_if(dir: &OwnedFd, expected: (u64, u64)) -> std::io::Result<OwnedFd> {
+    use rustix::fs::{Mode, OFlags};
+    let p = rustix::fs::openat(
+        dir,
+        "..",
+        OFlags::PATH | OFlags::DIRECTORY | OFlags::CLOEXEC,
+        Mode::empty(),
+    )?;
+    if fd_id(&p)? != expected {
+        return Err(rustix::io::Errno::XDEV.into());
+    }
+    Ok(p)
+}
+
 /// Fallback containment when `openat2` is unavailable (old kernels,
-/// seccomp filters, qemu-user): a userspace equivalent of
-/// `RESOLVE_BENEATH | RESOLVE_NO_MAGICLINKS`. Every component is resolved
-/// relative to a directory descriptor already held, with `O_NOFOLLOW`;
-/// symbolic links are read from the opened link itself and expanded by
-/// this walk; `..` pops this walk's own stack and can never go above the
-/// root; absolute links are refused. A concurrent rename can therefore make
-/// a lookup fail, but never resolve outside the root (review finding F-1,
-/// v0.1.1: the v0.1.0 canonicalize-then-open fallback could). Returns the
-/// file and the resolved components below the root.
+/// seccomp filters, qemu-user): a userspace counterpart of
+/// `RESOLVE_BENEATH | RESOLVE_NO_MAGICLINKS`.
+///
+/// * Every component is opened relative to the directory the walk is in,
+///   with `O_NOFOLLOW` (intermediate components as `O_PATH`); symbolic
+///   links are read from the opened link and expanded by the walk;
+///   absolute links are refused (`EXDEV`); at most 40 links, 4,096 steps.
+/// * The walk records the identity `(st_dev, st_ino)` of every directory it
+///   descends into, but holds only the descriptor of the current directory
+///   (review NF-12: constant descriptor use at any depth). `..` opens the
+///   kernel's parent of the current directory and is accepted only if it is
+///   the recorded parent, so a directory moved out of the tree cannot lead
+///   out of it, and `..` never goes above the root.
+/// * Completion check (review NF-5, like the kernel's `path_is_under` at
+///   the end of a scoped lookup): after the final open, the final name must
+///   still refer to the opened file and the chain of `..` from the final
+///   directory must lead through the recorded ancestors to the root. A
+///   file that is not inside the published tree at that moment is refused.
+///
+/// A concurrent rename can make a lookup fail (404); the object served is
+/// inside the published root when the lookup completes (review finding
+/// F-1, v0.1.1: the v0.1.0 canonicalize-then-open fallback served objects
+/// outside it). Returns the file and the resolved components below the
+/// root.
 fn open_walk(root: &OwnedFd, rel: &str) -> std::io::Result<(std::fs::File, Vec<String>)> {
-    use rustix::fs::{FileType, Mode, OFlags};
+    use rustix::fs::{AtFlags, FileType, Mode, OFlags};
     use rustix::io::Errno;
-    let mut stack: Vec<(OwnedFd, String)> = Vec::new();
+    let root_id = fd_id(root)?;
+    // Directories below the root on the current path: (identity, name).
+    let mut stack: Vec<((u64, u64), String)> = Vec::new();
+    let mut cur: Option<OwnedFd> = None; // None: at the root
     let mut pending: std::collections::VecDeque<String> = rel
         .split('/')
         .filter(|c| !c.is_empty())
@@ -181,17 +226,21 @@ fn open_walk(root: &OwnedFd, rel: &str) -> std::io::Result<(std::fs::File, Vec<S
             continue;
         }
         if comp == ".." {
-            if stack.pop().is_none() {
+            let Some(here) = cur.take() else {
                 return Err(Errno::XDEV.into()); // would escape the root
-            }
+            };
+            stack.pop();
+            let expected = stack.last().map(|(id, _)| *id).unwrap_or(root_id);
+            let parent = parent_if(&here, expected)?;
+            cur = (!stack.is_empty()).then_some(parent);
             continue;
         }
-        let cur: &OwnedFd = stack.last().map(|(f, _)| f).unwrap_or(root);
+        let dir: &OwnedFd = cur.as_ref().unwrap_or(root);
         if pending.is_empty() {
             // Final component: opened for reading without following a link,
-            // directly below a directory of this walk.
+            // directly below the current directory of this walk.
             match rustix::fs::openat(
-                cur,
+                dir,
                 comp.as_str(),
                 OFlags::RDONLY
                     | OFlags::NOFOLLOW
@@ -201,12 +250,36 @@ fn open_walk(root: &OwnedFd, rel: &str) -> std::io::Result<(std::fs::File, Vec<S
                 Mode::empty(),
             ) {
                 Ok(fd) => {
+                    // Completion check: the name still refers to this file
+                    // and its directory is still below the root.
+                    let st = rustix::fs::statat(dir, comp.as_str(), AtFlags::SYMLINK_NOFOLLOW)?;
+                    if (st.st_dev as u64, st.st_ino as u64) != fd_id(&fd)? {
+                        return Err(Errno::XDEV.into());
+                    }
+                    if let Some(c) = cur.as_ref() {
+                        if fd_id(c)? != stack.last().map(|(id, _)| *id).unwrap_or(root_id) {
+                            return Err(Errno::XDEV.into());
+                        }
+                        let mut up = parent_if(
+                            c,
+                            stack
+                                .iter()
+                                .rev()
+                                .nth(1)
+                                .map(|(id, _)| *id)
+                                .unwrap_or(root_id),
+                        )?;
+                        for i in (0..stack.len().saturating_sub(1)).rev() {
+                            let expected = if i == 0 { root_id } else { stack[i - 1].0 };
+                            up = parent_if(&up, expected)?;
+                        }
+                    }
                     let mut names: Vec<String> = stack.into_iter().map(|(_, n)| n).collect();
                     names.push(comp);
                     return Ok((std::fs::File::from(fd), names));
                 }
                 Err(Errno::LOOP) => {
-                    let t = rustix::fs::readlinkat(cur, comp.as_str(), Vec::new())?;
+                    let t = rustix::fs::readlinkat(dir, comp.as_str(), Vec::new())?;
                     expand(t, &mut pending, &mut links)?;
                 }
                 Err(e) => return Err(e.into()),
@@ -215,13 +288,17 @@ fn open_walk(root: &OwnedFd, rel: &str) -> std::io::Result<(std::fs::File, Vec<S
             // Intermediate component: an O_PATH handle of exactly the object
             // the name refers to now; a link is read from that handle.
             let fd = rustix::fs::openat(
-                cur,
+                dir,
                 comp.as_str(),
                 OFlags::PATH | OFlags::NOFOLLOW | OFlags::CLOEXEC,
                 Mode::empty(),
             )?;
-            match FileType::from_raw_mode(rustix::fs::fstat(&fd)?.st_mode) {
-                FileType::Directory => stack.push((fd, comp)),
+            let st = rustix::fs::fstat(&fd)?;
+            match FileType::from_raw_mode(st.st_mode) {
+                FileType::Directory => {
+                    stack.push(((st.st_dev as u64, st.st_ino as u64), comp));
+                    cur = Some(fd);
+                }
                 FileType::Symlink => {
                     let t = rustix::fs::readlinkat(&fd, "", Vec::new())?;
                     expand(t, &mut pending, &mut links)?;
@@ -235,28 +312,34 @@ fn open_walk(root: &OwnedFd, rel: &str) -> std::io::Result<(std::fs::File, Vec<S
 }
 
 fn open_contained(st: &ServeState, rel: &str) -> std::io::Result<std::fs::File> {
-    if st.beneath {
-        let f = open_beneath(&st.root, rel)?;
-        // R-17: like the fallback, refuse files whose resolved location has a
-        // dot component other than the leading `.generations` (e.g. an
+    let (f, names) = if st.beneath {
+        (open_beneath(&st.root, rel)?, None)
+    } else {
+        let (f, names) = open_walk(&st.root, rel)?;
+        (f, Some(names))
+    };
+    if st.proc_fd {
+        // Where the opened file is NOW, computed by the kernel in one
+        // consistent snapshot: it must be below the published root (the
+        // fallback's atomic completion check, review NF-5) and, R-17, have
+        // no dot component other than the leading `.generations` (e.g. an
         // in-tree link into `.staging`). Fails closed if it cannot be read.
         use std::os::fd::AsRawFd;
         let resolved = std::fs::read_link(format!("{PROC_FD}/{}", f.as_raw_fd()))?;
         let rest = resolved
             .strip_prefix(&st.root_path)
             .map_err(|_| std::io::Error::from(std::io::ErrorKind::PermissionDenied))?;
-        if dot_component_outside_generations(rest) {
+        if rest.as_os_str().is_empty() || dot_component_outside_generations(rest) {
             return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
         }
-        Ok(f)
-    } else {
-        let (f, names) = open_walk(&st.root, rel)?;
+    }
+    if let Some(names) = names {
         let rest: PathBuf = names.iter().collect();
         if dot_component_outside_generations(&rest) {
             return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
         }
-        Ok(f)
     }
+    Ok(f)
 }
 
 /// Where the kernel exposes the resolved path of open descriptors. Linux
@@ -295,13 +378,28 @@ fn dot_component_outside_generations(rest: &Path) -> bool {
     })
 }
 
-fn openat2_supported(root: &OwnedFd) -> bool {
+/// Startup probe: `Ok(true)` = `openat2` usable, `Ok(false)` = not
+/// available here (`ENOSYS`: old kernel or seccomp filter; `EPERM`,
+/// `EOPNOTSUPP`: filtered), the only conditions that select the fallback
+/// walk (review NF-13). Any other error (e.g. `EMFILE`, `EACCES`) refuses to
+/// start rather than silently changing the containment mode. A resolution
+/// race (`EAGAIN` on every attempt) proves that `openat2` exists (MB-2).
+fn openat2_probe(root: &OwnedFd) -> std::io::Result<bool> {
     match open_beneath(root, ".") {
-        Ok(_) => true,
-        // A resolution race proves that openat2 exists; it is never a reason
-        // to select the weaker canonical-path fallback (MB-2).
-        Err(e) => retry_exhausted(&e),
+        Ok(_) => Ok(true),
+        Err(e) if retry_exhausted(&e) => Ok(true),
+        Err(e) => match e.raw_os_error().map(rustix::io::Errno::from_raw_os_error) {
+            Some(
+                rustix::io::Errno::NOSYS | rustix::io::Errno::PERM | rustix::io::Errno::OPNOTSUPP,
+            ) => Ok(false),
+            _ => Err(e),
+        },
     }
+}
+
+#[cfg(test)]
+fn openat2_supported(root: &OwnedFd) -> bool {
+    openat2_probe(root).unwrap_or(false)
 }
 
 /// Attempts per lookup when `openat2` reports a resolution race.
@@ -695,10 +793,18 @@ pub(crate) async fn accept_backoff() {
 pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
     let root = check_root(&cfg)?;
     let fd = open_root(&root)?;
-    let beneath = openat2_supported(&fd);
-    if beneath {
+    let beneath = openat2_probe(&fd).map_err(|e| {
+        Error::invalid(
+            "containment_probe_failed",
+            format!("openat2 containment probe failed ({e}); refusing to start"),
+        )
+    })?;
+    let proc_fd = if beneath {
         check_fd_resolution(&fd, &root, PROC_FD)?;
-    }
+        true
+    } else {
+        check_fd_resolution(&fd, &root, PROC_FD).is_ok()
+    };
     if !beneath {
         crate::log::warn(
             "serve",
@@ -710,6 +816,7 @@ pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
         root: fd,
         root_path: root.clone(),
         beneath,
+        proc_fd,
         health: cfg.health_path.clone(),
     });
     // One registry for all public listeners: plain and TLS share capacity.
@@ -744,7 +851,7 @@ pub async fn run_serve(cfg: ServeConfig) -> Result<()> {
     crate::log::info(
         "serve",
         "listening",
-        serde_json::json!({"listen": cfg.listen, "containment": if beneath { "openat2-resolve-beneath" } else { "beneath-walk-fallback" }, "tls": cfg.tls.as_ref().map(|t| t.listen.clone()), "root": root.display().to_string()}),
+        serde_json::json!({"listen": cfg.listen, "containment": if beneath { "openat2-resolve-beneath" } else { "beneath-walk-fallback" }, "completion_check": if proc_fd { "procfs" } else { "descriptor-chain" }, "tls": cfg.tls.as_ref().map(|t| t.listen.clone()), "root": root.display().to_string()}),
     );
     let limits = Arc::new(cfg.limits.clone());
     let mut tasks = Vec::new();
@@ -1125,6 +1232,7 @@ mod tests {
                 root: open_root(&root).unwrap(),
                 root_path: root.clone(),
                 beneath,
+                proc_fd: true,
                 health: String::new(),
             };
             let mut f = open_contained(&st, "apt/r/c/dists/InRelease").unwrap();
@@ -1205,6 +1313,211 @@ mod tests {
         swapper.join().unwrap();
         assert_eq!(leaked, 0, "outside content served by the fallback walk");
         assert!(inside > 0);
+    }
+
+    /// NF-5 (review of rc.1): a directory the walk has entered is moved out
+    /// of the root before the final open. Deterministic part: a lookup
+    /// through a directory that is outside at completion is refused, and
+    /// `..` from a moved directory cannot lead outside.
+    #[test]
+    fn walk_refuses_directories_moved_out_of_the_root() {
+        let d = tempfile::tempdir().unwrap();
+        let base = std::fs::canonicalize(d.path()).unwrap();
+        let root = base.join("pub");
+        std::fs::create_dir_all(root.join("g/mv/sub")).unwrap();
+        std::fs::create_dir_all(base.join("outside")).unwrap();
+        std::fs::write(root.join("g/mv/sub/a.txt"), b"inside").unwrap();
+        let fd = open_root(&root).unwrap();
+        // Hold "g/mv/sub" the way the walk does, then move "mv" out.
+        let held = rustix::fs::openat(
+            &fd,
+            "g/mv/sub",
+            rustix::fs::OFlags::PATH | rustix::fs::OFlags::DIRECTORY,
+            rustix::fs::Mode::empty(),
+        )
+        .unwrap();
+        let ids = [fd_id(
+            &rustix::fs::openat(
+                &fd,
+                "g",
+                rustix::fs::OFlags::PATH,
+                rustix::fs::Mode::empty(),
+            )
+            .unwrap(),
+        )
+        .unwrap()];
+        std::fs::rename(root.join("g/mv"), base.join("outside/mv")).unwrap();
+        // The recorded parent chain no longer holds.
+        let p = rustix::fs::openat(
+            &held,
+            "..",
+            rustix::fs::OFlags::PATH | rustix::fs::OFlags::DIRECTORY,
+            rustix::fs::Mode::empty(),
+        )
+        .unwrap();
+        assert!(
+            parent_if(&p, ids[0]).is_err(),
+            "moved directory still accepted below the root"
+        );
+        assert!(open_walk(&fd, "g/mv/sub/a.txt").is_err());
+        std::fs::rename(base.join("outside/mv"), root.join("g/mv")).unwrap();
+        assert!(open_walk(&fd, "g/mv/sub/a.txt").is_ok());
+        assert!(open_walk(&fd, "g/mv/sub/../sub/a.txt").is_ok());
+    }
+
+    /// NF-5 race (the reviewer's moved-directory probe as a unit test): a
+    /// file that exists in `g/mv` only while `mv` is outside the root must
+    /// never be served (the rc.1 walk served it; openat2 never does).
+    #[test]
+    fn walk_never_serves_files_placed_while_a_directory_is_outside() {
+        let d = tempfile::tempdir().unwrap();
+        let base = std::fs::canonicalize(d.path()).unwrap();
+        let root = base.join("pub");
+        std::fs::create_dir_all(root.join("g/mv")).unwrap();
+        std::fs::write(root.join("g/mv/a.txt"), b"inside").unwrap();
+        std::fs::create_dir_all(base.join("outside")).unwrap();
+        std::fs::write(base.join("outside/staged.txt"), b"NEVER-INSIDE").unwrap();
+        // The fallback mode as `santa serve` runs it (walk + procfs
+        // completion check).
+        let st = ServeState {
+            root: open_root(&root).unwrap(),
+            root_path: root.clone(),
+            beneath: false,
+            proc_fd: true,
+            health: String::new(),
+        };
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let mover = {
+            let (stop, base) = (stop.clone(), base.clone());
+            std::thread::spawn(move || {
+                while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                    let _ = std::fs::rename(base.join("pub/g/mv"), base.join("outside/mv"));
+                    let _ = std::fs::rename(
+                        base.join("outside/staged.txt"),
+                        base.join("outside/mv/x.txt"),
+                    );
+                    let _ = std::fs::rename(
+                        base.join("outside/mv/x.txt"),
+                        base.join("outside/staged.txt"),
+                    );
+                    let _ = std::fs::rename(base.join("outside/mv"), base.join("pub/g/mv"));
+                }
+            })
+        };
+        let mut leaked = 0;
+        for _ in 0..40_000 {
+            if let Ok(mut f) = open_contained(&st, "g/mv/x.txt") {
+                let mut b = Vec::new();
+                std::io::Read::read_to_end(&mut f, &mut b).unwrap();
+                if b == b"NEVER-INSIDE" {
+                    leaked += 1;
+                }
+            }
+        }
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        mover.join().unwrap();
+        assert_eq!(
+            leaked, 0,
+            "the walk served a file that was never inside the root"
+        );
+    }
+
+    /// Differential test (adapted from the independent review of rc.1):
+    /// random trees with directories, files and links (relative, absolute,
+    /// `..`, chains, loops). The walk must never open an object that
+    /// `openat2(RESOLVE_BENEATH | RESOLVE_NO_MAGICLINKS)` refuses, and where
+    /// both open something it must be the same object.
+    #[test]
+    fn walk_never_opens_what_openat2_refuses() {
+        use std::os::unix::fs::MetadataExt;
+        let probe = tempfile::tempdir().unwrap();
+        if !openat2_supported(&open_root(probe.path()).unwrap()) {
+            return; // needs openat2 as the reference
+        }
+        struct Rng(u64);
+        impl Rng {
+            fn next(&mut self) -> u64 {
+                self.0 ^= self.0 << 13;
+                self.0 ^= self.0 >> 7;
+                self.0 ^= self.0 << 17;
+                self.0
+            }
+            fn pick<'a>(&mut self, v: &'a [&'a str]) -> &'a str {
+                v[(self.next() % v.len() as u64) as usize]
+            }
+        }
+        let names = ["a", "b", "c", "l1", "l2", "x"];
+        let targets = [
+            "a",
+            "b",
+            "../a",
+            "../../a",
+            "../../../outside",
+            "..",
+            ".",
+            "/etc",
+            "/tmp",
+            "a/b",
+            "../b/c",
+            "l1",
+            "l2",
+            "x",
+            "a/../b",
+            "./a",
+            "../../outside/s.txt",
+            "b/../../..",
+            "c/x",
+            "../l1",
+        ];
+        let (mut both, mut walk_only, mut mismatch) = (0u64, 0u64, 0u64);
+        let mut rng = Rng(0x5eed_2026_1216);
+        for _tree in 0..600 {
+            let d = tempfile::tempdir().unwrap();
+            let base = std::fs::canonicalize(d.path()).unwrap();
+            let root = base.join("pub");
+            std::fs::create_dir(&root).unwrap();
+            std::fs::create_dir(base.join("outside")).unwrap();
+            std::fs::write(base.join("outside/s.txt"), b"SECRET").unwrap();
+            let mut dirs = vec![root.clone()];
+            for _ in 0..14 {
+                let parent = dirs[(rng.next() % dirs.len() as u64) as usize].clone();
+                let n = parent.join(rng.pick(&names));
+                if n.symlink_metadata().is_ok() {
+                    continue;
+                }
+                match rng.next() % 4 {
+                    0 if parent.components().count() < root.components().count() + 3 => {
+                        std::fs::create_dir(&n).unwrap();
+                        dirs.push(n);
+                    }
+                    1 => std::fs::write(&n, b"inside").unwrap(),
+                    _ => std::os::unix::fs::symlink(rng.pick(&targets), &n).unwrap(),
+                }
+            }
+            let fd = open_root(&root).unwrap();
+            for _ in 0..60 {
+                let k = 1 + rng.next() % 5;
+                let p = (0..k)
+                    .map(|_| rng.pick(&names))
+                    .collect::<Vec<_>>()
+                    .join("/");
+                match (open_beneath(&fd, &p), open_walk(&fd, &p)) {
+                    (Ok(a), Ok((b, _))) => {
+                        let (ma, mb) = (a.metadata().unwrap(), b.metadata().unwrap());
+                        if (ma.dev(), ma.ino()) == (mb.dev(), mb.ino()) {
+                            both += 1;
+                        } else {
+                            mismatch += 1;
+                        }
+                    }
+                    (Err(_), Ok(_)) => walk_only += 1,
+                    _ => {}
+                }
+            }
+        }
+        assert_eq!(walk_only, 0, "walk opened objects openat2 refuses");
+        assert_eq!(mismatch, 0, "walk and openat2 opened different objects");
+        assert!(both > 0);
     }
 
     /// The walk mirrors RESOLVE_BENEATH | RESOLVE_NO_MAGICLINKS: relative
