@@ -1,0 +1,7 @@
+scanner: gitleaks v8.28.0 (ghcr.io/gitleaks/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854)
+object format: sha256
+scope: history reachable from d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293 (79 commits, 0 merges; merge commits scanned against each parent); other refs excluded
+2:25PM INF 79 commits scanned.
+2:25PM INF scanned ~4361484 bytes (4.36 MB) in 1.23s
+2:25PM INF no leaks found
+result: no leaks found

@@ -1,0 +1,26 @@
+# cosign v3.1.6; candidate identity release.yml@refs/heads/implementation-v011; commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293
+PASS: candidate set verifies online with the candidate identity (labelled NON-PRODUCTION)
+FAIL: offline positive
+no way to run offline (unshare)
+PASS: modified standalone binary -> rejected (digest mismatch: santa-0.1.1-x86_64-linux-musl)
+PASS: modified DEB package -> rejected (digest mismatch: santa_0.1.1_amd64.deb)
+PASS: modified RPM package -> rejected (digest mismatch: santa-0.1.1-1.aarch64.rpm)
+PASS: modified SHA256SUMS -> rejected (Sigstore verification)
+PASS: modified provenance (commit re-pointed) -> rejected (digest mismatch: provenance.json)
+PASS: missing signature bundle -> rejected (missing asset SHA256SUMS.sigstore.json)
+PASS: missing payload asset -> rejected (missing asset santa_0.1.1_arm64.deb.spdx.json)
+PASS: extra unsigned payload -> rejected (unexpected file santa-0.1.1-extra-payload)
+PASS: duplicate manifest entry (signed) -> rejected (duplicate entry)
+PASS: unsafe manifest name (signed) -> rejected (unsafe file name)
+PASS: manifest omits an asset (signed) -> rejected (covers ['provenance.json'] differently)
+PASS: manifest lists an absent asset (signed) -> rejected (covers ['santa-unlisted-extra'] differently)
+PASS: valid signature of another identity (candidate ref) under the production policy -> rejected (Sigstore verification)
+PASS: wrong ref (another branch) -> rejected (Sigstore verification)
+PASS: control: the other-issuer bundle is itself a valid Sigstore signature
+PASS: valid signature from another repository and OIDC issuer -> rejected (Sigstore verification)
+PASS: untrusted root (trusted root without the issuing Fulcio CA) -> rejected (Sigstore verification)
+PASS: invalid transparency evidence (inclusion proof altered) -> rejected (Sigstore verification)
+PASS: wrong source commit -> rejected (Sigstore verification)
+PASS: replay as a newer release (same signed set claimed as 0.1.1.9) -> rejected (missing asset)
+PASS: replay with renamed assets (claimed as 0.9.9) -> rejected (covers ['santa-0.1.1-1.aarch64.rpm', 'santa-0.1.1-1.aarch64.rpm.spdx.json', 'santa-0.1.1-1.x86_64.rpm', 'santa-0.1.1-1.x86_64.rpm.spdx.json', 'santa-0.1.1-aarch64-linux-musl', 'santa-0.1.1-aarch64-linux-musl.spdx.json', 'santa-0.1.1-x86_64-linux-musl', 'santa-0.1.1-x86_64-linux-musl.spdx.json', 'santa-0.9.9-1.aarch64.rpm', 'santa-0.9.9-1.aarch64.rpm.spdx.json', 'santa-0.9.9-1.x86_64.rpm', 'santa-0.9.9-1.x86_64.rpm.spdx.json', 'santa-0.9.9-aarch64-linux-musl', 'santa-0.9.9-aarch64-linux-musl.spdx.json', 'santa-0.9.9-x86_64-linux-musl', 'santa-0.9.9-x86_64-linux-musl.spdx.json', 'santa_0.1.1_amd64.deb', 'santa_0.1.1_amd64.deb.spdx.json', 'santa_0.1.1_arm64.deb', 'santa_0.1.1_arm64.deb.spdx.json', 'santa_0.9.9_amd64.deb', 'santa_0.9.9_amd64.deb.spdx.json', 'santa_0.9.9_arm64.deb', 'santa_0.9.9_arm64.deb.spdx.json'] differently)
+release verification: 22 passed, 1 failed

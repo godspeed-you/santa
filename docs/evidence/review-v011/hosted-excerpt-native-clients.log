@@ -1,0 +1,27 @@
+# excerpt: hosted job native-clients (job 153380960775): MB-1, containment, availability
+RESULT: debian:12 passed
+RESULT: debian:13 passed
+RESULT: ubuntu:22.04 passed
+RESULT: ubuntu:24.04 passed
+RESULT: almalinux:9 passed
+RESULT: almalinux:10 passed
+RESULT: fedora:43 passed
+RESULT: opensuse/leap:16.0 passed
+RESULT: PASS (13 checks)
+ok [real]: exit 0, RESULT: PASS (13 checks)
+ok [unexpected-success]: exit 1, RESULT: FAIL (5 of 13 checks failed)
+ok [wrong-reason]: exit 1, RESULT: FAIL (3 of 13 checks failed)
+ok [setup-failure]: exit 1, RESULT: FAIL (incomplete: the scenario did not run to completion; status 1)
+ok [incomplete]: exit 130, RESULT: FAIL (incomplete: the scenario did not run to completion; status 130)
+recovery-trust self-test: PASS (5 cases)
+RESULT: FAIL (5 of 13 checks failed)
+##[error]Process completed with exit code 1.
+echo "injected step outcome: failure"
+injected step outcome: failure
+  openat2: {"statuses": {"404": 16845, "200": 23155}, "non_expected_bodies": {}}
+  fallback: {"statuses": {"404": 17505, "200": 22495}, "non_expected_bodies": {}}
+containment in both modes: PASS
+{"test": "slow-read", "slow_clients": 4, "victim": "HTTP/1.1 200 OK", "elapsed_s": 5.0}
+{"test": "idle-keepalive", "closed_by_server": true, "after_s": 10.0, "configured_idle_timeout_secs": 30}
+{"test": "mgmt-reader-slow-body", "reader_connections": 4, "local_admin_status": "exit 0", "elapsed_s": 0.0}
+{"test": "mgmt-preauth-exhaustion", "unauthenticated_tcp_holders": 4, "local_admin_status": "exit 0", "elapsed_s": 0.0}

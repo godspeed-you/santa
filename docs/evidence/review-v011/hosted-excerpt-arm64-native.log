@@ -1,0 +1,21 @@
+# excerpt: hosted job arm64-native (run 49784098892, job 153380960898)
+Image: ubuntu-24.04-arm
+echo "runner: $(uname -m), $(nproc) CPUs (native)"
+runner: aarch64, 4 CPUs (native)
+# host aarch64 (linux/arm64); server platform native; client platform native; images resolved through tests/images.lock; clients on an internal network without Internet
+[server] server OS: Debian GNU/Linux 12 (bookworm) (aarch64)
+RESULT: debian:12 passed
+RESULT: debian:13 passed
+RESULT: ubuntu:22.04 passed
+RESULT: ubuntu:24.04 passed
+RESULT: almalinux:9 passed
+RESULT: almalinux:10 passed
+RESULT: fedora:43 passed
+RESULT: opensuse/leap:16.0 passed
+# host aarch64 (linux/arm64); server platform native; client platform native; images resolved through tests/images.lock; clients on an internal network without Internet
+[server] server OS: AlmaLinux 9.9 (Chartreuse Bobcat) (aarch64)
+RESULT: debian:13 passed
+RESULT: almalinux:9 passed
+tests/serve-containment-modes.sh dist/santa-*-aarch64-linux-musl
+containment in both modes: PASS
+RESULT: PASS (13 checks)

@@ -1,0 +1,17 @@
+nofilter: "containment":"openat2-resolve-beneath" 
+sysservice: "containment":"openat2-resolve-beneath" 
+filesystem: "containment":"openat2-resolve-beneath" 
+unitset: "containment":"openat2-resolve-beneath" 
+openat2 in @file-system: 1; in expanded @system-service: 0
+@system-service
+    # General system service operations
+    @aio
+    @basic-io
+    @chown
+    @default
+    @file-system
+    @io-event
+    @ipc
+    @keyring
+    @memlock
+    @network-io

@@ -1,0 +1,5 @@
+# binary santa-0.1.1-x86_64-linux-musl sha256 dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf; host 7.0.0-44-generic
+openat2 mode: "containment":"openat2-resolve-beneath"
+openat2 mode results: {"404:not found": 86103}
+fallback mode: "containment":"beneath-walk-fallback"
+fallback mode results: {"404:not found": 85347, "200:NEVER-INSIDE": 3974}

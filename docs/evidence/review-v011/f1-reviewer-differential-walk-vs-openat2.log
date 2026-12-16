@@ -1,0 +1,2 @@
+DIFFERENTIAL: both-same 17621, walk-only 0, kernel-only 1339, both-refused 161040, object-mismatch 0, kernel-only regular files 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 3.46s

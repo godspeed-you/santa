@@ -1,0 +1,9 @@
+ok [real]: exit 0, RESULT: PASS (13 checks)
+ok [unexpected-success]: exit 1, RESULT: FAIL (5 of 13 checks failed)
+ok [wrong-reason]: exit 1, RESULT: FAIL (3 of 13 checks failed)
+ok [setup-failure]: exit 1, RESULT: FAIL (incomplete: the scenario did not run to completion; status 1)
+ok [incomplete]: exit 130, RESULT: FAIL (incomplete: the scenario did not run to completion; status 130)
+recovery-trust self-test: PASS (5 cases)
+CI-identical injected step (bash -eo pipefail): exit 1
+RESULT: FAIL (5 of 13 checks failed)
+v0.1.0 recovery-trust.sh control: INCONCLUSIVE (exit 2 = the old script refused the reviewer's ad-hoc setup before running; not used as evidence)

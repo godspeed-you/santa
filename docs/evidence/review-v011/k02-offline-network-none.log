@@ -1,0 +1,23 @@
+Unable to find image 'python:3.14-slim' locally
+3.14-slim: Pulling from library/python
+7e02df976815: Pulling fs layer
+40748add9f4f: Pulling fs layer
+a5a6967a7392: Pulling fs layer
+fbad06553ea4: Pulling fs layer
+40748add9f4f: Already exists
+89bf8d924ce7: Download complete
+7e02df976815: Download complete
+374fab6718d5: Download complete
+fbad06553ea4: Download complete
+fbad06553ea4: Pull complete
+a5a6967a7392: Download complete
+7e02df976815: Pull complete
+a5a6967a7392: Pull complete
+Digest: sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+Status: Downloaded newer image for python:3.14-slim
+    lo
+ok: exact asset inventory (18 files)
+ok: SHA256SUMS signed by https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011 (issuer https://token.actions.githubusercontent.com, trigger push or workflow_dispatch, trusted root trusted_root.json, offline)
+ok: SHA256SUMS grammar and all 16 digests
+ok: provenance, build-info, SBOMs and package payloads bind commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293
+VERIFIED-NON-PRODUCTION: candidate identity https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011, commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293 (not a release authentication)

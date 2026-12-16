@@ -1,0 +1,13 @@
+# binary santa-0.1.1-x86_64-linux-musl sha256 dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf; host x86_64 7.0.0-44-generic
+mode openat2-resolve-beneath (host)
+  openat2: {"statuses": {"200": 22337, "404": 17663}, "non_expected_bodies": {}}
+  openat2: PASS no outside content, statuses within 200/404/503
+  openat2: serving process before: 3792 11; after: 4012 11
+  openat2: PASS bounded resources (RSS 4012 KiB < 64 MiB, descriptors 11 vs baseline 11)
+mode beneath-walk-fallback (container, seccomp openat2 -> ENOSYS)
+  fallback: {"statuses": {"404": 17639, "200": 22361}, "non_expected_bodies": {}}
+  fallback: PASS no outside content, statuses within 200/404/503
+  fallback: serving process before: 3724 11; after: 4016 11
+  fallback: PASS bounded resources (RSS 4016 KiB < 64 MiB, descriptors 11 vs baseline 11)
+containment in both modes: PASS
+rc=0

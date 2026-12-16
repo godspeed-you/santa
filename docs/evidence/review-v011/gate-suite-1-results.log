@@ -1,0 +1,31 @@
+     Running unittests src/lib.rs (<review-workdir>/target/debug/deps/santa-be64b661f06d49fc)
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+     Running unittests src/main.rs (<review-workdir>/target/debug/deps/santa-fec5eff91afafce9)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/availability.rs (<review-workdir>/target/debug/deps/availability-44db5d0e6b147624)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.63s
+     Running tests/backends.rs (<review-workdir>/target/debug/deps/backends-4a3670449edbfca7)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/contract.rs (<review-workdir>/target/debug/deps/contract-cf4326c2c264e636)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/crash.rs (<review-workdir>/target/debug/deps/crash-b4adc26d3212787d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.88s
+     Running tests/e2e.rs (<review-workdir>/target/debug/deps/e2e-8fd068c12b62c1ef)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+     Running tests/maintenance_v011.rs (<review-workdir>/target/debug/deps/maintenance_v011-388adba00a12b788)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+     Running tests/manager.rs (<review-workdir>/target/debug/deps/manager-08539c9c4783c433)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+     Running tests/properties.rs (<review-workdir>/target/debug/deps/properties-80a3746a17e9fe76)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+     Running tests/remediation_rc2.rs (<review-workdir>/target/debug/deps/remediation_rc2-3d60511949976f83)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.77s
+     Running tests/remediation_rc3.rs (<review-workdir>/target/debug/deps/remediation_rc3-3e92a4f21f77409e)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+     Running tests/review_rc2.rs (<review-workdir>/target/debug/deps/review_rc2-7df3ae0e732183e0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/review_rc3.rs (<review-workdir>/target/debug/deps/review_rc3-7f77d197e67aa282)
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.55s
+     Running tests/review_v010.rs (<review-workdir>/target/debug/deps/review_v010-1e7404bd237775a2)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

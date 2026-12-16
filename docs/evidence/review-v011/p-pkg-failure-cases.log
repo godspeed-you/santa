@@ -1,0 +1,56 @@
+case shell on Debian GNU/Linux 13 (trixie)
+santa: ERROR: santa-serve has an interactive shell: /bin/bash
+santa: ERROR: nothing was changed by this step;
+santa: ERROR: see /usr/share/doc/santa/OPERATIONS.md section 2
+dpkg: error processing archive /pkg/santa_0.1.1_amd64.deb (--install):
+ new santa package pre-installation script subprocess returned error exit status 1
+package manager exit status: 1; package state: install ok not-installed
+partial state: /usr/bin/santa=absent units=0 accounts: santa-serve  groups: santa-serve  dirs: 
+after removing the conflict and retrying: exit 0; state install ok installed; accounts santa-manage santa-serve 
+
+case symlink on Debian GNU/Linux 13 (trixie)
+santa: ERROR: /var/lib/santa/private is a symbolic link;
+santa: ERROR: custom layouts are adopted manually (OPERATIONS.md 2b)
+santa: ERROR: nothing was changed by this step;
+santa: ERROR: see /usr/share/doc/santa/OPERATIONS.md section 2
+dpkg: error processing archive /pkg/santa_0.1.1_amd64.deb (--install):
+ new santa package pre-installation script subprocess returned error exit status 1
+package manager exit status: 1; package state: install ok not-installed
+partial state: /usr/bin/santa=absent units=0 accounts:  groups:  dirs: /var/lib/santa/private 
+after removing the conflict and retrying: exit 0; state install ok installed; accounts santa-manage santa-serve 
+
+case leftover-group on Debian GNU/Linux 13 (trixie)
+dpkg: error processing package santa (--install):
+ installed santa package post-installation script subprocess returned error exit status 9
+package manager exit status: 1; package state: install ok half-configured
+partial state: /usr/bin/santa=present units=2 accounts: santa-manage  groups: santa-admin santa-serve santa-manage  dirs: /etc/santa 
+after removing the conflict and retrying: exit 0; state install ok installed; accounts santa-manage santa-serve 
+
+case shell on AlmaLinux 9.9 (Chartreuse Bobcat)
+santa: ERROR: santa-serve has an interactive shell: /bin/bash
+santa: ERROR: nothing was changed by this step;
+santa: ERROR: see /usr/share/doc/santa/OPERATIONS.md section 2
+error: %prein(santa-0.1.1-1.x86_64) scriptlet failed, exit status 1
+error: santa-0.1.1-1.x86_64: install failed
+package manager exit status: 1; package state: package santa is not installed
+partial state: /usr/bin/santa=absent units=0 accounts: santa-serve  groups: santa-serve  dirs: 
+after removing the conflict and retrying: exit 0; state santa-0.1.1-1.x86_64; accounts santa-manage santa-serve 
+
+case symlink on AlmaLinux 9.9 (Chartreuse Bobcat)
+santa: ERROR: /var/lib/santa/private is a symbolic link;
+santa: ERROR: custom layouts are adopted manually (OPERATIONS.md 2b)
+santa: ERROR: nothing was changed by this step;
+santa: ERROR: see /usr/share/doc/santa/OPERATIONS.md section 2
+error: %prein(santa-0.1.1-1.x86_64) scriptlet failed, exit status 1
+error: santa-0.1.1-1.x86_64: install failed
+package manager exit status: 1; package state: package santa is not installed
+partial state: /usr/bin/santa=absent units=0 accounts:  groups:  dirs: /var/lib/santa/private 
+after removing the conflict and retrying: exit 0; state santa-0.1.1-1.x86_64; accounts santa-manage santa-serve 
+
+case leftover-group on AlmaLinux 9.9 (Chartreuse Bobcat)
+error: %prein(santa-0.1.1-1.x86_64) scriptlet failed, exit status 9
+error: santa-0.1.1-1.x86_64: install failed
+package manager exit status: 1; package state: package santa is not installed
+partial state: /usr/bin/santa=absent units=0 accounts: santa-manage  groups: santa-admin santa-serve santa-manage  dirs: 
+after removing the conflict and retrying: exit 0; state santa-0.1.1-1.x86_64; accounts santa-manage santa-serve 
+

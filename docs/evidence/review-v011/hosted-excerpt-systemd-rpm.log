@@ -1,0 +1,12 @@
+# excerpt: hosted job systemd-rpm (job 153380960633)
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+ls -l /dev/kvm
+KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
+crw-rw-rw- 1 root kvm 10, 232 Dec 16 11:28 /dev/kvm
+### VM almalinux-9 (AlmaLinux-9-GenericCloud-9.9-20261130.x86_64.qcow2, sha256 8d1aefbea25472d141055c2aa0a9da383fae2a948d676de8a689b47f74c1ee5b), accel KVM, 2026-12-16T11:28:59Z
+# host: AlmaLinux 9.9 (Chartreuse Bobcat); kernel 5.14.0-741.27.1.el9_9.x86_64 x86_64; virtualization: kvm
+# systemd: systemd 252 (252-79.el9_9.1.alma.1); system state: running
+# package: santa-0.1.1-1.x86_64.rpm sha256 6ac7f23872f4f61e8c9bcd87e20901c078b64902f6af43ef5bddd12be3e9be0d; older test package: santa-0.1.1~rc0-1.x86_64.rpm
+RESULT: PASS (72 checks)
+### VM test exit status 0

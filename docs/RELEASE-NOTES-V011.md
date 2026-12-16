@@ -9,6 +9,36 @@ boundaries, resource budgets, catalog schema, configuration grammar, REST
 API and CLI are unchanged apart from the listed corrections; v0.1.0 data,
 configuration and trust material work unchanged.
 
+## Security correction (F-1) — users of v0.1.0 should upgrade
+
+v0.1.1 corrects a path-containment defect of `santa serve` that is present
+in v0.1.0. **Users of v0.1.0 are advised to upgrade to v0.1.1.**
+
+* **What:** when `openat2` is unavailable, `santa serve` resolves request
+  paths in its fallback mode. In v0.1.0 that fallback checked a
+  canonicalized path and then opened it again by name. A concurrent rename
+  that swaps a directory of the published tree with a symbolic link to a
+  directory outside it could make `santa serve` return a file from outside
+  the published tree to an anonymous client.
+* **Who is affected:** v0.1.0 deployments running in the fallback mode
+  (the log line `"containment":"canonical-fallback"`). This includes
+  deployments that use the documented v0.1.0 systemd unit: its
+  `RestrictSUIDSGID=yes` setting makes `openat2` unavailable to the service.
+  Kernels older than 5.6, seccomp filters without `openat2` and qemu-user
+  also select the fallback. The `openat2` mode is not affected.
+* **Prerequisite:** an identity other than the serving one with write
+  access to the published tree (normally the management identity, or root)
+  must perform the renames. Anonymous clients cannot trigger it on their
+  own.
+* **Exposure:** files readable by the serving identity outside the
+  published tree, for example its TLS private key. Repository metadata and
+  packages stay protected by their OpenPGP signatures.
+* **Correction:** the fallback now resolves every path component relative
+  to a directory descriptor it already holds, never follows a link with an
+  absolute target and never climbs above the published root with `..`.
+  A concurrent swap of a directory with a symbolic link can no longer
+  redirect a lookup out of the published tree.
+
 ## Verify before you install
 
 Release assets are authenticated by `SHA256SUMS.sigstore.json`, a Sigstore
@@ -69,10 +99,8 @@ adoption of a v0.1.0 standalone installation and removal:
 * `Last-Modified` is never later than `Date`; mutable metadata is
   revalidated by entity tag only, never by a date alone (RP-03).
 * Exhausted `openat2` lookup retries answer `503` instead of `404` (MB-2).
-* Fallback containment (kernels without `openat2`, seccomp filters,
-  qemu-user) is now race-free; in v0.1.0 a concurrent directory/symlink
-  swap in the published tree could make `santa serve` return a file
-  outside it (F-1; needs write access to the published tree).
+* Security: fallback path containment of `santa serve` corrected (F-1,
+  see "Security correction" above).
 * HTTP date parsing hardened against non-ASCII input (F-2).
 * Test and CI correctness: the recovery-trust test asserts every outcome
   (MB-1), the release secret scan covers exactly the tested commit's

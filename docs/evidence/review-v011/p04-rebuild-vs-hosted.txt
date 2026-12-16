@@ -1,0 +1,34 @@
+IDENTICAL build-info-aarch64.json 67f4082901ed0f6f5ea8a695c908d5cfa6b8eda1e3cf509da01d6b793d9f9f89
+IDENTICAL build-info-packages.json b1420f34b4b2e285e2f7ecb0071b9e6f185b2f78710d43d0f5178b96a1c76d08
+IDENTICAL build-info-x86_64.json db2274ce0a6bba9714381af6fac1305a67128aa6341734ff4fb00d4fcca34670
+DIFFERENT provenance.json 609af604c385e2878fb9a881378f133649785ac4df4639d6fa4246a0f8301b5f
+IDENTICAL santa-0.1.1-1.aarch64.rpm 45ae26e35a2546e678ccdcade7ceb3d1274dbe9ed36177441e1cb86222a0589d
+IDENTICAL santa-0.1.1-1.aarch64.rpm.spdx.json cec3cbd67fda44a6b9e2a13e24171852afd08ab1d41efe39c567b76b7a72f2de
+IDENTICAL santa-0.1.1-1.x86_64.rpm 6ac7f23872f4f61e8c9bcd87e20901c078b64902f6af43ef5bddd12be3e9be0d
+IDENTICAL santa-0.1.1-1.x86_64.rpm.spdx.json 36ff135d0c54f6915e1c8787f69643a622d435c56ebd1e116ac5e19b3569955a
+IDENTICAL santa-0.1.1-aarch64-linux-musl 73b6d7e7f7c7b493be894b4066e8faa4e20ba15c716dd58fb726b4a0d391404b
+IDENTICAL santa-0.1.1-aarch64-linux-musl.spdx.json 0524a09efb21d374f0e64960a8c4d74106cb03040c8b4ee8b8bbd4b6181dbfcb
+IDENTICAL santa-0.1.1-x86_64-linux-musl dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+IDENTICAL santa-0.1.1-x86_64-linux-musl.spdx.json 5ef127a90390e77398ea97a62ebeef706573a45e725b07508fd4a3f6c40d200a
+IDENTICAL santa_0.1.1_amd64.deb 0837143e2f4d67d2a542d0ef4df775304d916dd91a80996ff99b9b833a1658dc
+IDENTICAL santa_0.1.1_amd64.deb.spdx.json 25cb07d66deccd61ec796e8e35c63299f99beb17c6a5cd413b7ac97a9336c18c
+IDENTICAL santa_0.1.1_arm64.deb a02dcc50413ab5a5a556d91d1418f0e76c756d4bc1cda9dcc9f765f9fc7c5975
+IDENTICAL santa_0.1.1_arm64.deb.spdx.json a1da536e339a8b0c82d0012b98dbe761a2902cdbe6a072c1cc3bc8afffcf66e6
+provenance differs at .ci.github_event_name: local=null hosted="push"
+provenance differs at .ci.github_ref: local=null hosted="refs/heads/implementation-v011"
+provenance differs at .ci.github_repository: local=null hosted="godspeed-you/santa"
+provenance differs at .ci.github_run_attempt: local=null hosted="1"
+provenance differs at .ci.github_run_id: local=null hosted="49784098851"
+provenance differs at .ci.github_sha: local=null hosted="d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293"
+provenance differs at .ci.github_workflow_ref: local=null hosted="godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011"
+provenance differs at .ci.note: local="not built by a CI workflow" hosted=null
+provenance differs at .ci.runner_arch: local=null hosted="X64"
+provenance differs at .ci.runner_os: local=null hosted="Linux"
+provenance differs at .ci.server_url: local=null hosted="https://github.com"
+provenance differs at .signing.bundle: local=null hosted="SHA256SUMS.sigstore.json"
+provenance differs at .signing.certificate_identity: local=null hosted="https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementa
+provenance differs at .signing.certificate_oidc_issuer: local=null hosted="https://token.actions.githubusercontent.com"
+provenance differs at .signing.mode: local="unsigned" hosted="sigstore-keyless"
+provenance differs at .signing.note: local="local build; no release signature" hosted=null
+provenance differs at .signing.production: local=null hosted=false
+provenance differs at .signing.signed_file: local=null hosted="SHA256SUMS"

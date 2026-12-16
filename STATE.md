@@ -39,7 +39,7 @@ section below).
 
 | ID | Finding | Disposition |
 |---|---|---|
-| F-1 | Fallback containment (no `openat2`) served outside content under a concurrent dir/outside-symlink swap (153 of 16,000 responses with the published v0.1.0 binary); attacker needs write access to the published tree (management identity) and could read files only the serving identity can read (e.g. its TLS key) | FIXED (D-20); **independent review required** |
+| F-1 | Fallback containment (no `openat2`) served outside content under a concurrent dir/outside-symlink swap (153 of 16,000 responses with the published v0.1.0 binary); attacker needs write access to the published tree (management identity) and could read files only the serving identity can read (e.g. its TLS key) | FIXED (D-20); **independently verified as resolved 2026-12-16** (`docs/INDEPENDENT-REVIEW-V011.md` §4). The review found that the documented v0.1.0 systemd unit (`RestrictSUIDSGID=yes`) forces the fallback, so systemd deployments of v0.1.0 were affected (NF-4); residual LOW deviation NF-5 |
 | F-2 | `util::parse_http_date` panicked on non-ASCII input of 29 bytes (fuzz target `http_validators`); unreachable from requests (`to_str()` rejects non-ASCII) | FIXED; regression seed |
 | F-3 | v0.1.0 CI static-linkage step used negated pipelines that cannot fail a `bash -e` step | FIXED in `ci.yml` |
 | F-4 | RPM scriptlets do not stop on errors; a failing `useradd` installed the package without accounts (found by the lifecycle harness before any release) | FIXED (D-21) |
@@ -54,7 +54,7 @@ section below).
 | O-18 | Production workflow/ref policy `release.yml@refs/tags/v0.1.1` and release authorization (merge, tag, publish) | **OPEN** |
 | O-19 | Retirement/revocation or secure retention of the v0.1.0 OpenPGP release key; optional old-key transition statement | **OPEN** (nothing done; key never accessed) |
 | O-20 | zypper `--allow-unsigned-rpm` for the verified local file in the documented openSUSE instructions (DNF installs local unsigned files by default with a warning) | **OPEN — confirm** (alternative: standalone binary only on openSUSE) |
-| O-21 | Independent reviewer for the v0.1.1 delta (G19), including F-1 | **OPEN** |
+| O-21 | Independent reviewer for the v0.1.1 delta (G19), including F-1 | **Review performed 2026-12-16** on `d81b2d1` (`docs/INDEPENDENT-REVIEW-V011.md`): F-1 verified resolved; G19 **FAIL** because of NF-1 (unvalidated `santa-serve` group in the package scripts); remediation rc.2 + targeted re-verification required; owner to confirm the reviewer arrangement |
 
 ### v0.1.1 maintenance backlog dispositions
 

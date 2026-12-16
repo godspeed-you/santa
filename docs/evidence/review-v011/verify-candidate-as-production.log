@@ -1,0 +1,4 @@
+ok: exact asset inventory (18 files)
+  cosign: Error: failed to verify certificate identity: no matching CertificateIdentity found, last error: expected SAN value "https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1", got "https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011"
+  cosign: error during command execution: failed to verify certificate identity: no matching CertificateIdentity found, last error: expected SAN value "https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1", got "https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011"
+VERIFY FAIL: Sigstore verification of SHA256SUMS (identity https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.1.1, issuer https://token.actions.githubusercontent.com)

@@ -1,0 +1,17 @@
+1	Set up job	success
+2	Checkout (full history; SHA-256 object format, which actions/checkout cannot clone)	success
+3	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	success
+4	Run chmod +x dist/santa-*-linux-musl	success
+5	Real APT / DNF / Zypper against the release binary (x86_64, native)	success
+6	Run tests/clients/static-export.sh	success
+7	Run tests/isolation.sh	success
+8	Run tests/diskfull.sh	success
+9	Offline install and smoke test	success
+10	Recovery with current trust material (N3-01 procedure; asserting, MB-1)	success
+11	MB-1 self-test (unexpected success, wrong reason, failed setup, incomplete run)	success
+12	MB-1 demonstration - an injected unexpected result fails this CI step	success
+13	MB-1 demonstration - the previous step must have failed	success
+14	Containment probes against the release binary (MB-2; openat2 mode, then forced canonical fallback)	success
+15	Availability (reviewer harness R-03/R-04/R-10, N-02 saturation)	success
+16	Package managers under admission limits	success
+17	Complete job	success

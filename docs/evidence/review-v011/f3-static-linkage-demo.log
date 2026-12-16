@@ -1,0 +1,11 @@
+good fixture: step exit 0
+bad fixture: step exit 1
+dist/santa-9.9.9-x86_64-linux-musl: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=8f9c19ea5405b41595d974c61e8930bebc65f268, for GNU/Linux 3.2.0, stripped
+dist/santa-9.9.9-x86_64-linux-musl has a program interpreter (dynamic)
+v0.1.0 form on the dynamic fixture: step exit 1
+santa-0.1.1-aarch64-linux-musl: ELF 64-bit LSB executable, ARM aarch64, statically linked
+santa-0.1.1-x86_64-linux-musl: ELF 64-bit LSB pie executable, x86-64, static-pie linked
+v0.1.0 form, dynamic file first + static file last: step exit 0
+v0.1.1 form, same fixture: step exit 1
+santa-0.1.0-aarch64-linux-musl: ELF 64-bit LSB executable, ARM aarch64, statically linked INTERP=0 NEEDED=0
+santa-0.1.0-x86_64-linux-musl: ELF 64-bit LSB pie executable, x86-64, static-pie linked INTERP=0 NEEDED=0

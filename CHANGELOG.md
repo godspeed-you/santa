@@ -6,6 +6,25 @@ Maintenance and distribution release (SANTA-SPEC-01 Chapter 18). No new
 executable feature, API surface, catalog schema or dependency; v0.1.0
 data, configuration and trust material stay compatible.
 
+Security:
+
+* **F-1 — path containment of `santa serve` in the fallback mode (present
+  since v0.1.0; found by the v0.1.1 containment probes).** Without
+  `openat2`, v0.1.0 checked a canonicalized path and then opened it again
+  by name; a concurrent rename that swaps a directory of the published tree
+  with a symbolic link to an outside directory could make `santa serve`
+  return the outside file to anonymous clients. Affected: v0.1.0 in the
+  fallback mode (log `"containment":"canonical-fallback"`), which includes
+  deployments using the documented v0.1.0 systemd unit (`RestrictSUIDSGID=yes`
+  makes `openat2` unavailable to the service), kernels older than 5.6,
+  seccomp filters without `openat2` and qemu-user. The `openat2` mode is not
+  affected. Prerequisite: an identity other than the serving one with write
+  access to the published tree (normally management, or root). Exposure:
+  files readable by the serving identity, such as its TLS private key. The
+  fallback now resolves each component relative to a held directory
+  descriptor, refuses absolute link targets and never climbs above the
+  root. **Users of v0.1.0 should upgrade to v0.1.1.**
+
 Fixes:
 
 * **RP-01:** `santa artifact show` accepts the documented `sha256:<hex>`
@@ -22,12 +41,6 @@ Fixes:
   (`no-store`, `Retry-After: 1`, no validators) instead of `404`.
 * **MB-3:** the CI secret scan covers exactly the history of the tested
   commit; an all-ref audit remains a separately scoped job.
-* **F-1 (found by the v0.1.1 containment probes; present since v0.1.0):**
-  in the fallback containment mode (no `openat2`), a concurrent swap of an
-  in-tree directory with a symlink to an outside directory could make
-  `santa serve` return the outside file. The fallback is now a race-free
-  userspace equivalent of `RESOLVE_BENEATH`. `openat2` mode was not
-  affected. Exploiting it required write access to the published tree.
 * **F-2 (found by fuzzing):** the HTTP date parser could panic on
   non-ASCII input; not reachable from requests (header values are ASCII).
 

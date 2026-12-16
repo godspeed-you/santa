@@ -1,0 +1,170 @@
+### debian:13 (debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2) arch x86_64, native, scenario lifecycle, 2026-12-16T14:36:32Z
+# Debian GNU/Linux 13 (trixie) (x86_64); format deb; package santa_0.1.1_amd64.deb sha256 0837143e2f4d67d2a542d0ef4df775304d916dd91a80996ff99b9b833a1658dc
+# dpkg 1.22.22, apt 3.0.4
+# offline: only the loopback interface exists
+== 1. fresh offline install (santa_0.1.1_amd64.deb)
+    | santa: installed; no service was enabled or started
+    | santa: and no listener was opened. Bootstrap:
+    | santa: /usr/share/doc/santa/OPERATIONS.md section 2a
+  ok: package installed
+  ok: package version = 0.1.1
+  ok: /usr/bin/santa digest = standalone release binary = dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+  ok: /usr/bin/santa owner/mode = root:root 755
+  ok: offline executable smoke: santa --version
+  ok: santa-manage has no interactive shell (/usr/sbin/nologin)
+  ok: santa-manage is a system account (uid 999)
+  ok: santa-serve has no interactive shell (/usr/sbin/nologin)
+  ok: santa-serve is a system account (uid 998)
+  ok: distinct identities
+  ok: santa-manage is a member of santa-admin
+  ok: santa-serve is not a member of santa-admin
+  ok: /etc/santa = root:root 755
+  ok: /etc/santa/keys = santa-manage:santa-manage 700
+  ok: /etc/santa/trusted = root:root 755
+  ok: /var/lib/santa = root:root 755
+  ok: /var/lib/santa/private = santa-manage:santa-manage 700
+  ok: /var/lib/santa/published = santa-manage:santa-manage 755
+  ok: no signing key generated = 0
+  ok: no catalog or repository created = 0
+  ok: no santa process started = 0
+  ok: santa-manage.service installed (not started: no service manager here)
+  ok: santa-serve.service installed (not started: no service manager here)
+  ok: units run /usr/bin/santa with explicit configuration paths
+  ok: tmpfiles entry for /run/santa
+  ok: license and documentation in /usr/share/doc/santa
+  ok: serve template listens on loopback only
+  ok: no listener opened by installation = 0
+== 2. standalone operation without systemd (documented bootstrap)
+  ok: published manifest served (HTTP 200)
+  ok: santa-serve cannot list /var/lib/santa/private
+  ok: santa-serve cannot list /etc/santa/keys
+  ok: santa-serve cannot list /run/santa
+  ok: santa-serve cannot write the published root
+  ok: santa-serve cannot use the management socket
+  ok: no santa process left running = 0
+== 3. modified configuration, repeated installation
+  ok: reinstall of the same version
+  ok: modified serve.toml preserved = f9a1a19b1f23e9e84c2a943956b73c0c6a59ae1e123406f740a5076ab643fcfa
+  ok: state and keys unchanged = 84a6326466bd… (shortened)
+  ok: ownership and modes unchanged = d95eeba18d075917
+== 4. ordinary removal
+  ok: removal
+  ok: package no longer installed
+  ok: /usr/bin/santa removed
+  ok: units removed
+  ok: repository data, keys and trust material preserved = 84a6326466bd… (shortened)
+  ok: accounts preserved = 999 998
+  ok: removal notice names the preserved data
+  ok: conffile kept on remove = f9a1a19b1f23e9e84c2a943956b73c0c6a59ae1e123406f740a5076ab643fcfa
+== 5. reinstallation recovers the preserved state
+  ok: reinstallation
+  ok: catalog readable: repository tools listed
+  ok: publication served after reinstallation
+== 6. purge
+  ok: purge
+  ok: conffiles removed by purge
+  ok: purge keeps repository content, keys and trust material = 84a6326466bd… (shortened)
+  ok: purge keeps the accounts = 999 998
+== 7. upgrade 0.1.1~rc0 (test-only package) -> 0.1.1 with a modified configuration
+  ok: install test package 0.1.1~rc0
+  ok: installed version = 0.1.1~rc0
+  ok: upgrade
+  ok: upgraded version = 0.1.1
+  ok: operator-modified manage.toml kept (new template not forced) = 404006ddc23664a89907f42ad042cd3a51c7621a0ee112f6935556e05558cd30
+  ok: new template offered as manage.toml.dpkg-dist
+  ok: upgrade keeps state, keys and trust material = 84a6326466bd… (shortened)
+  ok: upgrade keeps the accounts = 999 998
+  ok: /usr/bin/santa after upgrade = standalone release binary = dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+RESULT: PASS (63 checks)
+### debian:13 (debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2) arch x86_64, native, scenario adoption, 2026-12-16T14:36:40Z
+# Debian GNU/Linux 13 (trixie) (x86_64); format deb; package santa_0.1.1_amd64.deb sha256 0837143e2f4d67d2a542d0ef4df775304d916dd91a80996ff99b9b833a1658dc
+# dpkg 1.22.22, apt 3.0.4
+# offline: only the loopback interface exists
+== 1. existing v0.1.0 standalone deployment (OPERATIONS.md section 2 of v0.1.0)
+  ok: running the v0.1.0 binary = 0.1.0
+  ok: v0.1.0 publication served
+== 2. install the native package over it
+  ok: package installed over the standalone deployment
+    | santa: WARNING: /etc/systemd/system/santa-manage.service
+    | santa: WARNING:   overrides the packaged unit (and may run
+    | santa: WARNING:   /usr/local/bin/santa); adopt it: OPERATIONS.md 2b
+    | santa: WARNING: /etc/systemd/system/santa-serve.service
+    | santa: WARNING:   overrides the packaged unit (and may run
+    | santa: WARNING:   /usr/local/bin/santa); adopt it: OPERATIONS.md 2b
+    | santa: WARNING: /usr/local/bin/santa exists and precedes
+    | santa: WARNING:   /usr/bin/santa in PATH; remove it when adopting
+    | santa: WARNING:   the package (OPERATIONS.md 2b)
+    | santa: installed; no service was enabled or started
+    | santa: and no listener was opened. Bootstrap:
+    | santa: /usr/share/doc/santa/OPERATIONS.md section 2a
+  ok: existing accounts reused unchanged = 999:999 998:998 santa-admin:x:997:santa-manage
+  ok: existing manage.toml unchanged = c74523fede4a619f3672d99b2d73a154433d19aa47ccaf424eda940931d34d47
+  ok: existing serve.toml unchanged = 4cccd0b54fa3d887b185a9f891d2051023d66465b224351ab49ffda0048d4be6
+  ok: state, keys and trust material unchanged = b15861efe371… (shortened)
+  ok: ownership and modes unchanged (no widening) = 36a81e18706c9a29
+  ok: warning: local unit overrides the packaged unit
+  ok: warning: /usr/local/bin/santa precedes /usr/bin/santa
+  ok: /etc/systemd/system copies left untouched
+== 3. documented adoption (OPERATIONS.md section 2b) and operation with the packaged binary
+  ok: santa in PATH is the packaged 0.1.1 = /usr/bin/santa 0.1.1
+  ok: v0.1.0 catalog used by 0.1.1: repository listed
+  ok: published manifest identical after adoption = da5bb686bab012ccf9574249d28a5724dedaab2d6fed81807b4aa248e6e5b9a4
+  ok: new publication with the adopted state
+RESULT: PASS (15 checks)
+### debian:13 (debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2) arch x86_64, native, scenario conflicts, 2026-12-16T14:36:43Z
+# Debian GNU/Linux 13 (trixie) (x86_64); format deb; package santa_0.1.1_amd64.deb sha256 0837143e2f4d67d2a542d0ef4df775304d916dd91a80996ff99b9b833a1658dc
+# dpkg 1.22.22, apt 3.0.4
+# offline: only the loopback interface exists
+== 1. existing santa-serve account with an interactive shell
+  ok: install refused
+  ok: reason names the interactive shell
+  ok: package not installed
+  ok: no santa-manage account created
+  ok: conflicting account unchanged = /bin/bash
+== 2. santa-serve member of the management socket group
+  ok: install refused
+  ok: reason names the socket group
+  ok: package not installed
+== 3. state directory is a symbolic link (custom layout)
+  ok: install refused
+  ok: reason names the symbolic link
+  ok: nothing created through the link = 0
+  ok: package not installed
+== 4. uid-0 alias account
+useradd warning: santa-manage's uid 0 outside of the UID_MIN 1000 and UID_MAX 60000 range.
+  ok: install refused
+  ok: reason names uid 0
+  ok: package not installed
+== 5. failure during account creation, then completion
+  ok: install failed visibly
+  ok: no partial account
+  ok: package left unconfigured, not silently installed
+  ok: dpkg --configure -a completes after the cause is fixed
+  ok: package installed
+  ok: package version = 0.1.1
+  ok: /usr/bin/santa digest = standalone release binary = dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+  ok: /usr/bin/santa owner/mode = root:root 755
+  ok: offline executable smoke: santa --version
+  ok: santa-manage has no interactive shell (/usr/sbin/nologin)
+  ok: santa-manage is a system account (uid 999)
+  ok: santa-serve has no interactive shell (/usr/sbin/nologin)
+  ok: santa-serve is a system account (uid 998)
+  ok: distinct identities
+  ok: santa-manage is a member of santa-admin
+  ok: santa-serve is not a member of santa-admin
+  ok: /etc/santa = root:root 755
+  ok: /etc/santa/keys = santa-manage:santa-manage 700
+  ok: /etc/santa/trusted = root:root 755
+  ok: /var/lib/santa = root:root 755
+  ok: /var/lib/santa/private = santa-manage:santa-manage 700
+  ok: /var/lib/santa/published = santa-manage:santa-manage 755
+  ok: no signing key generated = 0
+  ok: no catalog or repository created = 0
+  ok: no santa process started = 0
+  ok: santa-manage.service installed (not started: no service manager here)
+  ok: santa-serve.service installed (not started: no service manager here)
+  ok: units run /usr/bin/santa with explicit configuration paths
+  ok: tmpfiles entry for /run/santa
+  ok: license and documentation in /usr/share/doc/santa
+  ok: serve template listens on loopback only
+RESULT: PASS (46 checks)

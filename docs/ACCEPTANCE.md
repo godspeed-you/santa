@@ -54,7 +54,7 @@ rejects the harness's test CA) and passed in hosted CI.
 | G16 | PASS (hosted) | disk exhaustion, offline smoke, recovery with current trust material, containment in both modes, unsafe inventory (`native-clients.log`, `checks.log`) |
 | G17 | PASS (hosted) | complete declared matrix (`docs/COMPATIBILITY.md`): x86_64 and **native** arm64 servers and clients; no emulation exception used |
 | G18 | PASS (local) | binaries 7.6 / 6.6 MiB (< 20 MiB); idle RSS manage 6,396 KiB, serve 3,588 KiB (< 30 MiB); 64 × 512 MiB streams correct; A/B vs v0.1.0 1,195.8 vs 1,192.4 MiB/s median; no regression (`docs/evidence/v011/perf/`) |
-| G19 | **BLOCKED** | automated parts PASS: fmt, clippy, rustdoc, tests, `cargo deny`, `cargo audit`, SBOMs, reproducibility, exact-commit secret scans (`checks.log`); **independent review of the v0.1.1 delta not yet performed** (`docs/REVIEW-HANDOFF.md`, O-21) |
+| G19 | **FAIL** (independent review 2026-12-16, `docs/INDEPENDENT-REVIEW-V011.md`) | automated parts PASS and independently reproduced; F-1 independently verified as resolved; **NF-1** (package scripts reuse an unvalidated `santa-serve` group, e.g. gid 0) is a release-blocking §18.5 defect: remediation `v0.1.1-rc.2` and targeted re-verification required |
 | G20 | **BLOCKED** | requires owner authorization, production signing and publication, post-publication verification (O-17, O-18) |
 | M01 | PASS | `maintenance_v011::rp01_*` (CLI and API, valid/prefixed/absent/malformed/unauthorized); recovery-trust RP-01 check |
 | M02 | PASS | serve unit tests with a controlled clock; `maintenance_v011::rp03_*`; APT/DNF/Zypper refresh, transition, rollback and tamper tests with verification on both architectures |
@@ -62,11 +62,11 @@ rejects the harness's test CA) and passed in hosted CI.
 | M04 | PASS (hosted) | deterministic exhaustion (`serve.openat2_eagain:<n>`: 503 GET/HEAD, 31 → 200); rename race 20,000 × 200; swap race in `openat2` and forced fallback modes with zero outside content, bounded RSS and descriptors on x86_64 and arm64 (`native-clients.log`, `arm64-native.log`); F-1 found and fixed |
 | M05 | PASS (hosted) | `tests/secret-scan-history.sh` 11/11; exact-commit history scan of the candidate (`checks.log`); separate all-ref audit |
 | P01 | PASS | six installables present; metadata, architecture, version, license, natively-unsigned label and payload identity checked by `scripts/verify-release.sh` (`rc1/local-verification.log`) |
-| P02 | PASS (hosted) | 16 lifecycle jobs (8 distributions × native x86_64/arm64): offline install, standalone operation, reinstall, removal, purge/erase, reinstallation, upgrade with modified configuration, v0.1.0 adoption with real state, conflicting accounts/paths, failed account creation; retained repository matrix unchanged |
+| P02 | **FAIL** (independent review: NF-1) | lifecycle, adoption and conflict scenarios PASS in 16 hosted jobs and independently on 4 distributions (`docs/evidence/review-v011/p02-*.log`); conflicting-account safety incomplete (NF-1); NF-2/NF-3 LOW |
 | P03 | PASS (hosted) | booted systemd: Ubuntu 24.04 runner VMs (systemd 255; x86_64, arm64) and AlmaLinux 9.9 KVM VM (systemd 252), 72 checks each (`systemd-deb_*.log`, `systemd-rpm.log`); disposable hosted VMs |
 | P04 | PASS (hosted, local) | byte-identical installables, build-info and SBOMs across two clones, an independent hosted runner and the local host (`rc1/reproducibility.txt`); SBOM/provenance/manifest coverage verified |
 | K01 | **BLOCKED** (partial) | real keyless signature by the authorized workflow with the **non-production** candidate identity, no persistent key (`rc1/release-run-49784098851-sign-candidate.log`); production identity `refs/tags/v0.1.1` and the protected release path require owner configuration (O-17) and authorization (O-18) |
-| K02 | PASS (implementation); independent verification pending G19 | 23/23 real-signature cases online and offline (`rc1/release-run-49784098851-verify-candidate.log`); local re-verification (`rc1/local-verification.log`); migration documentation (`docs/RELEASE-SIGNING.md` §6) |
+| K02 | PASS (independently verified, `docs/INDEPENDENT-REVIEW-V011.md` §10) | 23/23 real-signature cases in hosted CI; reviewer: 22/23 locally, offline case in a network-less container, additional foreign-repository negative; migration documentation (`docs/RELEASE-SIGNING.md` §6; NF-8 LOW) |
 | K03 | **BLOCKED** | requires publication |
 
 

@@ -1,0 +1,14 @@
+candidate d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293 rustc rustc 1.94.0 (4a4ef493e 2026-03-02) 2026-12-16T13:59:09Z
+fmt rc=0 1s
+clippy rc=0 20s
+suite-1 rc=0 50s
+suite-2 rc=0 21s
+suite-3 rc=0 20s
+suite-4 rc=0 20s
+suite-5 rc=0 26s
+review_rc3-ignored rc=0 1s
+rustdoc rc=0 5s
+deny rc=0 1s
+audit rc=0 2s
+no-fault-features rc=0 11s
+DONE

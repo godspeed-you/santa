@@ -1,0 +1,2 @@
+PASS: foreign repository rejected at Sigstore step (args ''): expected SAN value "https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.18.0"
+PASS: foreign repository rejected at Sigstore step (args '--identity-ref refs/tags/v0.18.0'): expected SAN value "https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/tags/v0.18.0"

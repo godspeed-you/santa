@@ -1,0 +1,10 @@
+before: root:daemon 750
+rpm -i exit 0
+after: root:root 755
+before: root:daemon 750
+dpkg -i exit 0
+santa: WARNING: /etc/santa is root mode 750
+santa: WARNING:   (documented: root mode 755); left unchanged,
+santa: WARNING:   santa manage validates the layout at start
+santa: installed; no service was enabled or started
+after: root:daemon 750

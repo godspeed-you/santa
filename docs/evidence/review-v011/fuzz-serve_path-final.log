@@ -1,0 +1,5 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 20261216
+INFO: Loaded 1 modules   (1474 inline 8-bit counters): 1474 [0x621162886470, 0x621162886a32), 
+INFO: Loaded 1 PC tables (1474 PCs): 1474 [0x621162886a38,0x62116288c658), 
+Done 16760356 runs in 301 second(s)

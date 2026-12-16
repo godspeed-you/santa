@@ -1,0 +1,10 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running tests/review_rc3.rs (<review-workdir>/target/debug/deps/review_rc3-7f77d197e67aa282)
+
+running 3 tests
+test restore_with_stale_trust_material_reauthorizes_revoked_subkey ... ok
+test restore_with_current_trust_material_keeps_subkey_revoked ... ok
+test stale_and_revoking_copies_merge_in_both_orders ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+

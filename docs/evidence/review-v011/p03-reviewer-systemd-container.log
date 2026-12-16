@@ -1,0 +1,21 @@
+=== needrestart
+# PID1=systemd systemd 255 (255.4-1ubuntu8.19); state running; virt docker
+serve active: active MainPID 276 uid/gid Uid: 996 Gid: 995  CapEff 0000000000000000 NoNewPrivs 1
+serve mount ns, /var/lib/santa/private: <empty>
+without-override: apt exit 0; MainPID 276 -> 552; RESTARTED by system policy; exe: /usr/bin/santa
+    | santa: WARNING: santa-serve.service runs the previous binary;
+    | santa: WARNING:   restart it when convenient: systemctl restart santa-serve.service
+    | Restarting services...
+    |  systemctl restart santa-serve.service
+with-override: apt exit 0; MainPID 568 -> 568; NOT restarted; exe: /usr/bin/santa (deleted)
+    | santa: WARNING: santa-serve.service runs the previous binary;
+    | santa: WARNING:   restart it when convenient: systemctl restart santa-serve.service
+    | Restarting services...
+    |  systemctl restart santa-serve.service
+needrestart conf.d content: $nrconf{override_rc}{qr(^santa-(manage|serve)\.service$)} = 0;
+other needrestart settings untouched: README.needrestart
+santa.conf
+=== gid0
+# PID1=systemd systemd 255 (255.4-1ubuntu8.19); state running; virt docker
+dpkg exit 0
+serve active: active; /proc/293/status: Uid: 997 Gid: 0 Groups: 0 

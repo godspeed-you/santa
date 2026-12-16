@@ -1,0 +1,8 @@
+    Checking tokio v1.54.2
+   Compiling santa v0.1.1 (<review-workdir>/src)
+    Checking hyper v1.13.1
+    Checking tokio-rustls v0.26.6
+    Checking hyper-util v0.1.22
+ Documenting santa v0.1.1 (<review-workdir>/src)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.60s
+   Generated <review-workdir>/target/doc/santa/index.html

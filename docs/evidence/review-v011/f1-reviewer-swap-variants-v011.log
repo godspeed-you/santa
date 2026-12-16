@@ -1,0 +1,10 @@
+# binary santa-0.1.1-x86_64-linux-musl sha256 dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+ok   openat2 V1: {"404:not found": 43278, "200:inside": 20571}
+ok   openat2 V2: {"404:not found": 36802, "200:inside": 26409}
+ok   openat2 V3: {"404:not found": 35184, "200:inside": 27106}
+ok   openat2 V4: {"404:not found": 55466, "200:inside": 8753}
+ok   fallback V1: {"404:not found": 43843, "200:inside": 20108}
+ok   fallback V2: {"404:not found": 46241, "200:inside": 18877}
+ok   fallback V3: {"404:not found": 44211, "200:inside": 19564}
+ok   fallback V4: {"404:not found": 58878, "200:inside": 7075}
+swap variants: 0 failures

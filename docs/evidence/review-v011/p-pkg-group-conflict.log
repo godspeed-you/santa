@@ -1,0 +1,31 @@
+=== almalinux:9
+Unable to find image 'almalinux:9' locally
+9: Pulling from library/almalinux
+Digest: sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+Status: Downloaded newer image for almalinux:9
+pre: santa-serve:x:998:65534::/home/santa-serve:/usr/sbin/nologin / santa-serve:x:0:
+santa: installed; no service was enabled or started
+santa: and no listener was opened. Bootstrap:
+santa: /usr/share/doc/santa/OPERATIONS.md section 2a
+install exit status: 0
+package state: santa-0.1.1-1.x86_64
+systemd would run santa-serve.service as Group=santa-serve -> gid 0
+uid=998(santa-serve) gid=65534(nobody) groups=65534(nobody)
+uid=997(santa-manage) gid=997(santa-manage) groups=997(santa-manage),998(santa-admin)
+=== debian:13
+Unable to find image 'debian:13' locally
+13: Pulling from library/debian
+Digest: sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+Status: Downloaded newer image for debian:13
+pre: santa-serve:x:999:65534::/home/santa-serve:/usr/sbin/nologin / santa-serve:x:0:
+Preparing to unpack /pkg/santa_0.1.1_amd64.deb ...
+Unpacking santa (0.1.1) ...
+Setting up santa (0.1.1) ...
+santa: installed; no service was enabled or started
+santa: and no listener was opened. Bootstrap:
+santa: /usr/share/doc/santa/OPERATIONS.md section 2a
+install exit status: 0
+package state: install ok installed
+systemd would run santa-serve.service as Group=santa-serve -> gid 0
+uid=999(santa-serve) gid=65534(nogroup) groups=65534(nogroup)
+uid=998(santa-manage) gid=998(santa-manage) groups=998(santa-manage),999(santa-admin)
