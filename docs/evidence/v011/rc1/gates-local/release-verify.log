@@ -1,0 +1,8 @@
+# gate release-verify, commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293, 2026-12-16T11:40:09Z
+# command: ~/git/santa/scripts/verify-release.sh --identity-ref refs/heads/implementation-v011 --commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293 --repo ~/git/santa ~/.cache/santa-v011/rc1-ci/dist 0.1.1
+ok: exact asset inventory (18 files)
+ok: SHA256SUMS signed by https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011 (issuer https://token.actions.githubusercontent.com, trigger push or workflow_dispatch)
+ok: SHA256SUMS grammar and all 16 digests
+ok: provenance, build-info, SBOMs and package payloads bind commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293
+ok: tree, Cargo.lock and git-archive digests match the clone
+VERIFIED-NON-PRODUCTION: candidate identity https://github.com/godspeed-you/santa/.github/workflows/release.yml@refs/heads/implementation-v011, commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293 (not a release authentication)

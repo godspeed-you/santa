@@ -1,0 +1,71 @@
+# gate static-export, commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293, 2026-12-16T11:41:44Z
+# command: ~/git/santa/tests/clients/static-export.sh
+# binary under test: santa-0.1.1-x86_64-linux-musl sha256 dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+PASS: exported trees contain only regular files and directories
+Unable to find image 'nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8' locally
+docker.io/library/nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8: Pulling from library/nginx
+2059805b74b5: Pulling fs layer
+430378e043df: Pulling fs layer
+d72716520005: Pulling fs layer
+f4ebd0cf1851: Pulling fs layer
+a9c6fa43bf1a: Pulling fs layer
+881fc932939e: Pulling fs layer
+efd59dbee6cb: Pulling fs layer
+1dbf173d44d8: Pulling fs layer
+a9c6fa43bf1a: Download complete
+1dbf173d44d8: Download complete
+d72716520005: Download complete
+f4ebd0cf1851: Download complete
+881fc932939e: Download complete
+430378e043df: Download complete
+efd59dbee6cb: Download complete
+4778aed48e94: Download complete
+881fc932939e: Pull complete
+176c7c726bc3: Download complete
+430378e043df: Pull complete
+a9c6fa43bf1a: Pull complete
+1dbf173d44d8: Pull complete
+d72716520005: Pull complete
+f4ebd0cf1851: Pull complete
+efd59dbee6cb: Pull complete
+2059805b74b5: Download complete
+2059805b74b5: Pull complete
+Digest: sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+Status: Downloaded newer image for nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+== APT client (debian:13) against nginx-served static export
+client: Debian GNU/Linux 13 (trixie) amd64
+apt 3.0.4 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)
+== DNF client (almalinux:10) against nginx-served static export
+client: AlmaLinux 10.3 (Mauve Lion) x86_64
+dnf-4.20.0-28.el10.alma.1.noarch
+rpm-4.19.1.1-29.el10_3.alma.1.x86_64
+PASS: installed newest santa-hello 1.1-1 (rich dependency + file dependency on noarch santa-common)
+PASS: scriptlet ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: rpm-6-format signed package installed
+== receiving distribution host: santa activate + santa serve (no catalog, no signing key)
+activated apt/deb/stable (publication pub-18560ec3fa00388fafe04970e6d420d0, signer 2430B8C4DC51324009FA187E5B28687EC93E3455)
+activated rpm/el/stable (publication pub-03c8fa3fa25a4479a29a2f4ea73d5440, signer 2430B8C4DC51324009FA187E5B28687EC93E3455)
+PASS: activation with an untrusted key refused
+apt
+rpm
+client: Ubuntu 24.04.5 LTS amd64
+apt 2.8.4 (amd64)
+PASS: installed newest santa-hello 1.1-1 resolving Depends on santa-common (Architecture: all)
+PASS: maintainer script ran on the client (never on the server)
+PASS: explicitly selected older version 1.0-1
+PASS: upgraded to 1.1-1
+PASS: zstd/uncompressed archives and Pre-Depends
+PASS: epoch ordering 1:0.9-1 > 2.0-1
+PASS: relationship fields preserved (Breaks/Replaces/Provides)
+PASS: indexes acquired (Acquire-By-Hash: yes advertised)

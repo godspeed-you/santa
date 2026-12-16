@@ -1,0 +1,21 @@
+# gate recovery-trust, commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293, 2026-12-16T11:42:19Z
+# command: ~/git/santa/tests/recovery-trust.sh ~/.cache/santa-v011/rc1-ci/dist/santa-0.1.1-x86_64-linux-musl
+# binary: santa-0.1.1-x86_64-linux-musl sha256 dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+1. backup taken while subkey SA is valid and trusted_keys = [L, P]
+2. after backup: SA revoked (certificate update), P withdrawn (set-trusted-keys)
+   ok: repo trusted_keys = "E992D6335A3F67856877B546D91D65916B54CCC1"
+   ok: SA package (draft add) refused (untrusted_signer): l-sa-common-1.0.rpm is signed by E6922CC0CB1D99910FF2A2E65C9942B0039CC800 (certificate E992D6335A3F67856877B546D91D65916B54CCC1), which is not currently authorized for this repository (revoked_key)
+3a. restored catalog + STALE trust material (backup-age certificates), manage started:
+   ok: repo trusted_keys after stale restore (withdrawal of P lost: documented limitation) = "E992D6335A3F67856877B546D91D65916B54CCC1","F20679F071DB886568051B31DFAB1096C059B733"
+   ok: SA package admitted again with stale trust material (N3-01 limitation reproduced)
+3b. documented procedure: restore, install CURRENT trust material BEFORE first start, reconcile policy, verify:
+   ok: trust.revocation_recorded audit events after start = 1
+   ok: repo trusted_keys reconciled = "E992D6335A3F67856877B546D91D65916B54CCC1"
+   ok: artifact show with the sha256: prefix (RP-01)
+   ok: artifact show: prefixed and bare digest results identical (sha256 of JSON) = 2bed079eaa8b9865
+   ok: artifact show reports the revoked signing key
+   ok: status = degraded
+   ok: package_trust_warnings names repository el
+   ok: SA package (draft add) after the documented procedure refused (untrusted_signer): l-sa-common-1.0.rpm is signed by E6922CC0CB1D99910FF2A2E65C9942B0039CC800 (certificate E992D6335A3F67856877B546D91D65916B54CCC1), which is not currently authorized for this repository (revoked_key)
+   ok: refresh of the current publication (contains the SA package) refused (untrusted_signer): snapshot contains packages whose signing key is no longer trusted)
+RESULT: PASS (13 checks)

@@ -1,0 +1,47 @@
+# gate run 2026-12-16T11:37:06Z
+# source commit (provenance): d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293
+# x86_64:  santa-0.1.1-x86_64-linux-musl sha256 dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf
+# aarch64: santa-0.1.1-aarch64-linux-musl sha256 73b6d7e7f7c7b493be894b4066e8faa4e20ba15c716dd58fb726b4a0d391404b
+# host: x86_64, 8 CPUs, kernel 7.0.0-44-generic, docker 29.10.2
+fmt rc=0
+clippy rc=0
+suite-1 rc=0
+suite-2 rc=0
+suite-3 rc=0
+suite-4 rc=0
+suite-5 rc=0
+rustdoc rc=0
+deny rc=0
+audit rc=0
+secret-scan-history rc=0
+secret-scan-tree rc=0
+secret-scan-assets rc=0
+secret-scan-history-regression rc=0
+secret-audit-all-refs rc=0
+private-context-scan rc=0
+release-verify rc=0
+offline-smoke rc=0
+matrix-server-debian12 rc=0
+matrix-server-almalinux9 rc=0
+matrix-server-debian13 rc=0
+static-export rc=0
+isolation rc=0
+diskfull rc=0
+recovery-trust rc=0
+recovery-trust-selftest rc=0
+serve-rename-race rc=0
+serve-containment-modes rc=0
+packages-debian_12 rc=0
+packages-debian_13 rc=0
+packages-ubuntu_22.04 rc=0
+packages-ubuntu_24.04 rc=0
+packages-almalinux_9 rc=0
+packages-almalinux_10 rc=0
+packages-fedora_43 rc=0
+packages-opensuse_leap_16.0 rc=0
+availability-review rc=1
+saturation rc=0
+overload rc=0
+perf rc=0
+serve-ab rc=0
+done

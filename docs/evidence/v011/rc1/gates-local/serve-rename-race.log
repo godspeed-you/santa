@@ -1,0 +1,4 @@
+# gate serve-rename-race, commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293, 2026-12-16T11:42:23Z
+# command: ~/git/santa/tests/serve-rename-race.sh ~/.cache/santa-v011/rc1-ci/dist/santa-0.1.1-x86_64-linux-musl on 20000
+{200: 20000}
+serve log warnings: 0

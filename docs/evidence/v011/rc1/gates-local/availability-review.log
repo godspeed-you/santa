@@ -1,0 +1,27 @@
+# gate availability-review, commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293, 2026-12-16T11:45:38Z
+# command: ~/git/santa/tests/review/availability.sh ~/.cache/santa-v011/rc1-ci/dist/santa-0.1.1-x86_64-linux-musl 4
+# binary sha256 dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf (santa 0.1.1 (source commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293, tree c0a9f7d39ad186edfb49702cc8652dfb0c08243e92ef78bcd0d31a3d8344dddf))
+# R-04: 4 stalled readers vs. a fresh /healthz request (reviewer script tests/review/slow_clients.py)
+{"test": "slow-read", "slow_clients": 4, "victim": "HTTP/1.1 200 OK", "elapsed_s": 5.0}
+{"test": "idle-keepalive", "closed_by_server": true, "after_s": 10.0, "configured_idle_timeout_secs": 30}
+# R-03: 4 reader-scope slow-body mTLS clients vs. local administration (tests/review/mgmt_slowbody.py)
+Traceback (most recent call last):
+  File "~/git/santa/tests/review/mgmt_slowbody.py", line 8, in <module>
+    s = ctx.wrap_socket(socket.create_connection((host, port)), server_hostname="localhost")
+  File "/usr/lib/python3.14/ssl.py", line 455, in wrap_socket
+    return self.sslsocket_class._create(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sock=sock,
+        ^^^^^^^^^^
+    ...<5 lines>...
+        session=session
+        ^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/lib/python3.14/ssl.py", line 1076, in _create
+    self.do_handshake()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/ssl.py", line 1372, in do_handshake
+    self._sslobj.do_handshake()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: CA cert does not include key usage extension (_ssl.c:1081)

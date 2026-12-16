@@ -1,0 +1,8 @@
+# gate recovery-trust-selftest, commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293, 2026-12-16T11:42:20Z
+# command: ~/git/santa/tests/recovery-trust-selftest.sh ~/.cache/santa-v011/rc1-ci/dist/santa-0.1.1-x86_64-linux-musl
+ok [real]: exit 0, RESULT: PASS (13 checks)
+ok [unexpected-success]: exit 1, RESULT: FAIL (5 of 13 checks failed)
+ok [wrong-reason]: exit 1, RESULT: FAIL (3 of 13 checks failed)
+ok [setup-failure]: exit 1, RESULT: FAIL (incomplete: the scenario did not run to completion; status 1)
+ok [incomplete]: exit 130, RESULT: FAIL (incomplete: the scenario did not run to completion; status 130)
+recovery-trust self-test: PASS (5 cases)

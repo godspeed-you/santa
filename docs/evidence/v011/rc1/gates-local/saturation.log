@@ -1,0 +1,27 @@
+# gate saturation, commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293, 2026-12-16T11:45:57Z
+# command: ~/git/santa/tests/saturation.sh ~/.cache/santa-v011/rc1-ci/dist/santa-0.1.1-x86_64-linux-musl
+# binary under test: santa-0.1.1-x86_64-linux-musl sha256 dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf (santa 0.1.1 (source commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293, tree c0a9f7d39ad186edfb49702cc8652dfb0c08243e92ef78bcd0d31a3d8344dddf))
+# harness: python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b, --network none, net.ipv4.tcp_wmem=4096 16384 65536; serve default limits; connections=128 addrs=4 chunk=4096 period=0.125 victims=6
+Unable to find image 'python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b' locally
+docker.io/library/python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b: Pulling from library/python
+05e0eee5572e: Pulling fs layer
+68bced9e0afa: Pulling fs layer
+2dc99d2d0a39: Pulling fs layer
+37fb86c2a767: Pulling fs layer
+05e0eee5572e: Download complete
+68bced9e0afa: Download complete
+e0a5f9afcd02: Download complete
+f26199dfe4a6: Download complete
+2dc99d2d0a39: Download complete
+37fb86c2a767: Download complete
+37fb86c2a767: Pull complete
+68bced9e0afa: Pull complete
+05e0eee5572e: Pull complete
+2dc99d2d0a39: Pull complete
+Digest: sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+Status: Downloaded newer image for python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+{"test": "trickle-read", "attacker_connections": 128, "source_addresses": 4, "chunk_bytes": 4096, "period_s": 0.125, "attacker_read_rate_KiB_s": 4095.8, "attacker_connections_closed_by_server": 0, "attacker_connections_alive_at_end": 128, "victims": [{"victim": 0, "status": "HTTP/1.1 503 Service Unavailable", "latency_s": 10.0}, {"victim": 1, "status": "HTTP/1.1 503 Service Unavailable", "latency_s": 10.0}, {"victim": 4, "status": "HTTP/1.1 503 Service Unavailable", "latency_s": 10.0}, {"victim": 3, "status": "HTTP/1.1 503 Service Unavailable", "latency_s": 10.0}, {"victim": 2, "status": "HTTP/1.1 503 Service Unavailable", "latency_s": 10.0}, {"victim": 5, "status": "HTTP/1.1 503 Service Unavailable", "latency_s": 10.0}]}
+# serve log (last 3 lines):
+{"level":"info","method":"GET","msg":"request","path":"/generic/tools/stable/files/sha256/87ec43015cd5fd8b3cfe47028b51892c7e218ecd17afb5abce88322a08d42b38/big.bin","role":"serve","status":200,"ts":"20
+{"level":"info","method":"GET","msg":"request","path":"/generic/tools/stable/files/sha256/87ec43015cd5fd8b3cfe47028b51892c7e218ecd17afb5abce88322a08d42b38/big.bin","role":"serve","status":200,"ts":"20
+{"level":"info","method":"GET","msg":"request","path":"/generic/tools/stable/files/sha256/87ec43015cd5fd8b3cfe47028b51892c7e218ecd17afb5abce88322a08d42b38/big.bin","role":"serve","status":200,"ts":"20

@@ -1,0 +1,10 @@
+# gate rustdoc, commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293, 2026-12-16T11:39:35Z
+# command: sh -c cd /tmp/santa-gates.HfGGf5/src && CARGO_TARGET_DIR=/tmp/santa-gates.HfGGf5/target RUSTDOCFLAGS='-D warnings' cargo doc --locked --no-deps
+    Checking tokio v1.54.2
+   Compiling santa v0.1.1 (/tmp/santa-gates.HfGGf5/src)
+    Checking hyper v1.13.1
+    Checking tokio-rustls v0.26.6
+    Checking hyper-util v0.1.22
+ Documenting santa v0.1.1 (/tmp/santa-gates.HfGGf5/src)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.21s
+   Generated /tmp/santa-gates.HfGGf5/target/doc/santa/index.html

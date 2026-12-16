@@ -94,3 +94,36 @@ docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_ubuntu_22.04.log:gener
 docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_ubuntu_24.04.log:generic-api-key:159
 docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_ubuntu_24.04.log:generic-api-key:177
 docs/evidence/v011/rc1/ci-run-49784098892/packages-x86_64_ubuntu_24.04.log:generic-api-key:186
+# v0.1.1 local gate run (docs/evidence/v011/rc1/gates-local): same false-positive classes as above (state digests in
+# "... keys and trust material = <digest>" lines, public fixture fingerprints in suite logs); one entry per finding.
+docs/evidence/v011/rc1/gates-local/packages-almalinux_10.log:generic-api-key:50
+docs/evidence/v011/rc1/gates-local/packages-almalinux_10.log:generic-api-key:67
+docs/evidence/v011/rc1/gates-local/packages-almalinux_10.log:generic-api-key:75
+docs/evidence/v011/rc1/gates-local/packages-almalinux_9.log:generic-api-key:50
+docs/evidence/v011/rc1/gates-local/packages-almalinux_9.log:generic-api-key:67
+docs/evidence/v011/rc1/gates-local/packages-almalinux_9.log:generic-api-key:75
+docs/evidence/v011/rc1/gates-local/packages-debian_12.log:generic-api-key:50
+docs/evidence/v011/rc1/gates-local/packages-debian_12.log:generic-api-key:68
+docs/evidence/v011/rc1/gates-local/packages-debian_12.log:generic-api-key:77
+docs/evidence/v011/rc1/gates-local/packages-debian_13.log:generic-api-key:50
+docs/evidence/v011/rc1/gates-local/packages-debian_13.log:generic-api-key:68
+docs/evidence/v011/rc1/gates-local/packages-debian_13.log:generic-api-key:77
+docs/evidence/v011/rc1/gates-local/packages-fedora_43.log:generic-api-key:51
+docs/evidence/v011/rc1/gates-local/packages-fedora_43.log:generic-api-key:68
+docs/evidence/v011/rc1/gates-local/packages-fedora_43.log:generic-api-key:76
+docs/evidence/v011/rc1/gates-local/packages-opensuse_leap_16.0.log:generic-api-key:51
+docs/evidence/v011/rc1/gates-local/packages-opensuse_leap_16.0.log:generic-api-key:68
+docs/evidence/v011/rc1/gates-local/packages-opensuse_leap_16.0.log:generic-api-key:76
+docs/evidence/v011/rc1/gates-local/packages-ubuntu_22.04.log:generic-api-key:51
+docs/evidence/v011/rc1/gates-local/packages-ubuntu_22.04.log:generic-api-key:69
+docs/evidence/v011/rc1/gates-local/packages-ubuntu_22.04.log:generic-api-key:78
+docs/evidence/v011/rc1/gates-local/packages-ubuntu_24.04.log:generic-api-key:51
+docs/evidence/v011/rc1/gates-local/packages-ubuntu_24.04.log:generic-api-key:69
+docs/evidence/v011/rc1/gates-local/packages-ubuntu_24.04.log:generic-api-key:78
+docs/evidence/v011/rc1/gates-local/recovery-trust.log:generic-api-key:13
+docs/evidence/v011/rc1/gates-local/recovery-trust.log:generic-api-key:6
+docs/evidence/v011/rc1/gates-local/suite-1.log:generic-api-key:395
+docs/evidence/v011/rc1/gates-local/suite-2.log:generic-api-key:193
+docs/evidence/v011/rc1/gates-local/suite-3.log:generic-api-key:193
+docs/evidence/v011/rc1/gates-local/suite-4.log:generic-api-key:193
+docs/evidence/v011/rc1/gates-local/suite-5.log:generic-api-key:193
