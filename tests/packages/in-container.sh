@@ -299,7 +299,9 @@ conflicts)
   # before any change; leftovers of a failed installation are handled.
   ids_clean() {
     for u in santa-serve santa-manage; do userdel -f "$u" >/dev/null 2>&1 || true; sed -i "/^$u:/d" /etc/passwd /etc/shadow 2>/dev/null || true; done
-    for g in santa-serve santa-manage santa-admin santa-test-extra; do groupdel "$g" >/dev/null 2>&1 || true; sed -i "/^$g:/d" /etc/group /etc/gshadow 2>/dev/null || true; done
+    for u in santa-test-uid; do userdel -f "$u" >/dev/null 2>&1 || true; sed -i "/^$u:/d" /etc/passwd /etc/shadow 2>/dev/null || true; done
+    for g in santa-serve santa-manage santa-admin santa-test-extra santa-test-other santa-test-uid; do groupdel "$g" >/dev/null 2>&1 || true; sed -i "/^$g:/d" /etc/group /etc/gshadow 2>/dev/null || true; done
+    installed && die "test isolation: santa still installed between conflict cases"
   }
   nl=$(command -v nologin || echo /usr/sbin/nologin)
   refused() { # refused <case> <log> <reason>: refused, reason named, nothing installed or created
@@ -308,37 +310,38 @@ conflicts)
     refute "$1: no santa-manage account created" getent passwd santa-manage
   }
   section "6. group santa-serve with gid 0 (unit Group=)"
-  groupadd -o -g 0 santa-serve; useradd --system -M -s "$nl" -g daemon santa-serve
+  groupadd --system santa-test-other || die "setup"
+  groupadd -o -g 0 santa-serve && useradd --system -M -s "$nl" -g santa-test-other santa-serve || die "setup case 6"
   pm_install "$PKG" > /tmp/c7.log 2>&1 && bad "accepted" || ok "install refused"
   refused "gid-0 group" /tmp/c7.log "group santa-serve has gid 0"; ids_clean
   section "7. group santa-serve with a non-system gid"
-  groupadd -g 5000 santa-serve
+  groupadd -g 5000 santa-serve || die "setup case 7"
   pm_install "$PKG" > /tmp/c8.log 2>&1 && bad "accepted" || ok "install refused"
   refused "non-system group" /tmp/c8.log "group santa-serve (gid 5000) is not a system group"; ids_clean
   section "8. santa-serve whose primary group is not santa-serve"
-  groupadd --system santa-serve; useradd --system -M -s "$nl" -g daemon santa-serve
+  groupadd --system santa-test-other && groupadd --system santa-serve && useradd --system -M -s "$nl" -g santa-test-other santa-serve || die "setup case 8"
   pm_install "$PKG" > /tmp/c9.log 2>&1 && bad "accepted" || ok "install refused"
   refused "foreign primary group" /tmp/c9.log "primary group of santa-serve is not the group santa-serve"; ids_clean
   section "9. santa-serve with a supplementary group"
-  groupadd --system santa-test-extra; groupadd --system santa-serve; useradd --system -M -s "$nl" -g santa-serve -G santa-test-extra santa-serve
+  groupadd --system santa-test-extra && groupadd --system santa-serve && useradd --system -M -s "$nl" -g santa-serve -G santa-test-extra santa-serve || die "setup case 9"
   pm_install "$PKG" > /tmp/c10.log 2>&1 && bad "accepted" || ok "install refused"
   refused "serve supplementary group" /tmp/c10.log "santa-serve is a member of: santa-test-extra"; ids_clean
   section "10. santa-manage with a supplementary group other than santa-admin"
-  groupadd --system santa-test-extra; groupadd --system santa-manage; useradd --system -M -s "$nl" -g santa-manage -G santa-test-extra santa-manage
+  groupadd --system santa-test-extra && groupadd --system santa-manage && useradd --system -M -s "$nl" -g santa-manage -G santa-test-extra santa-manage || die "setup case 10"
   pm_install "$PKG" > /tmp/c11.log 2>&1 && bad "accepted" || ok "install refused"
   check "manage supplementary group: reason named" grep -q "santa-manage is a member of: santa-test-extra" /tmp/c11.log
   refute "manage supplementary group: package not installed" installed; ids_clean
   section "11. santa-serve sharing its uid with another account"
-  groupadd --system santa-serve; useradd --system -M -o -u "$(id -u daemon)" -s "$nl" -g santa-serve santa-serve
+  useradd --system -M -U -s "$nl" santa-test-uid && groupadd --system santa-serve && useradd --system -M -o -u "$(id -u santa-test-uid)" -s "$nl" -g santa-serve santa-serve || die "setup case 11"
   pm_install "$PKG" > /tmp/c12.log 2>&1 && bad "accepted" || ok "install refused"
   refused "shared uid" /tmp/c12.log "santa-serve shares uid"; ids_clean
   section "12. leftover: stale santa-admin membership of a missing santa-serve"
-  groupadd --system santa-admin; sed -i 's/^\(santa-admin:[^:]*:[^:]*:\)$/\1santa-serve/' /etc/group
+  groupadd --system santa-admin && sed -i 's/^\(santa-admin:[^:]*:[^:]*:\)$/\1santa-serve/' /etc/group && getent group santa-admin | grep -q ':santa-serve$' || die "setup case 12"
   pm_install "$PKG" > /tmp/c13.log 2>&1 && bad "accepted" || ok "install refused"
   refused "stale membership" /tmp/c13.log "santa-serve is a member of: santa-admin"
   refute "stale membership: no santa-serve account created" getent passwd santa-serve; ids_clean
   section "13. leftover: valid group santa-serve without its account is reused"
-  groupadd --system santa-serve; G0=$(getent group santa-serve | cut -d: -f3)
+  groupadd --system santa-serve || die "setup case 13"; G0=$(getent group santa-serve | cut -d: -f3)
   pm_install "$PKG" > /tmp/c14.log 2>&1 && ok "installation succeeds" || { bad "install with leftover group"; cat /tmp/c14.log; }
   eq "santa-serve primary group is the leftover group" "$(id -g santa-serve)" "$G0"
   pm_remove > /dev/null 2>&1; [ $fmt = deb ] && DEBIAN_FRONTEND=noninteractive apt-get purge -y -q santa >/dev/null 2>&1; ids_clean
