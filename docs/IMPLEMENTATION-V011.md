@@ -171,22 +171,32 @@ Migration and custody correction: `docs/RELEASE-SIGNING.md` §6.
 
 | Test | Result | Environment |
 |---|---|---|
-| `cargo test --locked --features fault-injection` | 137 passed, 0 failed, 1 ignored (see §13 for the 5 consecutive runs) | host x86_64, Ubuntu 26.04, 8 vCPU |
+| `cargo test --locked --features fault-injection` | 137 passed, 0 failed, 1 ignored; **five consecutive runs at the candidate, all identical** (`docs/evidence/v011/rc1/suite5-local.txt`) | host x86_64, Ubuntu 26.04, 8 vCPU |
 | `fmt`, strict `clippy`, `rustdoc -D warnings` | clean | host |
 | `tests/maintenance_v011.rs` | 6/6; 5 of 6 fail against the v0.1.0 source (the authorization test is a preservation test) | host |
-| Fuzz smoke, 9 targets × 60 s | see §13; `http_validators` found F-2 before the fix | nightly-2026-12-01 |
+| Fuzz smoke, 9 targets × 60 s | no crash after the F-2 fix (`docs/evidence/v011/fuzz-smoke-local.log`); `http_validators` found F-2 | nightly-2026-12-01 |
 | `tests/recovery-trust-selftest.sh` | 5/5 cases | host |
 | `tests/secret-scan-history.sh` | 11/11 | host, gitleaks v8.28.0 |
 | `scripts/secret-scan.sh` history/tree/all-refs on HEAD | no leaks | host |
-| `tests/serve-containment-modes.sh` | v0.1.0 binary: fallback leaks (F-1); 0.1.1: see §12 | host (openat2) + container (seccomp fallback) |
+| `tests/serve-containment-modes.sh` | v0.1.0 binary: fallback served outside content 153× (F-1); 0.1.1: zero outside content in both modes, bounded RSS/descriptors (hosted, x86_64 and arm64) | host (openat2) + container (seccomp fallback) |
 | Package lifecycle, 8 distributions × (lifecycle 61–64, adoption 15, conflicts 46–47 checks) | all PASS | x86_64 native containers, `--network none` |
 | Booted systemd, AlmaLinux 9.9 VM (kernel 5.14.0-741, systemd 252) | PASS, 72 checks | local qemu **TCG** (no KVM on the host) |
-| Unsigned release set (`release-candidate.sh`) | 6/6 installables byte-identical across two clones; verifier PASS (unsigned) | host |
+| Release set at the candidate (`release-candidate.sh`) | 6 installables, 3 build-info files and 6 SBOMs **byte-identical to the hosted build** (`docs/evidence/v011/rc1/reproducibility.txt`) | host |
+| Perf v0.1.0 vs v0.1.1 | no regression (`docs/evidence/v011/perf/`) | host |
 
 ## 12. Hosted CI evidence
 
-Filled in from the hosted runs (`docs/ACCEPTANCE.md` v0.1.1 section lists
-run identities and per-job results).
+| Run | Commit | Scope | Result |
+|---|---|---|---|
+| ci 49775473735 | `3267c68` | first complete run | candidate, packages (16), checks green; found: booted-DEB upgrade restarted by `needrestart` (system policy), harness defects (offline smoke architecture, probe exit status, VM output channel) |
+| ci 49778008734 | `6ce0f61` | fixes | 24/25 green; AlmaLinux VM produced no result (serial channel) |
+| ci 49781357740 | `4c65263` | VM result channel | **25/25 green** |
+| **ci 49784098892** | **`d81b2d1` (candidate)** | complete CI on the candidate | **25/25 green** |
+| **release 49784098851** | **`d81b2d1` (candidate)** | candidate path: build, independent rebuild + compare, keyless signing (non-production identity `release.yml@refs/heads/implementation-v011`), signed negative fixtures, 23/23 verification cases | **success**; production jobs skipped |
+
+Job logs of the candidate runs: `docs/evidence/v011/rc1/`. Native arm64:
+GitHub-hosted `ubuntu-24.04-arm` runners (Azure, aarch64). Booted systemd:
+hosted runner VMs (Ubuntu 24.04, systemd 255) and AlmaLinux 9.9 under KVM.
 
 ## 13. Acceptance matrix
 

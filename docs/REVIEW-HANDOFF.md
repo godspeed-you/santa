@@ -11,8 +11,13 @@ in `docs/INDEPENDENT-REVIEW-V010*.md`.
 
 * Reviewed baseline: `main` = `9355c29bfc4dd6344b980e9fa1332d522c50e3495da3ecb89454a800621be34f`
   (v0.1.0 production code = `b3722e97…` = rc.4; `git diff b3722e9 9355c29 -- src` is empty).
-* Candidate: the commit named in `docs/IMPLEMENTATION-V011.md` §11 (candidate
-  `v0.1.1-rc.1`); branch `implementation-v011`.
+* Candidate `v0.1.1-rc.1`: `d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293`
+  (tree `c0a9f7d39ad186edfb49702cc8652dfb0c08243e92ef78bcd0d31a3d8344dddf`),
+  branch `implementation-v011`; later commits on the branch add evidence and
+  documentation only (`git diff d81b2d1 implementation-v011 -- src build.rs Cargo.toml Cargo.lock scripts packaging .github tests`
+  must be empty for this handoff to apply).
+* Signed candidate assets: release run 49784098851, artifact
+  `release-candidate-signed` (digests in `docs/evidence/v011/rc1/SHA256SUMS`).
 * Production code: `git diff 9355c29 <candidate> -- src build.rs Cargo.toml Cargo.lock`
   — `src/serve.rs` (validators, 503, fallback walk), `src/cli.rs`
   (artifact show), `src/faults.rs` (counted test-only fault),
@@ -44,7 +49,7 @@ in `docs/INDEPENDENT-REVIEW-V010*.md`.
 
 ```sh
 git clone https://github.com/godspeed-you/santa.git && cd santa
-git checkout --detach <candidate-commit>
+git checkout --detach d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293
 test "$(git rev-parse --show-object-format)" = sha256
 git diff 9355c29 HEAD -- src build.rs Cargo.toml Cargo.lock
 cargo test --locked --features fault-injection                 # includes tests/maintenance_v011.rs
@@ -57,7 +62,7 @@ tests/packages/lifecycle.sh <dir-with-packages> debian:13 all   # see the CI job
 # booted systemd (disposable host or VM only):
 sudo tests/packages/systemd-host.sh <0.1.1.deb> <0.1.1~rc0 test .deb> <santa-0.1.0 binary>
 # release verification of the signed candidate (download from the candidate run's artifacts):
-scripts/verify-release.sh --identity-ref refs/heads/implementation-v011 --commit <candidate-commit> <dir> 0.1.1
+scripts/verify-release.sh --identity-ref refs/heads/implementation-v011 --commit d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293 <dir> 0.1.1
 ```
 
 Evidence, CI run identities and artifact digests: `docs/IMPLEMENTATION-V011.md`

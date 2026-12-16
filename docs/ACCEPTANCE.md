@@ -8,7 +8,58 @@ no KVM); hosted = GitHub Actions runs listed below. Evidence files:
 `docs/evidence/v011/`. Implementation record: `docs/IMPLEMENTATION-V011.md`.
 The v0.1.0 sections below are history, not evidence for v0.1.1.
 
-<!-- V011-GATES -->
+**Candidate `v0.1.1-rc.1`:** commit
+`d81b2d1ed9c56207d35a36e6f38f34364055cd542c17b3e59f3d14d55aff5293`, tree
+`c0a9f7d39ad186edfb49702cc8652dfb0c08243e92ef78bcd0d31a3d8344dddf`
+(branch `implementation-v011`). Hosted CI run **49784098892** (25/25 jobs
+success); release workflow run **49784098851** (non-production candidate
+path: policy, build, rebuild, compare, sign-candidate, verify-candidate
+success; sign-release, publish, verify-published skipped by design).
+Evidence: `docs/evidence/v011/rc1/`. Not published, not tagged, not merged.
+
+| Artifact | SHA-256 | Size (bytes) |
+|---|---|---|
+| `santa-0.1.1-x86_64-linux-musl` | `dbd6c262b38823b8766d2c0939ba75cc595c710da415ae5a5eacc60a755f3eaf` | 7,999,248 |
+| `santa-0.1.1-aarch64-linux-musl` | `73b6d7e7f7c7b493be894b4066e8faa4e20ba15c716dd58fb726b4a0d391404b` | 6,933,632 |
+| `santa_0.1.1_amd64.deb` | `0837143e2f4d67d2a542d0ef4df775304d916dd91a80996ff99b9b833a1658dc` | 3,015,656 |
+| `santa_0.1.1_arm64.deb` | `a02dcc50413ab5a5a556d91d1418f0e76c756d4bc1cda9dcc9f765f9fc7c5975` | 2,671,028 |
+| `santa-0.1.1-1.x86_64.rpm` | `6ac7f23872f4f61e8c9bcd87e20901c078b64902f6af43ef5bddd12be3e9be0d` | 3,262,540 |
+| `santa-0.1.1-1.aarch64.rpm` | `45ae26e35a2546e678ccdcade7ceb3d1274dbe9ed36177441e1cb86222a0589d` | 3,101,531 |
+
+All other digests: `docs/evidence/v011/rc1/SHA256SUMS` (signed by the
+candidate identity, bundle `SHA256SUMS.sigstore.json` in the same
+directory). Every package embeds exactly the standalone binary as
+`/usr/bin/santa` (independent extraction, `scripts/santa_release.py`).
+
+### Gates
+
+| Gate | Status | Evidence |
+|---|---|---|
+| G00 | PASS | spec Chapter 18 integrated (`docs/SANTA-SPEC-01.md` 18.0); baseline verified (`phase0/baseline-identity.log`); toolchains pinned; decisions D-18…D-28, owner decisions O-16…O-21 (`STATE.md`) |
+| G01, G02 | PASS (hosted) | real APT, DNF, Zypper install from Santa repositories with verification, x86_64 and native arm64 (`ci-run-49784098892/native-clients.log`, `arm64-native.log`) |
+| G03 | PASS (hosted) | static x86_64 and aarch64 builds, no `INTERP`/`NEEDED` (`candidate.log`), offline minimal-root smoke on both architectures natively (`native-clients.log`, `arm64-native.log`) |
+| G04–G13 | PASS (hosted, local) | full suite (137 passed, 1 ignored = reviewer's N3-01 demonstration) in `checks.log`; five consecutive local runs at the candidate (`rc1/suite5-local.txt`); client matrices incl. publication transitions, rollback, tamper and expiry negatives on both architectures; static export; recovery |
+| G14 | PASS (hosted, local) | fuzz smoke 9 targets × 60 s (`fuzz-smoke.log`; local `fuzz-smoke-local.log`); new targets `http_validators` (found F-2, fixed) and `digest_parse` |
+| G15 | PASS (hosted) | `tests/isolation.sh` (`native-clients.log`) and P03 below |
+| G16 | PASS (hosted) | disk exhaustion, offline smoke, recovery with current trust material, containment in both modes, unsafe inventory (`native-clients.log`, `checks.log`) |
+| G17 | PASS (hosted) | complete declared matrix (`docs/COMPATIBILITY.md`): x86_64 and **native** arm64 servers and clients; no emulation exception used |
+| G18 | PASS (local) | binaries 7.6 / 6.6 MiB (< 20 MiB); idle RSS manage 6,396 KiB, serve 3,588 KiB (< 30 MiB); 64 × 512 MiB streams correct; A/B vs v0.1.0 1,195.8 vs 1,192.4 MiB/s median; no regression (`docs/evidence/v011/perf/`) |
+| G19 | **BLOCKED** | automated parts PASS: fmt, clippy, rustdoc, tests, `cargo deny`, `cargo audit`, SBOMs, reproducibility, exact-commit secret scans (`checks.log`); **independent review of the v0.1.1 delta not yet performed** (`docs/REVIEW-HANDOFF.md`, O-21) |
+| G20 | **BLOCKED** | requires owner authorization, production signing and publication, post-publication verification (O-17, O-18) |
+| M01 | PASS | `maintenance_v011::rp01_*` (CLI and API, valid/prefixed/absent/malformed/unauthorized); recovery-trust RP-01 check |
+| M02 | PASS | serve unit tests with a controlled clock; `maintenance_v011::rp03_*`; APT/DNF/Zypper refresh, transition, rollback and tamper tests with verification on both architectures |
+| M03 | PASS (hosted) | `tests/recovery-trust.sh` 13 checks; self-test 5/5; CI step `mb1_injected` outcome `failure` and the assertion step (`native-clients.log`) |
+| M04 | PASS (hosted) | deterministic exhaustion (`serve.openat2_eagain:<n>`: 503 GET/HEAD, 31 → 200); rename race 20,000 × 200; swap race in `openat2` and forced fallback modes with zero outside content, bounded RSS and descriptors on x86_64 and arm64 (`native-clients.log`, `arm64-native.log`); F-1 found and fixed |
+| M05 | PASS (hosted) | `tests/secret-scan-history.sh` 11/11; exact-commit history scan of the candidate (`checks.log`); separate all-ref audit |
+| P01 | PASS | six installables present; metadata, architecture, version, license, natively-unsigned label and payload identity checked by `scripts/verify-release.sh` (`rc1/local-verification.log`) |
+| P02 | PASS (hosted) | 16 lifecycle jobs (8 distributions × native x86_64/arm64): offline install, standalone operation, reinstall, removal, purge/erase, reinstallation, upgrade with modified configuration, v0.1.0 adoption with real state, conflicting accounts/paths, failed account creation; retained repository matrix unchanged |
+| P03 | PASS (hosted) | booted systemd: Ubuntu 24.04 runner VMs (systemd 255; x86_64, arm64) and AlmaLinux 9.9 KVM VM (systemd 252), 72 checks each (`systemd-deb_*.log`, `systemd-rpm.log`); disposable hosted VMs |
+| P04 | PASS (hosted, local) | byte-identical installables, build-info and SBOMs across two clones, an independent hosted runner and the local host (`rc1/reproducibility.txt`); SBOM/provenance/manifest coverage verified |
+| K01 | **BLOCKED** (partial) | real keyless signature by the authorized workflow with the **non-production** candidate identity, no persistent key (`rc1/release-run-49784098851-sign-candidate.log`); production identity `refs/tags/v0.1.1` and the protected release path require owner configuration (O-17) and authorization (O-18) |
+| K02 | PASS (implementation); independent verification pending G19 | 23/23 real-signature cases online and offline (`rc1/release-run-49784098851-verify-candidate.log`); local re-verification (`rc1/local-verification.log`); migration documentation (`docs/RELEASE-SIGNING.md` §6) |
+| K03 | **BLOCKED** | requires publication |
+
+
 
 
 ---
