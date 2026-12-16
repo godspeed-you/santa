@@ -5,8 +5,7 @@ fuzz_target!(|data: &[u8]| {
     if let Ok(c) = santa::backend::deb::parse_control(data, &l) {
         let s = santa::backend::deb::packages_stanza(&c, "pool/x.deb", 1, "00");
         // Re-parsing the emitted stanza must succeed (no injection of fields/paragraphs).
-        let again = santa::backend::deb::parse_control(s.as_bytes(), &l)
-            .expect("emitted stanza must parse");
+        let again = santa::backend::deb::parse_control(s.as_bytes(), &l).expect("emitted stanza must parse");
         assert_eq!(again.get("Package"), c.get("Package"));
         assert_eq!(again.get("Filename"), Some("pool/x.deb"));
     }

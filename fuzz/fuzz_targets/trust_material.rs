@@ -22,11 +22,7 @@ fuzz_target!(|data: &[u8]| {
     let fprs = t.fingerprints();
     for f in &fprs {
         for k in [f.clone(), "00".repeat(20)] {
-            let id = SignerIdentity {
-                primary: f.clone(),
-                key: k,
-                signature_created: None,
-            };
+            let id = SignerIdentity { primary: f.clone(), key: k, signature_created: None };
             let _ = t.check_current_key(&id, 1_800_000_000);
         }
         let _ = t.apply_revocation(&RevocationRecord {
